@@ -843,6 +843,15 @@ cv.addEventListener('pointerdown',e=>{if(joy)return;if(e.clientX>cw*.55)return;c
   joy={ox:near?h.x:e.clientX,oy:near?h.y:e.clientY,x:e.clientX,y:e.clientY,id:e.pointerId};cv.setPointerCapture(e.pointerId)});
 cv.addEventListener('pointermove',e=>{if(joy&&e.pointerId===joy.id){joy.x=e.clientX;joy.y=e.clientY}});
 ['pointerup','pointercancel'].forEach(n=>cv.addEventListener(n,e=>{if(joy&&e.pointerId===joy.id)joy=null}));cv.addEventListener('contextmenu',e=>e.preventDefault());
+/* แชท (V2-R92): ฟองคำพูดเหนือหัวคนพูด (ช่องโซน) 4 วินาที — ข้อความเป็นตัวอักษรล้วน */
+function drawBubbles(){const B=HLNET.bubbles,now=performance.now();for(const[id,b]of B){if(now>b.until){B.delete(id);continue}
+  const o=id===HLNET.id?player:HLNET.others.find(q=>q.id===id);if(!o||(o===player&&PS.dead))continue;
+  ctx.save();ctx.font='11px sans-serif';const words=[...b.text],lines=[];let cur='';for(const ch of words){if(ctx.measureText(cur+ch).width>120){lines.push(cur);cur=ch}else cur+=ch}if(cur)lines.push(cur);if(lines.length>3){lines.length=3;lines[2]=lines[2].slice(0,-1)+'…'}
+  const w=Math.max(...lines.map(l=>ctx.measureText(l).width))+12,h=lines.length*13+8,x=o.x-w/2,y=o.y-CHc*SCALE-h-22;
+  ctx.globalAlpha=Math.min(1,(b.until-now)/400);ctx.fillStyle='rgba(255,255,255,.93)';ctx.strokeStyle='rgba(0,0,0,.45)';ctx.lineWidth=1;ctx.beginPath();ctx.roundRect?ctx.roundRect(x,y,w,h,6):ctx.rect(x,y,w,h);ctx.fill();ctx.stroke();
+  ctx.beginPath();ctx.moveTo(o.x-4,y+h);ctx.lineTo(o.x+4,y+h);ctx.lineTo(o.x,y+h+5);ctx.closePath();ctx.fill();
+  ctx.fillStyle='#1b1b1b';ctx.textAlign='center';ctx.textBaseline='top';lines.forEach((l,i)=>ctx.fillText(l,o.x,y+4+i*13));ctx.restore()}}
+function clearInput(){for(const k in keys)keys[k]=0;atkHeld=false;joy=null}
 function inputDir(){let dx=(keys.arrowright||keys.d?1:0)-(keys.arrowleft||keys.a?1:0),dy=(keys.arrowdown||keys.s?1:0)-(keys.arrowup||keys.w?1:0);
   if(!dx&&!dy&&joy){const jx=joy.x-joy.ox,jy=joy.y-joy.oy,d=Math.hypot(jx,jy);if(d>JOY.dead){const m=Math.min(1,(d-JOY.dead)/(JOY.r-JOY.dead)*1.4);dx=jx/d*m;dy=jy/d*m}}
   const L=Math.hypot(dx,dy);if(L>1){dx/=L;dy/=L}return[dx,dy]}
@@ -857,7 +866,7 @@ $('atk').addEventListener('pointerdown',e=>{e.preventDefault();atkHeld=true;atta
 $('dash').addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();dash()});
 {let dcLast='';const dcEl=$('dash');setInterval(()=>{const c=PS.dashCd>0?(PS.dashCd).toFixed(1):'';if(c!==dcLast){dcLast=c;if(c)dcEl.dataset.cd=c;else delete dcEl.dataset.cd}},100)}
 ['pointerup','pointercancel','pointerleave'].forEach(n=>$('atk').addEventListener(n,()=>{atkHeld=false}));
-addEventListener('keydown',e=>{const k=e.key.toLowerCase();keys[k]=1;if(e.key.startsWith('Arrow'))e.preventDefault();
+addEventListener('keydown',e=>{if(e.key==='Enter'&&window.HLCHAT&&HLCHAT.open()){e.preventDefault();return}const k=e.key.toLowerCase();keys[k]=1;if(e.key.startsWith('Arrow'))e.preventDefault();
   if(e.key==='+'||e.key==='=')zoomMul=Math.min(4,zoomMul*1.25);if(e.key==='-')zoomMul=Math.max(.2,zoomMul/1.25);
   if((e.key==='Shift'||k==='k')&&!e.repeat){dash();e.preventDefault()}if(e.key===' '||k==='j'){atkHeld=true;e.preventDefault()}const n=+e.key;if(n>=1&&n<=9){const r=useSkill(n);if(r==='locked')say(PS.job<CFG.skills[n-1].job?CFG.skills[n-1].name+' ปลดล็อกที่ Job '+CFG.skills[n-1].job:CFG.skills[n-1].name+' ต้องอัปสกิลก่อน (📜)')}});
 addEventListener('keyup',e=>{keys[e.key.toLowerCase()]=0;if(e.key===' '||e.key.toLowerCase()==='j')atkHeld=false});
@@ -950,7 +959,7 @@ function femHair(x,y,dir,l,sc,K){if(!K)femHair.n=(femHair.n||0)+1;K=K||ctx;const
 /* ท่าหลบพุ่ง: เงาจาง 2 เงาตามทางพุ่ง ใช้ภาพตัวละครเดิม (ไม่มีภาพใหม่) */
 function drawPlayer(){const d=PS.dash;if(d&&!PS.dead){const ox=player.x,oy=player.y,k=Math.min(1,d.t/CFG.dash.t);
   for(const a of[.35,.7]){player.x=d.x0+(d.x1-d.x0)*k*a;player.y=d.y0+(d.y1-d.y0)*k*a;ctx.save();ctx.globalAlpha=.15+.2*a;drawPlayer0();ctx.restore()}player.x=ox;player.y=oy}drawPlayer0()}
-function drawPlayer0(){if(PS.dead)return;if(PS.hurt>0&&Math.floor(PS.hurt*20)%2)return;if(PS.lookPending)setLook(PS.look);
+function drawPlayer0(){if(PS.dead||window.HL_HIDE_ME)return; /* HL_HIDE_ME: ใช้ในชุดทดสอบเท่านั้น (ซ่อนภาพตัวละครโดยไม่เปลี่ยนสถานะ) */if(PS.hurt>0&&Math.floor(PS.hurt*20)%2)return;if(PS.lookPending)setLook(PS.look);
   drawPlayerBody();if(PS.look&&PS.look.g==='f'&&!sheetsFor(PS.look).fem&&!sheetsFor(PS.look).tmp){const d=PS.cast?(player.dir==='E'||player.dir==='W'?player.dir:player.lastH==='W'?'W':'E'):player.dir;femHair(player.x,player.y,PS.cast&&(player.dir==='N'||player.dir==='S')?player.dir:d,PS.look,SCALE)}}
 /* ท่าทางอาชีพ (V2-R38): ภาพจากเจ้าของ tools/build_class_poses.py — ใช้ตอนโจมตี/ใช้สกิล ถ้ามีภาพของอาชีพ+เพศนั้น */
 /* ตัวละครต้นแบบแต่ละอาชีพ (tools/build_class_bodies.py) */
@@ -1334,7 +1343,7 @@ function draw(){
   if(window.HLNET)for(const o of HLNET.others)list.push({b:o.y,o});for(const n of CFG.npcs)if(n.zone===Z.id)list.push({b:n.ty*T,n});
   {const oc=!window.HL_OCC_OFF&&MAP_OCC[Z.id],oi=oc&&occImg(Z.id);if(oi&&oi.complete&&oi.naturalWidth)for(const q of oc.p)if(q[0]<cx+vw&&q[0]+q[2]>cx&&q[1]<cy+vh&&q[1]+q[3]>cy)list.push({b:q[4],oc:q,oi})}list.sort((a,b)=>a.b-b.b);
   for(const it of list){if(it.p)drawPlayer();else if(it.m)drawMon(it.m);else if(it.o)drawOther(it.o);else if(it.n)drawNpc(it.n);else if(it.oc)drawOcc(it.oc,it.oi);else drawObj(it.ob,tNow)}
-  drawFx();
+  if(window.HLNET&&HLNET.bubbles&&HLNET.bubbles.size)drawBubbles();drawFx();
   if(debug){for(let y=sy0;y<sy1;y++)for(let x=sx0;x<sx1;x++)if(tileBlocked(x,y)){ctx.fillStyle='rgba(255,40,40,.35)';ctx.fillRect(x*T,y*T,T,T)}
     ctx.strokeStyle='rgba(255,255,255,.9)';ctx.lineWidth=1;ctx.strokeRect(player.x-HW,player.y-HH,HW*2,HH*2)}
   ctx.setTransform(dpr,0,0,dpr,0,0);
@@ -1477,7 +1486,7 @@ function autoStep(dt){if(!AUTO.on||PS.dead)return null;
   const nx=AUTO.path.length?(AUTO.path[0][0]+.5)*T:m.x,ny=AUTO.path.length?(AUTO.path[0][1]+.5)*T:ty,ex=nx-player.x,ey=ny-player.y,el=Math.hypot(ex,ey)||1;
   if(Math.hypot(player.x-AUTO.lx,player.y-AUTO.ly)<.5){if((AUTO.stuck+=dt)>1.5){m.autoSkip=tNow+3;AUTO.tgt=null;AUTO.stuck=0}}else AUTO.stuck=0;AUTO.lx=player.x;AUTO.ly=player.y;
   return[ex/el,ey/el]}
-let wtT=0;function update(dt){tNow+=dt;switchCd=Math.max(0,switchCd-dt);
+let wtT=0;function update(dt){if(window.HL_PAUSE)dt=0; /* HL_PAUSE: ใช้ในชุดทดสอบเท่านั้น (หยุดนาฬิกาเกม ภาพยังวาดต่อ) */tNow+=dt;switchCd=Math.max(0,switchCd-dt);
   if((wtT-=dt)<=0){wtT=1;const prev=WT;WT=window.HLNET&&HLNET.auth&&HLNET.wt?HLNET.wt:CFG.worldClock(clockNow());
     if(prev.name!==WT.name)say(WT.blood?'🩸 คืนพระจันทร์สีเลือด! มอนสเตอร์ดุร้ายขึ้น EXP ×'+CFG.time.blood.exp:WT.night?'🌙 เข้าสู่กลางคืน มอนสเตอร์แรงขึ้น':'☀️ เช้าแล้ว');
     if(!netOn())for(const m of mons)gateBoss(m,WT)}
@@ -1503,7 +1512,7 @@ try{atk4For(PS.look)}catch(e){}
 requestAnimationFrame(loop);
 window.HL={idleFrame,idleBob,sprUrl:f=>sprUrl(f),classAtk:(c,l)=>classAtk(c,l),atkMode:(a,b,c)=>atkMode(a,b,c),atk4For:l=>atk4For(l),drawAtk4:(...a)=>drawAtk4(...a),drawAtkPose:(...a)=>drawAtkPose(...a),skfxImg:c=>skfxImg(c),classBody:(c,l)=>classBody(c,l||PS.look),CLASS_BODY,SKILL_FXUD,skfxudReady:c=>!!skfxudImg(c),SKILL_FX4,skfx4Ready:c=>!!skfx4Img(c),DV,SKILL_FX,skfxReady:c=>!!skfxImg(c),get fxList(){return fx},CLASS_WEAPON,get castDraw(){return[drawClassCast.n||0,drawClassCast.w]},poseFor:(c,l)=>poseFor(c,l||PS.look),get CLASS_POSE(){return CLASS_POSE},skillFor:i=>CFG.skillFor(curCls(),i),basicNow:()=>CFG.basicFor(curCls()),get shotsN(){return shots.length},CHAR_CAT,lookSets,femReady,get femDraws(){return femHair.n||0},HAIRS,OUTFITS,cleanLook,setLook,sheetsFor,femHair,get SPRcur(){return SPR},preloadList(){const out=[],h=CFG.player.home;for(const z of[h,'field2'])if(MAP_ART[z])out.push({src:MAP_ART[z],label:'ภาพแผนที่ '+ZONES[z].name});
   for(let i=0;i<=11;i++)out.push({src:'icons/sk_'+i+'.png',label:'ไอคอนสกิล'});for(const c of Object.values(CLASS_BODY))for(const e of Object.values(c))if(!out.some(o=>o.src===sprUrl('pcl_'+e.id+'.webp')))out.push({src:sprUrl('pcl_'+e.id+'.webp'),label:'ตัวละครอาชีพ'});for(const n of Object.values(SKILL_FXUD.cls||{}))out.push({src:sprUrl('skfxud_'+n+'.webp'),label:'เอฟเฟกต์สกิล'});for(const n of Object.values(SKILL_FX4.cls||{}))out.push({src:sprUrl('skfx4_'+n+'.webp'),label:'เอฟเฟกต์สกิล'});for(const n of Object.values(SKILL_FX.cls||{}))out.push({src:sprUrl('skfx_'+n+'.webp'),label:'เอฟเฟกต์สกิล'});for(const g of['m','f']){const ls=lookSets({g,hs:0,of:0});if(ls)for(const f of['walk','idle','attack'])for(const[id,pt]of[[ls.h,'h'],[ls.b,'b']])out.push({src:sprUrl('pc_'+id+'_'+pt+'_'+f+'.webp'),label:'ภาพตัวละคร'})}out.push({src:'icons/sk_p.png',label:'ไอคอนสกิล'});
-  for(const t of new Set((ZONES.field2.spawns||[]).map(s=>s.type))){const d=MON_SPR[t];if(!d)continue;if(d.walk)out.push({src:d.walk,label:'ภาพ'+t});if(d.act)out.push({src:d.act,label:'ภาพ'+t})}return out},CLASSES,CLS_ACTIVE,CLS_PATHS,curCls,skName,setClassLocal(c){if(!CLS_ACTIVE[c])return'invalid';if(!inSafe(player.x,player.y))return'not-safe';PS.cls=c;buildSkills();hudT=0;return'ok'},get inSafeNow(){return inSafe(player.x,player.y)},buildSkills,adminLocal,clearWarpCd(){warpCd=0},monShown,warp,openWorld,openAutoCfg,statUpLocal,statResetLocal,AUTO,AUTOSK,setAutoSk,lvUp,lvEl,monLvCol,gain,get SLOTS(){return SLOTS},setSlot,bfsPath,get joy(){return joy},inputDir,MON_SCALE,get WT(){return WT},setClock(off){clockOff=off;wtT=0},mapImg,MAP_MASKS,monSpr,get tNow(){return tNow},monArt,SKILL_TABLE_REF:()=>SKILL_TABLE,say,recalc,addNum,setMons(a){mons=a},setTarget(m){lastTarget=m},get moving(){return moving},set freeMode(v){freeMode=v},parts,get shakeT(){return shakeT},get lastTarget(){return lastTarget},PORTRAIT,ATL,SKILL_TABLE,get Z(){return Z},get mons(){return mons},ZONES,getZone,enterZone,PS,dash,get MAP_OCC(){return MAP_OCC},CFG,Combat,update,attack,useSkill,player,step,tileBlocked,boxBlocked,inSafe,shots,T,COLS,ROWS,TYPES:{GR,PA,WA,BR,ST,CR,BD,CV,CF,EX}};
+  for(const t of new Set((ZONES.field2.spawns||[]).map(s=>s.type))){const d=MON_SPR[t];if(!d)continue;if(d.walk)out.push({src:d.walk,label:'ภาพ'+t});if(d.act)out.push({src:d.act,label:'ภาพ'+t})}return out},CLASSES,CLS_ACTIVE,CLS_PATHS,curCls,skName,setClassLocal(c){if(!CLS_ACTIVE[c])return'invalid';if(!inSafe(player.x,player.y))return'not-safe';PS.cls=c;buildSkills();hudT=0;return'ok'},get inSafeNow(){return inSafe(player.x,player.y)},buildSkills,adminLocal,clearWarpCd(){warpCd=0},monShown,warp,openWorld,openAutoCfg,statUpLocal,statResetLocal,AUTO,AUTOSK,setAutoSk,lvUp,lvEl,monLvCol,gain,get SLOTS(){return SLOTS},setSlot,bfsPath,get joy(){return joy},inputDir,MON_SCALE,get WT(){return WT},setClock(off){clockOff=off;wtT=0},mapImg,MAP_MASKS,monSpr,get tNow(){return tNow},monArt,SKILL_TABLE_REF:()=>SKILL_TABLE,say,recalc,addNum,setMons(a){mons=a},setTarget(m){lastTarget=m},get moving(){return moving},set freeMode(v){freeMode=v},parts,get shakeT(){return shakeT},get lastTarget(){return lastTarget},PORTRAIT,ATL,SKILL_TABLE,get Z(){return Z},get mons(){return mons},ZONES,getZone,enterZone,PS,dash,clearInput,get MAP_OCC(){return MAP_OCC},CFG,Combat,update,attack,useSkill,player,step,tileBlocked,boxBlocked,inSafe,shots,T,COLS,ROWS,TYPES:{GR,PA,WA,BR,ST,CR,BD,CV,CF,EX}};
 })();
 
 </script>
@@ -1769,6 +1778,7 @@ function renderAdmin(){if(adEl.hidden)return;const C=HL.CFG,P=HL.PS;
    +'<div class="card"><div class="ch"><b>โลก</b><span>'+HL.Z.D.name+'</span></div><div class="arow"><select id="ad-z">'+Object.keys(HL.ZONES).map(z=>'<option value="'+z+'">'+HL.ZONES[z].name+'</option>').join('')+'</select><button id="ad-zb">วาร์ป (ไม่มีคูลดาวน์)</button></div>'
    +'<div class="arow"><button data-tm="day">☀️ กลางวัน</button><button data-tm="night">🌙 กลางคืน</button><button data-tm="blood">🩸 พระจันทร์เลือด</button><button data-tm="world">🐉 World Boss</button></div>'
    +'<div class="arow"><button id="ad-clear">ล้างมอนสเตอร์ในโซน</button><button id="ad-boss">เรียกบอสในโซน</button></div></div>'
+   +'<div class="card"><div class="ch"><b>แชท</b><span>100 ข้อความล่าสุด (ไม่บันทึกลงฐานข้อมูล)</span></div><div class="arow"><button id="ad-chat">ดูแชทล่าสุด</button></div></div>'
    +'<p class="note">ทุกคำสั่งถูกบันทึกในล็อกเซิร์ฟเวอร์</p></div>';
   const q=id=>adEl.querySelector(id);q('.x').onclick=()=>{adEl.hidden=true};q('#ad-z').value=HL.Z.id;
   q('#ad-lvb').onclick=()=>adm({op:'lv',n:+q('#ad-lv').value});q('#ad-jobb').onclick=()=>adm({op:'job',n:+q('#ad-job').value});
@@ -1776,7 +1786,7 @@ function renderAdmin(){if(adEl.hidden)return;const C=HL.CFG,P=HL.PS;
   q('#ad-itb').onclick=()=>adm({op:'item',id:q('#ad-it').value,n:+q('#ad-n').value});
   q('#ad-zb').onclick=()=>adm({op:'warp',zone:q('#ad-z').value});
   for(const b of adEl.querySelectorAll('[data-tm]'))b.onclick=()=>adm({op:'time',mode:b.dataset.tm});
-  q('#ad-clear').onclick=()=>adm({op:'clear'});q('#ad-boss').onclick=()=>adm({op:'boss'})}
+  q('#ad-chat').onclick=()=>{if(NET.auth)adm({op:'chatlog'});else HL.say('แชทใช้ได้เฉพาะออนไลน์')};q('#ad-clear').onclick=()=>adm({op:'clear'});q('#ad-boss').onclick=()=>adm({op:'boss'})}
 const ADM_MSG={ok:'สำเร็จ',invalid:'ค่าไม่ถูกต้อง','bag-full':'กระเป๋าเต็ม','no-boss':'โซนนี้ไม่มีบอส'};
 function toggleSkills(){if(skEl2.hidden)clEl.hidden=true;skEl2.hidden=!skEl2.hidden;skBtn.setAttribute('aria-expanded',String(!skEl2.hidden));if(!skEl2.hidden&&!bagEl.hidden)toggleBag();renderSkills()}
 skBtn.onclick=toggleSkills;skEl2.addEventListener('keydown',e=>e.stopPropagation());
@@ -1933,6 +1943,44 @@ const DENY_SK={'locked':'ยังไม่ถึง Job ที่ปลดล�
 const DENY={'hp-full':'HP เต็มแล้ว','cooldown':'รอสักครู่ก่อนใช้อีกครั้ง','bag-full':'กระเป๋าเต็ม','dead':'ตายอยู่ ใช้ของไม่ได้','not-usable':'ใช้ของนี้ไม่ได้','not-equip':'ของนี้สวมใส่ไม่ได้','empty':'ช่องนี้ว่าง'};
 function send(o){const ws=NET.ws;if(ws&&ws.readyState===1&&NET.state==='online')ws.send(JSON.stringify(o))}
 // ส่งตำแหน่งล่าสุดก่อน แล้วค่อยส่งคำขอโจมตี/สกิล ให้เซิร์ฟเวอร์คิดจากตำแหน่งเดียวกับที่เห็นบนจอ
+/* ---------- แชท (V2-R92): ช่องโซน / ปาร์ตี้ / กระซิบ — ใช้เฉพาะออนไลน์ เซิร์ฟเวอร์ตัดสินทุกอย่าง ---------- */
+const CHAT_DENY={empty:'พิมพ์ข้อความก่อนส่ง',long:'ข้อความยาวเกิน 80 ตัวอักษร',fast:'ส่งเร็วเกินไป รอสักครู่',dup:'ส่งข้อความซ้ำเร็วเกินไป','no-party':'ยังไม่ได้อยู่ในปาร์ตี้','no-target':'ไม่พบผู้เล่นชื่อนี้ที่ออนไลน์',self:'กระซิบหาตัวเองไม่ได้',invalid:'ส่งไม่ได้'};
+const CH_ICON={zone:'🗺',party:'👥',w:'💬',sys:'⚠️'};
+NET.bubbles=new Map();
+const chat={log:[],tab:'all',unread:0,open:false};
+const chB=document.createElement('button');chB.id='chb';chB.setAttribute('aria-label','แชท');chB.innerHTML='💬<span id="chn" hidden></span>';chB.hidden=true;document.body.appendChild(chB);
+const chEl=document.createElement('div');chEl.id='chat';chEl.hidden=true;chEl.setAttribute('role','dialog');chEl.setAttribute('aria-label','แชท');
+chEl.innerHTML='<div class="chtabs"><button data-tab="all" aria-pressed="true">ทั้งหมด</button><button data-tab="zone">🗺 โซน</button><button data-tab="party">👥 ปาร์ตี้</button><button data-tab="w">💬 กระซิบ</button><button class="x" aria-label="ปิดแชท">×</button></div>'
+ +'<div class="chlog" aria-live="polite"></div><div class="chhint"></div><form class="chin"><input maxlength="120" autocomplete="off" enterkeyhint="send" aria-label="พิมพ์ข้อความ"><button type="submit">ส่ง</button></form>';
+document.body.appendChild(chEl);
+{const st=document.createElement('style');st.textContent='#chb{position:absolute;right:8px;top:calc(var(--toph,120px) + 72px);z-index:4;width:40px;height:34px;padding:0;font-size:17px;color:#fff;background:rgba(18,22,18,.74);border:1px solid #ffffff33;border-radius:10px}#chb[hidden]{display:none}#chn{position:absolute;top:-6px;right:-6px;min-width:16px;height:16px;padding:0 3px;border-radius:8px;background:#d33;color:#fff;font-size:10px;line-height:16px;font-weight:700}#chn[hidden]{display:none}'
+ +'#chat{position:absolute;left:8px;top:calc(var(--toph,120px) + 8px);z-index:20;width:min(360px,calc(100vw - 16px));height:min(46vh,330px);display:flex;flex-direction:column;background:rgba(10,14,12,.9);border:1px solid #ffffff2a;border-radius:14px;color:#f4efe2;font-size:13px;box-shadow:0 8px 24px #0008}#chat[hidden]{display:none}'
+ +'#chat .chtabs{display:flex;gap:4px;padding:6px;border-bottom:1px solid #ffffff1a}#chat .chtabs button{flex:1;padding:5px 2px;font-size:11px;border-radius:9px;background:#ffffff10;color:#f4efe2;border:1px solid #ffffff22}#chat .chtabs button[aria-pressed=true]{background:#2fa58a;border-color:#2fa58a}#chat .chtabs .x{flex:none;width:30px;font-size:16px}'
+ +'#chat .chlog{flex:1;overflow-y:auto;padding:6px 8px;line-height:1.35;word-break:break-word}#chat .chlog p{margin:0 0 3px}#chat .chlog .nm{font-weight:700;color:#bfe8ff;cursor:pointer}#chat .chlog .party .nm{color:#8fe38f}#chat .chlog .w .nm{color:#f3b3ff}#chat .chlog .sys{color:#ffc36b}'
+ +'#chat .chhint{padding:0 8px;font-size:11px;color:#9fb3a8;min-height:15px}#chat .chin{display:flex;gap:6px;padding:6px}#chat .chin input{flex:1;min-width:0;padding:8px;border-radius:10px;border:1px solid #ffffff33;background:#0006;color:#fff;font-size:16px}#chat .chin button{padding:0 14px;border-radius:10px;background:#2fa58a;color:#fff;border:0;font-weight:700}'
+ +'body.chatting #c,body.chatting #pad{pointer-events:none}';document.head.appendChild(st)}
+const chLog=chEl.querySelector('.chlog'),chIn=chEl.querySelector('input'),chHint=chEl.querySelector('.chhint');
+chEl.addEventListener('keydown',e=>{e.stopPropagation();if(e.key==='Escape'){e.preventDefault();chatClose()}});
+chEl.addEventListener('keyup',e=>e.stopPropagation());
+function chatHint(){chHint.textContent=chat.tab==='party'?'ส่งถึงสมาชิกปาร์ตี้':chat.tab==='w'?'พิมพ์ /w ชื่อ ข้อความ · แตะชื่อในแชทเพื่อกระซิบ':'ส่งถึงทุกคนในโซน · /p = ปาร์ตี้ · /w ชื่อ = กระซิบ'}
+function chatRender(){chLog.textContent='';for(const l of chat.log){if(chat.tab!=='all'&&l.ch!==chat.tab&&l.ch!=='sys')continue;const p=document.createElement('p');p.className=l.ch;
+    p.append(CH_ICON[l.ch]+' ');if(l.from){const n=document.createElement('span');n.className='nm';n.textContent=l.ch==='w'&&l.from===NET.name?'ถึง '+l.to:l.from;n.dataset.name=l.ch==='w'&&l.from===NET.name?l.to:l.from;p.append(n,': ')}p.append(l.text);chLog.append(p)}
+  chLog.scrollTop=chLog.scrollHeight;for(const b of chEl.querySelectorAll('[data-tab]'))b.setAttribute('aria-pressed',String(b.dataset.tab===chat.tab));chatHint()}
+function chatPush(l){chat.log.push(l);if(chat.log.length>50)chat.log.shift();if(!chat.open&&l.ch!=='sys'){chat.unread++;const n=document.getElementById('chn');n.hidden=false;n.textContent=chat.unread>9?'9+':String(chat.unread)}if(chat.open)chatRender()}
+function chatRecv(m){chatPush({ch:m.ch,from:m.from,to:m.to,text:m.text});if(m.ch==='zone')NET.bubbles.set(m.fid,{text:m.text,until:performance.now()+4000})}
+function chatSys(t){chatPush({ch:'sys',text:t});if(!chat.open)HL.say(t)}
+function chatOpen(){if(chB.hidden)return false;chat.open=true;chat.unread=0;document.getElementById('chn').hidden=true;chEl.hidden=false;document.body.classList.add('chatting');HL.clearInput();chatRender();setTimeout(()=>chIn.focus(),0);return true}
+function chatClose(){chat.open=false;chEl.hidden=true;document.body.classList.remove('chatting');chIn.blur();HL.clearInput()}
+chB.onclick=()=>chat.open?chatClose():chatOpen();chEl.querySelector('.x').onclick=chatClose;
+for(const b of chEl.querySelectorAll('[data-tab]'))b.onclick=()=>{chat.tab=b.dataset.tab;chatRender();chIn.focus()};
+chLog.addEventListener('click',e=>{const n=e.target.closest('.nm');if(!n||n.dataset.name===NET.name)return;chIn.value='/w '+n.dataset.name+' ';chIn.focus()});
+chEl.querySelector('form').onsubmit=e=>{e.preventDefault();let t=chIn.value.trim();if(!t)return;let o={t:'chat',ch:chat.tab==='party'?'party':'zone',text:t};
+  const mm=/^\/(p|w)\s+(.*)$/i.exec(t);if(mm&&mm[1].toLowerCase()==='p')o={t:'chat',ch:'party',text:mm[2]};
+  else if(mm){const sp=mm[2].indexOf(' ');if(sp<1){chatSys('รูปแบบกระซิบ: /w ชื่อ ข้อความ');return}o={t:'chat',ch:'w',to:mm[2].slice(0,sp),text:mm[2].slice(sp+1)}}
+  else if(chat.tab==='w'){chatSys('รูปแบบกระซิบ: /w ชื่อ ข้อความ');return}
+  if(NET.state!=='online'){chatSys('ยังไม่ได้เชื่อมต่อ');return}send(o);chIn.value=mm&&mm[1].toLowerCase()==='w'?'/w '+o.to+' ':''};
+function chatAdminLog(list){const pre=list.map(l=>new Date(l.t*1000).toLocaleTimeString('th-TH')+' ['+l.ch+'] '+l.from+(l.ch==='w'?' → '+l.to:'')+': '+l.text).join('\n')||'(ยังไม่มีแชท)';let box=document.getElementById('ad-chatlog');if(!box){box=document.createElement('pre');box.id='ad-chatlog';box.style.cssText='max-height:200px;overflow:auto;white-space:pre-wrap;font-size:11px;background:#0006;padding:6px;border-radius:8px';adEl.querySelector('.wbody')?.append(box)}box.textContent=pre}
+window.HLCHAT={open:chatOpen,close:chatClose,get state(){return chat},send:o=>send(Object.assign({t:'chat'},o))};
 function dashNet(dir){sendMv(true);send({t:'dash',dir})} /* V2-R83: ส่งตำแหน่งเริ่มก่อน แล้วขอพุ่ง — เซิร์ฟเวอร์คิดปลายทางเอง */
 function act(k,dir){sendMv(true);const o={t:'act',k,dir};if(k!=='b'){const sk=HL.skillFor(k);if(sk&&sk.dist){const p=HL.player,a=HL.CFG.aimPoint(sk,p.x,p.y-14,dir,HL.DV[dir],HL.mons);o.ax=Math.round(a[0]);o.ay=Math.round(a[1])}}send(o)}
 const byId=new Map();let token=null,retry=0,lastSent='',sendT=0,stopped=false;
@@ -1957,15 +2005,15 @@ function connect(){if(!token)return;stopped=false;NET.state='connecting';status(
       NET.admin=!!m.admin;NET.cls=m.cls||'นักดาบ';$('admb').hidden=!NET.admin;{let r=document.getElementById('acctinfo');if(!r){r=document.createElement('div');r.id='acctinfo';document.getElementById('menu').prepend(r)}r.innerHTML='บัญชี <code></code> · สิทธิ์: <b>'+(NET.admin?'แอดมิน':'ผู้เล่น')+'</b>';r.querySelector('code').textContent=m.name}HL.setLook(m.look);if(m.pickCls){csPick=null;csLook=null;openClassStart('start')}else closeClassStart();
       if(!NET.joined){const s=m.state;NET.auth=!!m.auth;HL.PS.lv=s.lv;HL.PS.exp=s.exp;HL.PS.job=s.job;HL.PS.jexp=s.jexp;HL.recalc();HL.PS.hp=s.hp??HL.PS.maxHp;HL.enterZone(s.zone,s.x,s.y);HL.player.dir=s.dir;NET.joined=true;HL.say('ยินดีต้อนรับ '+m.name)}
       else{NET.stats.reconnects++;HL.say('เชื่อมต่อใหม่แล้ว')}
-      lastSent='';NET.name=m.name;NET.id=m.id;status('ออนไลน์ · '+m.name)}
+      lastSent='';NET.name=m.name;NET.id=m.id;chB.hidden=false;status('ออนไลน์ · '+m.name)}
     else if(m.t==='snap'){NET.stats.snaps++;NET.stats.bytes=(NET.stats.bytes||0)+ev.data.length;if(m.tm)NET.wt=m.tm;const seen=new Set();
       if(m.mf){NET.pnames={};byId.clear()}if(m.pn)Object.assign(NET.pnames||(NET.pnames={}),m.pn);if(m.pl)Object.assign(NET.plooks||(NET.plooks={}),m.pl);
       /* แถวผู้เล่น: [id,x,y,ทิศ,เดิน,lv,ตาย] (V2-R20) */
       for(const r of m.ps||[]){const id=r[0];seen.add(id);let o=byId.get(id);if(!o){o={id,x:r[1],y:r[2],anim:0};byId.set(id,o)}Object.assign(o,{look:(NET.plooks||{})[id],tx:r[1],ty:r[2],dir:'NSEW'[r[3]],moving:!!r[4],name:(NET.pnames||{})[id]||'?',lv:r[5]})}
       for(const id of [...byId.keys()])if(!seen.has(id))byId.delete(id);NET.others=[...byId.values()];status('ออนไลน์ · '+NET.name+' · เห็น '+NET.others.length+' คน');
       if(NET.auth)applyWorld(m)}
-    else if(m.t==='deny'&&m.k==='enh'){NET.stats.denied++;enhBusy=false;renderEnh();HL.say(ENH_MSG[m.r]||'ตีบวกไม่ได้')}else if(m.t==='deny'&&m.k==='shop'){NET.stats.denied++;HL.say(SHOP_MSG[m.r]||'ซื้อไม่สำเร็จ')}else if(m.t==='deny'&&m.k==='quest'){NET.stats.denied++;HL.say(QUEST_MSG[m.r]||'รับรางวัลไม่ได้')}else if(m.t==='deny'){NET.stats.denied++;if(m.r==='debug-off')HL.say('ปุ่มทดสอบปิดอยู่บนเซิร์ฟเวอร์นี้');else if(m.k==='inv')HL.say(DENY[m.r]||'ทำไม่ได้');else if(m.k==='skill')HL.say(DENY_SK[m.r]||'อัปสกิลไม่ได้');else if(m.k==='party')HL.say(DENY_PT[m.r]||'ทำไม่ได้')}
-    else if(m.t==='adm'){if('god' in m){adGod=m.god}HL.say('แอดมิน '+m.op+': '+(ADM_MSG[m.r]||m.r));renderAdmin()}
+    else if(m.t==='deny'&&m.k==='enh'){NET.stats.denied++;enhBusy=false;renderEnh();HL.say(ENH_MSG[m.r]||'ตีบวกไม่ได้')}else if(m.t==='deny'&&m.k==='shop'){NET.stats.denied++;HL.say(SHOP_MSG[m.r]||'ซื้อไม่สำเร็จ')}else if(m.t==='deny'&&m.k==='quest'){NET.stats.denied++;HL.say(QUEST_MSG[m.r]||'รับรางวัลไม่ได้')}else if(m.t==='chat'){chatRecv(m)}else if(m.t==='deny'&&m.k==='chat'){NET.stats.denied++;chatSys(CHAT_DENY[m.r]||'ส่งไม่ได้')}else if(m.t==='deny'){NET.stats.denied++;if(m.r==='debug-off')HL.say('ปุ่มทดสอบปิดอยู่บนเซิร์ฟเวอร์นี้');else if(m.k==='inv')HL.say(DENY[m.r]||'ทำไม่ได้');else if(m.k==='skill')HL.say(DENY_SK[m.r]||'อัปสกิลไม่ได้');else if(m.k==='party')HL.say(DENY_PT[m.r]||'ทำไม่ได้')}
+    else if(m.t==='adm'&&m.op==='chatlog'){chatAdminLog(m.log||[]);return}if(m.t==='adm'){if('god' in m){adGod=m.god}HL.say('แอดมิน '+m.op+': '+(ADM_MSG[m.r]||m.r));renderAdmin()}
     else if(m.t==='deny'&&m.k==='cls'){HL.say(m.r==='not-safe'?'เปลี่ยนอาชีพได้เฉพาะในหมู่บ้าน':'เปลี่ยนอาชีพไม่ได้ ('+m.r+')')}
     else if(m.t==='warp'){HL.enterZone(m.zone,m.x,m.y);lastSent='';HL.say('วาร์ปไป '+(HL.ZONES[m.zone]||{}).name)}
     else if(m.t==='fix'){NET.stats.fixes++;if(HL.Z.id!==m.zone)HL.enterZone(m.zone,m.x,m.y);else{HL.player.x=m.x;HL.player.y=m.y}lastSent=''}
