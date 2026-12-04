@@ -1,5 +1,12 @@
 # ประวัติเวอร์ชัน
 
+## V2-R86 — 2026-12-04 (รวมแผนที่ทั้งหมดให้เจ้าของตรวจ — ไม่แก้เกม)
+
+- `tools/map-gallery.js`: แผ่นรวมแผนที่ 13 โซนที่เกมใช้จริง (`docs/evidence/maps_gallery.png`) · แผ่นเดียวกัน + ผังชน (`maps_gallery_walls.png`) · ประวัติหมู่บ้านกางเขา (`maps_village2_history.png`)
+- พบ: ไฟล์สำรอง `assets/maps_src/village2_before_tinytown.webp` ไม่ใช่ภาพวาดเดิม แต่ถูกทับด้วยรุ่นทดลองกระเบื้องระหว่างทำ R76 (สคริปต์เดิมทับไฟล์สำรองเมื่อรันซ้ำ — แก้แล้วใน R85)
+  กู้ภาพวาดที่เกมใช้ก่อน R76 จาก git (commit `a434ae4^`) → `assets/maps_src/village2_painted_r75.webp` + ผังชน `village2_painted_r75.mask.json`
+- ข้อสังเกตรอตรวจ: `mine_camp` ทางดินแถบล่างของภาพถูกตั้งเป็นเดินไม่ได้ (อาจตั้งใจหรือผังไม่ตรงภาพ)
+
 ## V2-R85 — 2026-12-04 (ติดตั้งแผนที่หมู่บ้านกางเขาแบบใหม่ — เจ้าของอนุมัติ)
 
 - สำรองก่อนแก้: `game/versions/r84-before-village2.html` และภาพแผนที่เดิม `assets/maps_src/village2_before_r84.webp`
