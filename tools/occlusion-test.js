@@ -59,6 +59,19 @@ const rec = (name, pass, detail) => { results.push(!!pass); console.log((pass ? 
       return { px: n, ratio: n ? b / a : null };
     });
     rec('ต้นซากุระยังบัง NPC ที่อยู่ด้านหลัง (เมื่อตัวละครของเราไม่ได้อยู่หลังต้นไม้)', r.px > 100 && r.ratio <= .6, JSON.stringify(r)); }
+  // V2-R91: วัตถุหายแล้วเห็นพื้นที่เติมไว้ — นับพิกเซลสีชมพู (ดอกซากุระ) ทั้งจอ ตอนยืนหลังต้นไม้ เทียบเปิด/ปิดชั้นบัง
+  { const r = await page.evaluate(async () => {
+      const frame = () => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)));
+      const cv = document.getElementById('c'), K = cv.getContext('2d');
+      HL.enterZone('village2', 575, 405); HL.setMons([]); await new Promise(r => setTimeout(r, 800));
+      const grab = async off => { window.HL_OCC_OFF = off; await new Promise(r => setTimeout(r, 400)); await frame(); return K.getImageData(0, 0, cv.width, cv.height).data; };
+      const A = await grab(true), B = await grab(false); window.HL_OCC_OFF = false;
+      const isPink = (d, i) => d[i] > 200 && d[i + 2] > 150 && d[i + 1] < 175;
+      let off = 0, on = 0, changed = 0;   // นับเฉพาะบริเวณที่ภาพเปลี่ยน (ตำแหน่งต้นไม้) — ไม่นับซากุระต้นอื่นบนจอ
+      for (let i = 0; i < A.length; i += 4) { const d = Math.abs(A[i] - B[i]) + Math.abs(A[i + 1] - B[i + 1]) + Math.abs(A[i + 2] - B[i + 2]); if (d < 30) continue; changed++; if (isPink(A, i)) off++; if (isPink(B, i)) on++; }
+      return { changed, off, on };
+    });
+    rec('หลังต้นซากุระ: ต้นไม้หายไป เห็นพื้นแทน (ในบริเวณต้นไม้ สีชมพูเหลือ ≤ 10%)', r.off > 500 && r.on <= r.off * .1, JSON.stringify(r)); }
   const other = await page.evaluate(async () => { HL.enterZone('field2', HL.ZONES.field2.start[0], HL.ZONES.field2.start[1]); await new Promise(r => setTimeout(r, 300)); return !HL.MAP_OCC.field2; });
   rec('โซนที่ไม่มีชั้นบังทำงานเหมือนเดิม (field2)', other);
   rec('ไม่มี JavaScript error', errors.length === 0, errors.slice(0, 3).join(' | ') || 'ไม่มี');
