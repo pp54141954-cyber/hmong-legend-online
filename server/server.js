@@ -166,6 +166,11 @@ function createServer(opts = {}) {
         if (r !== 'ok') { p.denied = (p.denied || 0) + 1; send(ws, { t: 'deny', k: m.k, r }); }
         return;
       }
+      if (m.t === 'dash') { // ท่าหลบพุ่ง (V2-R83): เซิร์ฟเวอร์คิดปลายทาง คูลดาวน์ และช่วงอมตะเอง
+        const r = sim.dash(p, now / 1000, 'NSEW'.includes(m.dir) && String(m.dir).length === 1 ? m.dir : null);
+        if (r !== 'ok') { p.denied = (p.denied || 0) + 1; send(ws, { t: 'deny', k: 'dash', r }); return send(ws, { t: 'fix', zone: p.c.zone, x: p.c.x, y: p.c.y }); }
+        return;
+      }
       if (m.t === 'shop') { // ร้านค้า NPC (V2-R73): เซิร์ฟเวอร์ตรวจระยะ เงิน และกระเป๋าเอง
         const r = sim.buy(p, String(m.npc), String(m.id), m.n);
         if (r !== 'ok') { p.denied = (p.denied || 0) + 1; send(ws, { t: 'deny', k: 'shop', r }); }
