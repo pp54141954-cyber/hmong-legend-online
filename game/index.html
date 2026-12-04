@@ -148,9 +148,12 @@ const MAP_ART={"village2":"maps/village2.webp?v=799b02c029","field2":"maps/field
 /* ชั้นบังภาพ (V2-R89): ชิ้นที่ตัดจากภาพแผนที่เดิม (ยอดไม้ ซุ้มประตู) วาดทับตัวละครที่ยืนหลังวัตถุ — สร้างด้วย tools/build_occluders.py
    p = [x, y, w, h, base] พิกเซลโลก · base = แนวเท้าของวัตถุ */
 const MAP_OCC={"village2":{"src":"maps/village2_occ.webp?v=7f9061af02","p":[[500,360,150,150,500],[690,340,184,166,500],[606,696,150,108,792]]}};/*MAP_OCC*/const OCC_IMG={};const occImg=id=>{const o=MAP_OCC[id];if(!o)return null;if(!OCC_IMG[id]){const im=new Image();im.decoding='async';im.src=o.src;OCC_IMG[id]=im}return OCC_IMG[id]};
-/* วาดชิ้นบังภาพ: ถ้าตัวละครของเราอยู่หลังชิ้นนี้และทับกัน → โปร่ง 50% ให้ยังเห็นตัวเอง */
+/* วาดชิ้นบังภาพ (V2-R90 ตามคำสั่งเจ้าของ): ถ้าตัวละครของเราอยู่หลังชิ้นนี้และทับกัน → ชิ้นนั้นค่อย ๆ ล่องหน (0.15 วิ)
+   ตัวละครของเราจึงเห็นชัดเต็มตัว · คนอื่น/มอนสเตอร์/NPC ที่อยู่หลังชิ้นที่ไม่ล่องหนยังถูกบังตามปกติ */
+const OCC_FADE=new Map();
 function drawOcc(q,im){const h=CHc*SCALE,behind=!PS.dead&&player.y<q[4]&&player.x+20>q[0]&&player.x-20<q[0]+q[2]&&player.y>q[1]&&player.y-h<q[1]+q[3];
-  if(behind){ctx.save();ctx.globalAlpha=.5}ctx.drawImage(im,q[0],q[1],q[2],q[3],q[0],q[1],q[2],q[3]);if(behind)ctx.restore()}
+  const now=performance.now(),st=OCC_FADE.get(q)||{a:1,t:now},dt=Math.min(.1,(now-st.t)/1000);st.t=now;st.a=Math.max(0,Math.min(1,st.a+(behind?-1:1)*dt/.15));OCC_FADE.set(q,st);
+  if(st.a<=0)return;if(st.a<1){ctx.save();ctx.globalAlpha=st.a}ctx.drawImage(im,q[0],q[1],q[2],q[3],q[0],q[1],q[2],q[3]);if(st.a<1)ctx.restore()}
 const MAP_IMG={};const mapImg=id=>{if(!MAP_ART[id])return null;if(!MAP_IMG[id]){const im=new Image();im.decoding='async';im.onerror=()=>{im.failed=true};im.src=MAP_ART[id];MAP_IMG[id]=im}return MAP_IMG[id]};
 const preloadNear=id=>{const D=ZONES[id];if(!D)return;mapImg(D.painted||'');for(const e of D.exits||[]){const N=ZONES[e.to];if(N&&N.painted)mapImg(N.painted)}};
 const GRASS=[['#4f8a36','#56933b','#5c9a40'],['#5f9c3e','#66a443','#6dac48'],['#74b04a','#7cb84f','#83bf55']];

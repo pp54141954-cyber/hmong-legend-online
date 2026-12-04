@@ -41,11 +41,24 @@ const rec = (name, pass, detail) => { results.push(!!pass); console.log((pass ? 
 
   for (const [name, x, y] of [['ต้นซากุระ', 575, 405], ['ต้นไม้เหนือสะพาน', 680, 775]]) {
     const m = await measure(x, y);
-    rec('หลัง' + name + ': ตัวละครถูกบังบางส่วน (เห็นได้ ≤ 75%)', m.px > 200 && m.ratio <= .75, JSON.stringify(m));
-    rec('หลัง' + name + ': ยังมองเห็นตัวละคร (เห็นได้ ≥ 20%)', m.ratio >= .2);
+    rec('หลัง' + name + ': วัตถุล่องหน ตัวละครเห็นชัดเต็มตัว (≥ 98%)', m.px > 200 && m.ratio >= .98, JSON.stringify(m));
   }
   { const m = await measure(782, 520); rec('หน้าซุ้มประตู: ไม่ถูกบัง (เห็นได้ ≥ 98%)', m.px > 200 && m.ratio >= .98, JSON.stringify(m)); }
-  { const m = await measure(782, 430); rec('ใต้ซุ้มประตู (หลังแนวเสา): คานบังบางส่วน', m.px > 200 && m.ratio < .95, JSON.stringify(m)); }
+  { const m = await measure(782, 430); rec('ใต้ซุ้มประตู (หลังแนวเสา): ซุ้มล่องหน ตัวละครเห็นชัด (≥ 98%)', m.px > 200 && m.ratio >= .98, JSON.stringify(m)); }
+  // วัตถุยังบังสิ่งอื่น: วาง NPC ชั่วคราวหลังต้นซากุระ ขณะตัวละครของเรายืนไกล → พิกเซลของ NPC ต้องถูกบัง
+  { const r = await page.evaluate(async () => {
+      const frame = () => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)));
+      const cv = document.getElementById('c'), K = cv.getContext('2d');
+      HL.enterZone('village2', 575, 560); HL.setMons([]); await new Promise(r => setTimeout(r, 500));
+      const npc = { id: 'occ_test', name: '', zone: 'village2', tx: 575 / 32, ty: 405 / 32 };
+      const shot = async (off, on) => { window.HL_OCC_OFF = off; const i = HL.CFG.npcs.indexOf(npc); if (on && i < 0) HL.CFG.npcs.push(npc); if (!on && i >= 0) HL.CFG.npcs.splice(i, 1); await frame(); await frame(); return K.getImageData(0, 0, cv.width, cv.height).data; };
+      const offA = await shot(true, true), offB = await shot(true, false), onA = await shot(false, true), onB = await shot(false, false);
+      window.HL_OCC_OFF = false;
+      const df = (A, B, i) => Math.abs(A[i] - B[i]) + Math.abs(A[i + 1] - B[i + 1]) + Math.abs(A[i + 2] - B[i + 2]);
+      let n = 0, a = 0, b = 0; for (let i = 0; i < offA.length; i += 4) { const d = df(offA, offB, i); if (d > 30) { n++; a += d; b += df(onA, onB, i); } }
+      return { px: n, ratio: n ? b / a : null };
+    });
+    rec('ต้นซากุระยังบัง NPC ที่อยู่ด้านหลัง (เมื่อตัวละครของเราไม่ได้อยู่หลังต้นไม้)', r.px > 100 && r.ratio <= .6, JSON.stringify(r)); }
   const other = await page.evaluate(async () => { HL.enterZone('field2', HL.ZONES.field2.start[0], HL.ZONES.field2.start[1]); await new Promise(r => setTimeout(r, 300)); return !HL.MAP_OCC.field2; });
   rec('โซนที่ไม่มีชั้นบังทำงานเหมือนเดิม (field2)', other);
   rec('ไม่มี JavaScript error', errors.length === 0, errors.slice(0, 3).join(' | ') || 'ไม่มี');
