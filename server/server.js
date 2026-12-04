@@ -230,6 +230,12 @@ function createServer(opts = {}) {
         if (r !== 'ok') { p.denied = (p.denied || 0) + 1; send(ws, { t: 'deny', k: 'party', op: m.op, r }); }
         return;
       }
+      if (m.t === 'quest') { // ภารกิจรายวัน (V2-R84): รับรางวัลเมื่อครบเป้า วันละครั้ง — เซิร์ฟเวอร์ตรวจเกณฑ์และกระเป๋าเอง แล้วบันทึกทันที
+        const r = sim.questClaim(p, String(m.id));
+        if (r !== 'ok') { p.denied = (p.denied || 0) + 1; return send(ws, { t: 'deny', k: 'quest', id: m.id, r }); }
+        flush(p);
+        return;
+      }
       if (m.t === 'dbg') {
         if (!conf.allowDebug) return send(ws, { t: 'deny', k: 'dbg', r: 'debug-off' });
         p.c.job = Math.max(p.c.job, 30); p.c.jexp = 0; p.dirty = true; p.skDirty = true; return;
@@ -282,7 +288,8 @@ function createServer(opts = {}) {
         buffT: +p.buffT.toFixed(1), guardT: +p.guardT.toFixed(1), ...(p.personal.length ? { ev: p.personal } : {}),
         ...(p.bagDirty ? { bag: c.bag, eq: c.eq, enh: c.enh || {} } : {}),
         ...(p.skDirty ? { sk: c.sk, pts: sim.freePoints(p), bon: p.bon, st: c.st, spts: sim.statFree(p), cls: sim.clsOf(p) } : {}),
-        ...(p.partyDirty || (p.party && tickN % 10 === 0) ? { party: sim.partyView(p) } : {}) };
+        ...(p.partyDirty || (p.party && tickN % 10 === 0) ? { party: sim.partyView(p) } : {}),
+        ...(sim.questDue(p) ? { qs: sim.questView(p) } : {}) };
       send(p.ws, out);
       p.personal = []; p.bagDirty = false; p.skDirty = false; p.partyDirty = false; p.full = false;
     }

@@ -596,6 +596,7 @@ const CFG={
  starter:{eq:{weapon:'sword_wood',armor:'coat_cloth'},bag:[['potion_s',10],['potion_m',3]]},
  /* เศรษฐกิจ (V2-R73): เงินเริ่มต้น · เงินต่อค่าประสบการณ์ของมอนสเตอร์ · เงินบอส · ระยะซื้อของ (ช่อง) — ค่าทดลอง */
  economy:{startGold:100,goldPerExp:.12,bossGold:150,shopRange:3.5},
+ quests:[{id:'hunt',kind:'kill',target:15,name:'ปราบมอนสเตอร์',desc:'ปราบมอนสเตอร์ทั่วไป {n} ตัว',reward:{gold:60,item:'potion_s',n:2}},{id:'potion',kind:'potion',target:3,name:'ใช้ยาฟื้น HP',desc:'ใช้ยาฟื้น HP {n} ครั้ง',reward:{gold:40}},{id:'boss',kind:'boss',target:1,name:'ปราบบอส',desc:'ปราบบอส {n} ตัว',reward:{gold:100,item:'potion_m',n:1}}],
  /* ตีบวกอาวุธ (V2-R78 · ข้อกำหนด V1.2 ฉบับยืนยัน): steps[ระดับปัจจุบัน] = โอกาสสำเร็จ · เงินต่อครั้ง · หินป้องกันต่อครั้ง
     ยืนยันแล้ว: +10 ถึง +15 · ระดับ +0 ถึง +9 (prov:1) เป็นค่าชั่วคราวรอตรวจ · goldCap 55,000 = เพดานเงินต่อการพยายามตั้งแต่ระดับ goldCapFrom (+11) ขึ้นไป (คำสั่งเจ้าของ V2-R79; ขอบเขต V2-R81: ระดับ 11 ถึง 15 เท่ากันที่ 55,000; steps คงค่า V1.2 ไว้ให้ตรวจย้อนหลัง) · powerPerLv (ATK ต่อระดับตีบวก) เป็นค่าทดลอง ยังไม่มีข้อกำหนดยืนยัน */
  enhance:{cap:15,stone:'enh_stone',powerPerLv:.06,cooldownMs:800,goldCapFrom:11,goldCap:55000,steps:[{rate:1,gold:2000,stone:1,prov:1},{rate:1,gold:2000,stone:1,prov:1},{rate:1,gold:2000,stone:1,prov:1},{rate:.85,gold:5000,stone:1,prov:1},{rate:.85,gold:5000,stone:1,prov:1},{rate:.85,gold:5000,stone:1,prov:1},{rate:.65,gold:15000,stone:1,prov:1},{rate:.65,gold:15000,stone:1,prov:1},{rate:.65,gold:15000,stone:1,prov:1},{rate:.65,gold:15000,stone:1,prov:1},{rate:.35,gold:40000,stone:1},{rate:.15,gold:60000,stone:1},{rate:.1,gold:90000,stone:1},{rate:.1,gold:140000,stone:1},{rate:.05,gold:200000,stone:1}]},
@@ -1491,6 +1492,7 @@ window.HL={idleFrame,idleBob,sprUrl:f=>sprUrl(f),classAtk:(c,l)=>classAtk(c,l),a
 #net .row{display:flex;gap:8px}#net .row button{flex:1;color:#f4efe2;font-size:15px;padding:9px}#net .row button.main{background:#b4531a;border-color:#b4531a}
 #neterr{min-height:18px;font-size:13px;color:#ff9a8a}
 #bagb{flex:none;width:40px;height:40px;border-radius:50%;padding:0;font-size:19px;border-color:#ffffff40;background:#ffffff12;color:#f4efe2}
+#qstb{flex:none;width:40px;height:40px;border-radius:50%;padding:0;font-size:19px;border-color:#ffffff40;background:#ffffff12;color:#f4efe2}
 #shop[hidden]{display:none}
 #enh[hidden]{display:none}
 #enh{position:absolute;top:calc(66px + env(safe-area-inset-top,0px));left:8px;right:8px;max-width:420px;margin:0 auto;max-height:calc(100% - 230px);overflow:auto;z-index:6;display:flex;flex-direction:column;gap:8px;padding:12px;background:rgba(18,22,18,.94);color:#f4efe2;border-radius:14px}
@@ -1501,8 +1503,8 @@ window.HL={idleFrame,idleBob,sprUrl:f=>sprUrl(f),classAtk:(c,l)=>classAtk(c,l),a
 #enh .it small{font-size:10px;opacity:.75}#enh .it .ic{image-rendering:pixelated;width:30px;height:30px}#enh .it.sel{border-color:#ffd34a;background:#ffd34a22}
 #enh .enhgo{min-height:42px;font-size:14px;font-weight:700;color:#fff;background:linear-gradient(#c08a45,#8a5a26);border:0;border-radius:10px}
 #enh .enhgo:disabled{opacity:.45}
-#bag,#shop{position:absolute;top:calc(66px + env(safe-area-inset-top,0px));left:8px;right:8px;max-width:420px;margin:0 auto;max-height:calc(100% - 230px);overflow:auto;z-index:6;display:flex;flex-direction:column;gap:8px;padding:12px;background:rgba(18,22,18,.94);color:#f4efe2;border-radius:14px}
-#bag[hidden]{display:none}#bag h3{margin:0;font-size:14px;display:flex;justify-content:space-between;align-items:center}#bag h3 button{color:#f4efe2;border-color:#ffffff40;padding:2px 10px}
+#bag,#shop,#quest{position:absolute;top:calc(66px + env(safe-area-inset-top,0px));left:8px;right:8px;max-width:420px;margin:0 auto;max-height:calc(100% - 230px);overflow:auto;z-index:6;display:flex;flex-direction:column;gap:8px;padding:12px;background:rgba(18,22,18,.94);color:#f4efe2;border-radius:14px}
+#bag[hidden]{display:none}#quest[hidden]{display:none}#quest button{color:#f4efe2;border-color:#ffb347aa;background:#ffffff12;padding:6px 10px;font-size:14px;font-weight:700}#quest button:not(:disabled){background:#b4531a;border-color:#b4531a;color:#fff}#quest button:disabled{opacity:.45}#bag h3{margin:0;font-size:14px;display:flex;justify-content:space-between;align-items:center}#bag h3 button{color:#f4efe2;border-color:#ffffff40;padding:2px 10px}
 #bag .stt{font-size:12px;opacity:.9}#bag .eqs,#bag .items{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
 #bag .it{min-height:46px;display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:2px;text-align:left;font-size:12px;line-height:1.2;padding:5px 7px;color:#f4efe2;border-color:#ffffff33;background:#ffffff0d}
 #bag .it small{font-size:10px;opacity:.75}#bag .it .ic{image-rendering:pixelated;width:30px;height:30px}#bag .it.eq{border-color:#ffb347aa}#bag .it.use{border-color:#7fd08aaa}#bag .it.none{opacity:.45}#bag .note{font-size:11px;opacity:.7}
@@ -1882,6 +1884,24 @@ lvBtn.onclick=toggleStat;lvBtn.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.
 function updStatDot(){const P=HL.PS,f=NET.auth?(NET.spts||0):HL.CFG.stats.free(P.lv,P.st);lvBtn.classList.toggle('dot',f>0)}
 function toggleBag(){if(bagEl.hidden&&!stEl.hidden)toggleStat();if(bagEl.hidden&&!skEl2.hidden)toggleSkills();bagEl.hidden=!bagEl.hidden;bagBtn.setAttribute('aria-expanded',String(!bagEl.hidden));renderBag()}
 bagBtn.onclick=toggleBag;bagEl.addEventListener('keydown',e=>e.stopPropagation());
+// ภารกิจรายวัน (V2-R84): ปุ่ม 📋 เปิดแผน · ความคืบหน้าและการรับรางวัลตรวจที่เซิร์ฟเวอร์
+const qEl=document.createElement('div');qEl.id='quest';qEl.hidden=true;qEl.setAttribute('role','dialog');qEl.setAttribute('aria-label','ภารกิจรายวัน');document.getElementById('app').appendChild(qEl);
+const qBtn=document.createElement('button');qBtn.id='qstb';qBtn.textContent='📋';qBtn.setAttribute('aria-label','ภารกิจรายวัน');qBtn.setAttribute('aria-expanded','false');bagBtn.before(qBtn);
+const QUEST_MSG={dead:'ตายอยู่ รับรางวัลไม่ได้',invalid:'ไม่พบภารกิจนี้',claimed:'รับรางวัลของภารกิจนี้แล้ววันนี้',incomplete:'ยังทำภารกิจนี้ไม่ครบ','bag-full':'กระเป๋าเต็ม รับรางวัลไม่ได้'};
+function toggleQuest(){if(qEl.hidden&&!bagEl.hidden)toggleBag();qEl.hidden=!qEl.hidden;qBtn.setAttribute('aria-expanded',String(!qEl.hidden));renderQuest()}
+qBtn.onclick=toggleQuest;
+function renderQuest(){if(qEl.hidden)return;const C=HL.CFG,S=NET.qs,I=C.items;qEl.innerHTML='';
+  const h=document.createElement('div');h.style.cssText='font-weight:700;font-size:15px';h.textContent='📋 ภารกิจรายวัน · รีเซ็ตเที่ยงคืน';qEl.appendChild(h);
+  if(!S){const t=document.createElement('div');t.textContent='กำลังโหลดข้อมูล…';qEl.appendChild(t);return}
+  for(const Q of C.quests){const r=S.q.find(x=>x[0]===Q.id)||[Q.id,0,0],prog=r[1],got=!!r[2],done=prog>=Q.target;
+    const row=document.createElement('div');row.style.cssText='background:#ffffff10;border-radius:10px;padding:8px 10px;display:flex;flex-direction:column;gap:4px';
+    const t=document.createElement('div');t.textContent=Q.name+' · '+prog+'/'+Q.target;row.appendChild(t);
+    const rw=[];if(Q.reward.gold)rw.push(Q.reward.gold+' เงิน');if(Q.reward.item)rw.push((I[Q.reward.item]||{}).name+(Q.reward.n>1?' ×'+Q.reward.n:''));
+    const d=document.createElement('div');d.style.cssText='font-size:12px;opacity:.85';d.textContent=Q.desc.replace('{n}',Q.target)+' · รางวัล '+rw.join(' + ');row.appendChild(d);
+    const b=document.createElement('button');b.dataset.q=Q.id;b.textContent=got?'รับแล้ววันนี้':done?'รับรางวัล':'ยังไม่ครบ';b.disabled=got||!done;
+    b.onclick=()=>send({t:'quest',op:'claim',id:Q.id});row.appendChild(b);
+    qEl.appendChild(row)}
+}
 const DENY_SK={'locked':'ยังไม่ถึง Job ที่ปลดล็อก','max':'สกิลนี้ระดับสูงสุดแล้ว','no-points':'แต้มสกิลไม่พอ','invalid':'ไม่มีสกิลนี้'};
 const DENY={'hp-full':'HP เต็มแล้ว','cooldown':'รอสักครู่ก่อนใช้อีกครั้ง','bag-full':'กระเป๋าเต็ม','dead':'ตายอยู่ ใช้ของไม่ได้','not-usable':'ใช้ของนี้ไม่ได้','not-equip':'ของนี้สวมใส่ไม่ได้','empty':'ช่องนี้ว่าง'};
 function send(o){const ws=NET.ws;if(ws&&ws.readyState===1&&NET.state==='online')ws.send(JSON.stringify(o))}
@@ -1916,7 +1936,7 @@ function connect(){if(!token)return;stopped=false;NET.state='connecting';status(
       for(const r of m.ps||[]){const id=r[0];seen.add(id);let o=byId.get(id);if(!o){o={id,x:r[1],y:r[2],anim:0};byId.set(id,o)}Object.assign(o,{look:(NET.plooks||{})[id],tx:r[1],ty:r[2],dir:'NSEW'[r[3]],moving:!!r[4],name:(NET.pnames||{})[id]||'?',lv:r[5]})}
       for(const id of [...byId.keys()])if(!seen.has(id))byId.delete(id);NET.others=[...byId.values()];status('ออนไลน์ · '+NET.name+' · เห็น '+NET.others.length+' คน');
       if(NET.auth)applyWorld(m)}
-    else if(m.t==='deny'&&m.k==='enh'){NET.stats.denied++;enhBusy=false;renderEnh();HL.say(ENH_MSG[m.r]||'ตีบวกไม่ได้')}else if(m.t==='deny'&&m.k==='shop'){NET.stats.denied++;HL.say(SHOP_MSG[m.r]||'ซื้อไม่สำเร็จ')}else if(m.t==='deny'){NET.stats.denied++;if(m.r==='debug-off')HL.say('ปุ่มทดสอบปิดอยู่บนเซิร์ฟเวอร์นี้');else if(m.k==='inv')HL.say(DENY[m.r]||'ทำไม่ได้');else if(m.k==='skill')HL.say(DENY_SK[m.r]||'อัปสกิลไม่ได้');else if(m.k==='party')HL.say(DENY_PT[m.r]||'ทำไม่ได้')}
+    else if(m.t==='deny'&&m.k==='enh'){NET.stats.denied++;enhBusy=false;renderEnh();HL.say(ENH_MSG[m.r]||'ตีบวกไม่ได้')}else if(m.t==='deny'&&m.k==='shop'){NET.stats.denied++;HL.say(SHOP_MSG[m.r]||'ซื้อไม่สำเร็จ')}else if(m.t==='deny'&&m.k==='quest'){NET.stats.denied++;HL.say(QUEST_MSG[m.r]||'รับรางวัลไม่ได้')}else if(m.t==='deny'){NET.stats.denied++;if(m.r==='debug-off')HL.say('ปุ่มทดสอบปิดอยู่บนเซิร์ฟเวอร์นี้');else if(m.k==='inv')HL.say(DENY[m.r]||'ทำไม่ได้');else if(m.k==='skill')HL.say(DENY_SK[m.r]||'อัปสกิลไม่ได้');else if(m.k==='party')HL.say(DENY_PT[m.r]||'ทำไม่ได้')}
     else if(m.t==='adm'){if('god' in m){adGod=m.god}HL.say('แอดมิน '+m.op+': '+(ADM_MSG[m.r]||m.r));renderAdmin()}
     else if(m.t==='deny'&&m.k==='cls'){HL.say(m.r==='not-safe'?'เปลี่ยนอาชีพได้เฉพาะในหมู่บ้าน':'เปลี่ยนอาชีพไม่ได้ ('+m.r+')')}
     else if(m.t==='warp'){HL.enterZone(m.zone,m.x,m.y);lastSent='';HL.say('วาร์ปไป '+(HL.ZONES[m.zone]||{}).name)}
@@ -1940,7 +1960,7 @@ function applyWorld(m){const CFG=HL.CFG,P=HL.PS;if(m.mf)monById.clear();for(cons
   HL.setMons([...monById.values()]);
   for(const e of m.ev||[]){const o=monById.get(e.id);if(!o)continue;
     if(e.k==='dmg'){NET.stats.dmgEv++;if(e.by===NET.id&&window.SND)SND.play('hit',{crit:e.crit});o.hurt=.25;HL.addNum(o.x,o.y-o.c.size*.6-18,e.dmg,e.crit?'#ffd34a':'#ffffff');if(e.by===NET.id)HL.setTarget(o)}}
-  const me=m.me;if(me){NET.me=me;let bagCh=false,skCh=false;if(me.gold!==undefined&&me.gold!==NET.gold){NET.gold=me.gold;bagCh=true;if(!shp.hidden)renderShop();if(!enhP.hidden)renderEnh()}if(me.bag){NET.bag=me.bag;NET.eq=me.eq;NET.enh=me.enh||{};bagCh=true;if(!enhP.hidden)renderEnh()}if(me.sk){NET.sk=me.sk;NET.pts=me.pts;NET.bon=me.bon||{};skCh=true}if(me.st){NET.st=me.st;NET.spts=me.spts;updStatDot()}if(me.cls&&me.cls!==NET.cls){NET.cls=me.cls;onClassChanged()}if(me.party){NET.party=me.party;NET.partyIds=new Set(me.party.m.map(r=>r[0]));renderParty()}const lv0=P.lv;P.lv=me.lv;P.exp=me.exp;P.job=me.job;P.jexp=me.jexp;if(P.lv!==lv0)HL.recalc();P.maxHp=me.maxHp;P.hp=me.hp;P.buffT=me.buffT;P.guardT=me.guardT;
+  const me=m.me;if(me){NET.me=me;let bagCh=false,skCh=false;if(me.gold!==undefined&&me.gold!==NET.gold){NET.gold=me.gold;bagCh=true;if(!shp.hidden)renderShop();if(!enhP.hidden)renderEnh()}if(me.bag){NET.bag=me.bag;NET.eq=me.eq;NET.enh=me.enh||{};bagCh=true;if(!enhP.hidden)renderEnh()}if(me.sk){NET.sk=me.sk;NET.pts=me.pts;NET.bon=me.bon||{};skCh=true}if(me.st){NET.st=me.st;NET.spts=me.spts;updStatDot()}if(me.cls&&me.cls!==NET.cls){NET.cls=me.cls;onClassChanged()}if(me.party){NET.party=me.party;NET.partyIds=new Set(me.party.m.map(r=>r[0]));renderParty()}if(me.qs){NET.qs=me.qs;renderQuest()}const lv0=P.lv;P.lv=me.lv;P.exp=me.exp;P.job=me.job;P.jexp=me.jexp;if(P.lv!==lv0)HL.recalc();P.maxHp=me.maxHp;P.hp=me.hp;P.buffT=me.buffT;P.guardT=me.guardT;
     for(const e of me.ev||[]){const pl=HL.player;
       if(e.k==='reward'){const o=monById.get(e.id);HL.addNum(o?o.x:pl.x,(o?o.y:pl.y)-40,'+'+e.exp+' EXP','#8fe38f')}
       else if(e.k==='hurt'){const mo=monById.get(e.by);if(mo){mo.atkT0=HL.tNow;mo.dir=pl.x<mo.x?'W':'E'}if(e.guard)HL.addNum(pl.x,pl.y-66,'ป้องกัน','#9fd6ff');HL.addNum(pl.x,pl.y-52,e.dmg,'#ff6b6b');P.hurt=.4;window.SND&&SND.play('hurt')}
@@ -1952,7 +1972,7 @@ function applyWorld(m){const CFG=HL.CFG,P=HL.PS;if(m.mf)monById.clear();for(cons
       else if(e.k==='job')HL.lvUp('job',e.job);
       else if(e.k==='dead'){window.SND&&SND.play('dead');P.dead=true;P.deadT=HL.CFG.player.respawnSec;P.cast=null;HL.say('พ่ายแพ้ · กลับหมู่บ้านใน '+HL.CFG.player.respawnSec+' วินาที')}
       else if(e.k==='respawn'){P.dead=false;HL.enterZone(e.zone,e.x,e.y);lastSent=''}
-      else if(e.k==='gold'){HL.say('+'+e.n+' เงิน')}else if(e.k==='loot'){const it=HL.CFG.items[e.id],o=monById.get(e.from);NET.stats.loot=(NET.stats.loot||0)+e.n;window.SND&&SND.play('loot');if(it)HL.addNum(o?o.x:pl.x,(o?o.y:pl.y)-58,'+'+it.name+(e.n>1?' ×'+e.n:''),'#ffd27a')}
+      else if(e.k==='quest'){const Q=HL.CFG.quests.find(x=>x.id===e.id);HL.say('ภารกิจสำเร็จ: '+(Q?Q.name:'')+' · รับรางวัลแล้ว');window.SND&&SND.play('lvup')}else if(e.k==='gold'){HL.say('+'+e.n+' เงิน')}else if(e.k==='loot'){const it=HL.CFG.items[e.id],o=monById.get(e.from);NET.stats.loot=(NET.stats.loot||0)+e.n;window.SND&&SND.play('loot');if(it)HL.addNum(o?o.x:pl.x,(o?o.y:pl.y)-58,'+'+it.name+(e.n>1?' ×'+e.n:''),'#ffd27a')}
       else if(e.k==='pinvite'){HL.say(e.from+' ชวนคุณเข้าปาร์ตี้ — แตะ 👥 เพื่อตอบรับ')}
       else if(e.k==='pinfo'){HL.say(e.msg)}
       else if(e.k==='bossShare'){HL.say('รางวัลบอส: ดาเมจของคุณ '+e.pct+'%')}

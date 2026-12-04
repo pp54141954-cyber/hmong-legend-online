@@ -208,6 +208,7 @@ function createSim({ rand = Math.random } = {}) {
         if (p.hp >= p.maxHp) return 'hp-full';
         p.hp = Math.min(p.maxHp, p.hp + it.heal); p.potionAt = now + B.potionCd;
         if (--s.n <= 0) bag.splice(i, 1);
+        qAdd(p, 'potion');
       } else {
         if (it.type !== 'eq') return 'not-equip';
         if (it.cls && it.cls !== clsOf(p)) return 'wrong-class';
@@ -250,6 +251,48 @@ function createSim({ rand = Math.random } = {}) {
   function giveGold(p, m) {
     const g = m.c.boss ? CFG.economy.bossGold : Math.floor(m.c.exp * CFG.economy.goldPerExp);
     if (g > 0) { p.c.gold = (p.c.gold || 0) + g; p.dirty = true; p.personal.push({ k: 'gold', n: g }); }
+  }
+  // ---------- ภารกิจรายวัน (V2-R84) ----------
+  // วันตามเวลาไทย (UTC+7 ไม่มีเวลาออมแสง) เปลี่ยนตอนเที่ยงคืน · ความคืบหน้าและการรับรางวัลตรวจที่เซิร์ฟเวอร์เท่านั้น
+  const dayOf = (ms = Date.now()) => Math.floor((ms + 7 * 3600e3) / 864e5);
+  const QUESTS = CFG.quests || [];
+  // สถานะวันนี้ของผู้เล่น: ข้ามวันหรือข้อมูลเสียจะเริ่มใหม่ (ความคืบหน้าของวันเก่าไม่ยกไป)
+  function qState(p) {
+    const q = p.c.quests;
+    if (!q || q.day !== dayOf() || typeof q.prog !== 'object' || typeof q.got !== 'object') p.c.quests = { day: dayOf(), prog: {}, got: {} };
+    return p.c.quests;
+  }
+  // นับความคืบหน้าของภารกิจชนิดนี้ที่ยังไม่รับรางวัล (ไม่เกินเป้า)
+  function qAdd(p, kind, n = 1) {
+    const st = qState(p); let changed = false;
+    for (const Q of QUESTS) {
+      if (Q.kind !== kind || st.got[Q.id]) continue;
+      const cur = st.prog[Q.id] || 0, v = Math.min(Q.target, cur + n);
+      if (v !== cur) { st.prog[Q.id] = v; changed = true; }
+    }
+    if (changed) { p.qDirty = true; p.dirty = true; }
+  }
+  // รับรางวัล: ต้องครบเป้า ยังไม่รับวันนี้ และกระเป๋ารับของรางวัลได้ทั้งหมด (ตรวจก่อนหักหรือเพิ่มอะไร)
+  function questClaim(p, id) {
+    if (p.dead) return 'dead';
+    const Q = QUESTS.find(x => x.id === id); if (!Q) return 'invalid';
+    const st = qState(p);
+    if (st.got[Q.id]) return 'claimed';
+    if ((st.prog[Q.id] || 0) < Q.target) return 'incomplete';
+    const R = Q.reward || {}, n = R.n || 1;
+    if (R.item && !fits(p, R.item, n)) return 'bag-full';
+    st.got[Q.id] = true;
+    if (R.gold) p.c.gold = (p.c.gold || 0) + R.gold;
+    if (R.item) { addItem(p, R.item, n); p.bagDirty = true; }
+    p.qDirty = true; p.dirty = true;
+    p.personal.push({ k: 'quest', id: Q.id, gold: R.gold || 0, item: R.item || null, n: R.item ? n : 0 });
+    return 'ok';
+  }
+  // ส่งสถานะภารกิจเมื่อมีการเปลี่ยนหรือเพิ่งข้ามวัน
+  const questDue = p => !!p.qDirty || p.qSentDay !== dayOf();
+  function questView(p) {
+    const st = qState(p); p.qSentDay = st.day; p.qDirty = false;
+    return { day: st.day, q: QUESTS.map(Q => [Q.id, st.prog[Q.id] || 0, st.got[Q.id] ? 1 : 0]) };
   }
   // ---------- ตีบวกอาวุธ (V2-R78 · ข้อกำหนด V1.2 ฉบับยืนยัน) ----------
   // ระดับตีบวกของอาวุธที่ใส่อยู่เก็บที่ p.c.enh[ช่องอุปกรณ์]; อาวุธในกระเป๋าเก็บค่า enh ในช่องของตัวเอง (ไม่มี = 0)
@@ -343,7 +386,7 @@ function createSim({ rand = Math.random } = {}) {
   // ---------- ปาร์ตี้ (V2-R21) ----------
   const PC = CFG.party, parties = new Map(); let partySeq = 1;
   const partyOf = p => p.party && parties.get(p.party);
-  const give = (q, m, e, j) => { gain(q, e, j); q.personal.push({ k: 'reward', id: m.id, exp: e, job: j }); };
+  const give = (q, m, e, j) => { gain(q, e, j); q.personal.push({ k: 'reward', id: m.id, exp: e, job: j }); qAdd(q, m.c.boss ? 'boss' : 'kill'); };
   function shareRewards(p, z, m) {
     const E = m.c.exp * WT.exp, J = m.c.job * WT.exp;
     if (m.c.boss) {
@@ -541,6 +584,6 @@ function createSim({ rand = Math.random } = {}) {
     }
   }
 
-  return { party, partyView, parties, get WT() { return WT; }, setTimeOffset(s) { timeOff = s; }, zones, players, addPlayer, removePlayer, statOp, statFree, setLook, cleanLook, cleanCname, setClass, admin, CLASSES, clsOf, act, step, pathClear, stats, gain, addItem, inv, buy, giveGold, rollDrops, enhance, learn, freePoints, skLv, skillBonus, SKROWS, setRand(f) { rand = f; } };
+  return { party, partyView, parties, get WT() { return WT; }, setTimeOffset(s) { timeOff = s; }, zones, players, addPlayer, removePlayer, statOp, statFree, setLook, cleanLook, cleanCname, setClass, admin, CLASSES, clsOf, act, step, pathClear, stats, gain, addItem, inv, buy, giveGold, questClaim, questDue, questView, qState, qAdd, rollDrops, enhance, learn, freePoints, skLv, skillBonus, SKROWS, setRand(f) { rand = f; } };
 }
 module.exports = { createSim };
