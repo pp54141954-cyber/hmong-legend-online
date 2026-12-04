@@ -63,8 +63,25 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
   const atlasZone = await page.textContent('#cstart .zn');
   rec('หน้าแผนที่โลกแสดงจุดเกิดจริง: หมู่บ้านกางเขา', atlasZone.includes('หมู่บ้านกางเขา'), atlasZone);
   await page.click('#atgo');
-  const nearShop = await page.waitForFunction(() => { const b = document.getElementById('shb'); return b && !b.hidden; }, null, { timeout: 20000 }).then(() => true).catch(() => false);
-  rec('มีปุ่มร้านค้าที่จุดเกิดหมู่บ้านกางเขา', nearShop);
+  // V2-R87: ร้านอยู่ที่แผงร้านค้าในภาพวาด (ห่างจุดเกิด) → เดินจากจุดเกิดไปหาป้าขายของตามทางเดินจริง
+  // ด้วยความเร็วเดินปกติ (เซิร์ฟเวอร์ตรวจระยะ/การชนทุกก้าว) แล้วต้องเห็นปุ่มร้านค้า
+  await page.waitForFunction(() => window.HLNET && HLNET.state === 'online' && HL.Z && HL.Z.id === 'village2', null, { timeout: 20000 });
+  const walk = await page.evaluate(() => new Promise(done => {
+    const T = HL.T, npc = HL.CFG.npcs.find(n => n.zone === 'village2' && n.shop && !n.role), p = HL.player;
+    const s0 = [Math.floor(p.x / T), Math.floor(p.y / T)], goal = [Math.floor(npc.tx), Math.floor(npc.ty) + 1];
+    const key = (x, y) => x + ',' + y, prev = new Map([[key(...s0), null]]), q = [s0];
+    while (q.length) { const [x, y] = q.shift(); if (x === goal[0] && y === goal[1]) break;
+      for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { const nx = x + dx, ny = y + dy; if (prev.has(key(nx, ny)) || HL.tileBlocked(nx, ny)) continue; prev.set(key(nx, ny), [x, y]); q.push([nx, ny]); } }
+    if (!prev.has(key(...goal))) return done({ ok: false, why: 'no path' });
+    const path = []; for (let c = goal; c; c = prev.get(key(...c))) path.unshift([c[0] * T + T / 2, c[1] * T + T / 2]);
+    let i = 0; const t0 = performance.now();
+    const tick = () => { const [tx, ty] = path[i], dx = tx - p.x, dy = ty - p.y, d = Math.hypot(dx, dy), st = 1.6;
+      if (d <= st) { p.x = tx; p.y = ty; i++; } else { p.x += dx / d * st; p.y += dy / d * st; p.dir = Math.abs(dx) > Math.abs(dy) ? (dx > 0 ? 'E' : 'W') : (dy > 0 ? 'S' : 'N'); }
+      if (i >= path.length || performance.now() - t0 > 30000) return done({ ok: i >= path.length, steps: path.length }); requestAnimationFrame(tick); };
+    tick();
+  }));
+  const nearShop = walk.ok && await page.waitForFunction(() => { const b = document.getElementById('shb'); return b && !b.hidden; }, null, { timeout: 8000 }).then(() => true).catch(() => false);
+  rec('เดินจากจุดเกิดหมู่บ้านกางเขาไปถึงป้าขายของได้ และเห็นปุ่มร้านค้า', nearShop, JSON.stringify(walk));
   await page.click('#shb');
   const shopText = await page.evaluate(() => { const s = document.getElementById('shop'); return s.hidden ? '' : s.innerText; });
   rec('ร้านหมู่บ้านกางเขาเห็นเงินเริ่มต้น', shopText.includes('เงินของคุณ 100'), shopText.split('\n').slice(0, 2).join(' | '));
