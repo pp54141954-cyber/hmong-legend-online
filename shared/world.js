@@ -154,7 +154,7 @@ function buildGrid(id){
 }
 const BLOCKT=new Set([WA,CF,BD,CR]);
 const CFG={
- player:{home:'village2',baseHP:100,hpPerLv:12,baseAtk:12,atkPerLv:3,maxLv:100,maxJob:50,skillUnlockJob:30,respawnSec:3,regenSafe:8,speed:110},
+ player:{home:'village2',baseHP:100,hpPerLv:12,baseAtk:12,atkPerLv:3,maxLv:100,maxJob:50,skillUnlockJob:30,respawnSec:3,regenSafe:8,speed:110},dash:{dist:90,t:.18,inv:.25,cd:3} /* ท่าหลบพุ่ง V2-R83: ระยะ px · เวลาพุ่ง วิ · อมตะ วิ · คูลดาวน์ วิ */,
  expCurve:lv=>Math.floor(40*Math.pow(lv,1.5)),jobCurve:lv=>Math.floor(25*Math.pow(lv,1.4)),
  basic:{name:'ท่าพื้นฐาน',shape:'arc',mult:1,range:44,arc:1.6,cd:.45,pose:[0,1],poseT:.22,src:'CSV'},
  /* นักดาบจากตาราง CSV: ชื่อ สาย ขั้น เลเวลปลดล็อก (ถือเป็น Job Lv) และระดับสูงสุด มาจากไฟล์

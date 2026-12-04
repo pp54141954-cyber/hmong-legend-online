@@ -164,7 +164,7 @@ function createSim({ rand = Math.random } = {}) {
     p.c.st = CFG.stats.clean(p.c.st); if (CFG.stats.free(p.c.lv, p.c.st) < 0) p.c.st = CFG.stats.clean({}); // ข้อมูลเกินแต้มที่มี = รีเซ็ต
     if (!ROWS[p.c.cls]) p.c.cls = CLASS;
     for (const r of SKROWS) if (r.start && !p.c.sk[r.name]) p.c.sk[r.name] = 1; // สกิลเริ่มต้นได้ระดับ 1 ฟรี (ชื่อเดียวกันทุกอาชีพ)
-    Object.assign(p, { hp: 0, dead: false, deadT: 0, cd: {}, castUntil: 0, buffT: 0, buffBonus: 0, guardT: 0, guardRed: 0, personal: [], potionAt: 0, bagDirty: true, skDirty: true });
+    Object.assign(p, { hp: 0, dead: false, deadT: 0, cd: {}, castUntil: 0, buffT: 0, buffBonus: 0, guardT: 0, guardRed: 0, invT: 0, dashAt: -1e9, personal: [], potionAt: 0, bagDirty: true, skDirty: true });
     if (!p.c.starter && CFG.starter) { // ชุดไอเทมเริ่มต้น: ใส่อุปกรณ์ให้เลย (ช่องที่ว่าง) + ยาเข้ากระเป๋า
       const got = [];
       for (const [sl, id] of Object.entries(CFG.starter.eq)) { if (!p.c.eq[sl]) p.c.eq[sl] = id; else addItem(p, id, 1); got.push([id, 1]); }
@@ -470,8 +470,22 @@ function createSim({ rand = Math.random } = {}) {
     return 'ok';
   }
 
+  // ท่าหลบพุ่ง (V2-R83): ทุกอาชีพ — เซิร์ฟเวอร์ตรวจคูลดาวน์/สถานะ คิดปลายทาง (หยุดก่อนชน) และให้ช่วงอมตะเอง
+  function dash(p, now, dir) {
+    const D = CFG.dash; if (!D) return 'invalid';
+    if (p.dead) return 'dead';
+    if (p.dashAt + D.cd > now + LAG) return 'cooldown';
+    if (p.castUntil > now + LAG) return 'busy';
+    const z = zoneOf(p); if (!z) return 'invalid';
+    if (dir) p.c.dir = dir;
+    p.dashAt = now; p.invT = D.inv;
+    place(p, dashFrom(z, p.c.x, p.c.y, p.c.dir, D.dist, 1));
+    return 'ok';
+  }
+
   function hitPlayer(p, m) {
     if (p.god) return; // แอดมิน: โหมดอมตะ
+    if (p.invT > 0) { p.personal.push({ k: 'dodge', by: m.id }); return; } // ท่าหลบพุ่ง: ช่วงอมตะ (V2-R83)
     const r = Combat.damage(m.c.atk * WT.atk, 1, rand(), 1);
     r.dmg = Math.max(1, r.dmg - (p.def || 0)); // เกราะลดดาเมจแบบหักตรง (ค่าชั่วคราว)
     if (p.guardT > 0) r.dmg = Math.max(1, Math.round(r.dmg * (1 - p.guardRed)));
@@ -521,7 +535,7 @@ function createSim({ rand = Math.random } = {}) {
     WT = CFG.worldClock((now ?? Date.now() / 1000) + timeOff);
     for (const z of Object.values(zones)) for (const m of z.mons) gateBoss(m);
     for (const p of players) {
-      p.buffT = Math.max(0, p.buffT - dt); p.guardT = Math.max(0, p.guardT - dt);
+      p.buffT = Math.max(0, p.buffT - dt); p.guardT = Math.max(0, p.guardT - dt); p.invT = Math.max(0, (p.invT || 0) - dt);
       if (p.dead) { p.deadT -= dt; if (p.deadT <= 0) { const h = CFG.player.home, s = ZONES[h].start; p.dead = false; p.hp = p.maxHp; p.c.zone = h; p.c.x = s[0]; p.c.y = s[1]; p.c.dir = 'S'; p.personal.push({ k: 'respawn', zone: h, x: s[0], y: s[1] }); p.dirty = true; } }
       else if (zones[p.c.zone].inSafe(p.c.x, p.c.y) && p.hp < p.maxHp) p.hp = Math.min(p.maxHp, p.hp + CFG.player.regenSafe * dt);
     }
@@ -541,6 +555,6 @@ function createSim({ rand = Math.random } = {}) {
     }
   }
 
-  return { party, partyView, parties, get WT() { return WT; }, setTimeOffset(s) { timeOff = s; }, zones, players, addPlayer, removePlayer, statOp, statFree, setLook, cleanLook, cleanCname, setClass, admin, CLASSES, clsOf, act, step, pathClear, stats, gain, addItem, inv, buy, giveGold, rollDrops, enhance, learn, freePoints, skLv, skillBonus, SKROWS, setRand(f) { rand = f; } };
+  return { party, partyView, parties, get WT() { return WT; }, setTimeOffset(s) { timeOff = s; }, zones, players, addPlayer, removePlayer, statOp, statFree, setLook, cleanLook, cleanCname, setClass, admin, CLASSES, clsOf, act, dash, step, pathClear, stats, gain, addItem, inv, buy, giveGold, rollDrops, enhance, learn, freePoints, skLv, skillBonus, SKROWS, setRand(f) { rand = f; } };
 }
 module.exports = { createSim };
