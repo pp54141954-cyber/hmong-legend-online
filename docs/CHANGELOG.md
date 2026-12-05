@@ -1,5 +1,15 @@
 # ประวัติเวอร์ชัน
 
+## V2-R97 — 2026-12-05 (ติดตั้งทุ่งมอนสเตอร์แบบเปิดโล่ง — เจ้าของอนุมัติ)
+
+- สำรองก่อนแก้: `game/versions/r97-before-open-field.html`
+- `python3 tools/install_field_painted.py` + `node tools/extract-shared.js` → `field` เป็นโซนภาพวาด (`game/maps/field.webp?v=…`) ผังชนจากภาพ A · เซิร์ฟเวอร์ใช้ผังเดียวกัน
+- ตรวจฝั่งเซิร์ฟเวอร์: มอนสเตอร์ 30 ตัวไม่มีตัวไหนอยู่บนช่องชน · จุดเกิด 9/9 เดินถึงจากจุดเข้าโซน · จุดลงของทางเชื่อมทั้งสองฝั่ง (ทุ่งน้ำตก ↔ ทุ่งมอนสเตอร์) เดินได้
+- `tools/smoke-test.js`: ข้อ "จำนวนโซนภาพวาด" 11 → 12 (รวม field)
+- ทดสอบผ่านครบ: minimap 13 · sim 120 · smoke 154 · online 104 · shop 16 · enh 60 · class-weapon 12 · idle 6 · splash-login 7 · attack-timing 6 · attack-sync-browser 10 · dash 26 · quest 24 · occlusion 9 · chat 29 · bounty 21 · mp 31 · bounty-layout ผ่าน
+  - attack-sync-browser ตกครั้งเดียว (9/10 ข้อจังหวะเฟรมโจมตี) ขณะรันทุกชุดต่อกัน — รันเดี่ยวซ้ำ 2 ครั้งผ่าน 10/10 ทั้งสองครั้ง (ไม่เกี่ยวกับแผนที่)
+- ภาพ: `docs/evidence/field_r97_installed.png`
+
 ## V2-R96 — 2026-12-05 (มินิแมพ + ทุ่งมอนสเตอร์แบบเปิดโล่ง (รออนุมัติ) — แนวทางจากระบบแผนที่ของเกมอ้างอิง ออกแบบเองทั้งหมด)
 
 - สำรองก่อนแก้: `game/versions/r96-before-minimap.html`
