@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""ใส่โซนทุ่งกว้างจากภาพ AI ลงเกม (V2-R102)
+"""ใส่โซนทุ่งกว้างจากภาพ AI ลงเกม (V2-R103)
 
 ใช้ผลจาก tools/build_open_zone_mask.py apply <zone>:
   assets/maps/<zone>_open.mask.txt · assets/maps_src/<zone>_open_spawns.json · assets/maps_src/<zone>_open.png

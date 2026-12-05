@@ -12,7 +12,7 @@ import sys as _sys
 GAME_DIR = _sys.argv[_sys.argv.index('--game-dir') + 1] if '--game-dir' in _sys.argv else os.path.join(ROOT, 'game')
 if '--with-field' in _sys.argv or "painted:'field'," in open(os.path.join(GAME_DIR, 'index.html'), encoding='utf-8').read():
     MAP_SRC['field'] = 'assets/maps_src/field.png'   # เมื่อติดตั้งแล้ว รันซ้ำก็ยังรวม field เสมอ
-# โซนทุ่งกว้างจากภาพ AI (V2-R102): ZONES.<zone> มี open:1 → ใช้ assets/maps_src/<zone>_open.png + assets/maps/<zone>_open.mask.txt
+# โซนทุ่งกว้างจากภาพ AI (V2-R103): ZONES.<zone> มี open:1 → ใช้ assets/maps_src/<zone>_open.png + assets/maps/<zone>_open.mask.txt
 _g = open(os.path.join(GAME_DIR, 'index.html'), encoding='utf-8').read()
 OPEN = set(re.findall(r"painted:'([a-z0-9_]+)',open:1,", _g))
 for _z in OPEN:
