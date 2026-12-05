@@ -169,3 +169,9 @@
 - `assets/sprites_src/classbody/{spirit,mage}_{m,f}_{walk,attack}_v2.png` — ผู้สืบวิญญาณและผู้ใช้มนตราชุดใหม่ (V2-R61) → `pcl_spirit_*`, `pcl_mage_*`, `pca_spirit_*`, `pca_mage_*`
 - `assets/sprites_src/incoming/female_daggers_walk_b.png` — ภาพหญิงมือเปล่า (ไม่มีมีด) ยังไม่ได้ใช้
 - `assets/sprites_src/classbody/healer_{m,f}_walk_v3.png`, `healer_{m,f}_attack_v3.png` — ผู้รักษาชุดใหม่ (V2-R62) → `pcl_healer_*`, `pca_healer_*` (แหล่งเดิม `healer_{m,f}4.png` ไม่ได้ใช้แล้ว แต่ยังเก็บไว้)
+
+## ภาพจากเจ้าของ (สร้างด้วย ChatGPT)
+
+| ใช้ทำ | ไฟล์ | ที่มา | สถานะ |
+| --- | --- | --- | --- |
+| ทุ่งมอนสเตอร์แบบเปิดโล่ง | `assets/maps_src/field.png` | เจ้าของสร้างด้วย ChatGPT ตามชุดคำสั่ง `docs/prompts/open_field_chatgpt.md` ส่งมา 2026-12-05 (ภาพ A) | รออนุมัติก่อนใส่ในเกม |
