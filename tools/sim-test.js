@@ -381,6 +381,44 @@ const killFirst = (sim, p, type) => {
   rec('บอส: B (ตีปิด, 40%) ได้น้อยกว่า A; C ทำไม่ถึง 1% ไม่ได้', eb > 0 && eb < got(a) && got(c) === 0);
 }
 
+// ---------- V2-R94 ดรอปพิเศษจากบอส ----------
+{
+  const bosses = Object.values(W.CFG.bosses).flat(), BB = 'วิญญาณแห่งป่า', ZB = 'bamboo';
+  rec('บอสทุกตัวในโซนมีตารางดรอป', bosses.length > 0 && bosses.every(b => (W.CFG.drops[b.type] || []).length > 0), bosses.filter(b => !(W.CFG.drops[b.type] || []).length).map(b => b.type).join(',') || 'ครบ');
+  rec('ไอเทมในตารางดรอปทุกแถวมีอยู่จริง (* = อาวุธประจำอาชีพ)', Object.values(W.CFG.drops).flat().every(([id]) => id[0] === '*' || !!W.CFG.items[id]));
+  // ฉาก: ผู้เล่นยืนซ้ายของบอส หันขวา บอสเหลือ 1 HP → ท่าพื้นฐานปราบได้แน่นอน (Combat.damage ไม่มีพลาด)
+  const setup = (rand) => {
+    const sim = createSim({ rand }), b = sim.zones[ZB].mons.find(m => m.type === BB);
+    sim.step(.01, 0); // เปิดบอสก่อน: บอสตลอดเวลาเริ่มเป็น dead แล้วเกิดในการ step แรก (ไม่เช่นนั้น HP ถูกรีเซ็ต)
+    const p = mkP(sim, { zone: ZB, x: b.hx - 20, y: b.hy, dir: 'E', job: 30, lv: 30 }); p.hp = p.maxHp = 1e6;
+    Object.assign(b, { state: 'idle', hp: 1, t: 99 });
+    return { sim, p, b };
+  };
+  { // ผู้ฆ่าคนเดียว โอกาสผ่านทุกแถว → ได้ของครบตามตาราง
+    const { sim, p, b } = setup(() => 0);
+    sim.act(p, 'b', 500); run(sim, .5, 500);
+    rec('ปราบบอส (โอกาสผ่านทุกแถว) → ได้ของครบตามตาราง', b.state === 'dead' && p.personal.filter(e => e.k === 'loot').length === W.CFG.drops[BB].length, p.c.bag.map(s => s.id + 'x' + s.n).join(' '));
+  }
+  { // โอกาสไม่ผ่าน → เหลือเฉพาะแถวโอกาส 1 (ยาสมุนไพรกลางทุกครั้ง)
+    const { sim, p, b } = setup(() => .999);
+    sim.act(p, 'b', 500); run(sim, .5, 500);
+    const sure = W.CFG.drops[BB].filter(r => r[1] >= 1).length;
+    rec('โอกาสไม่ผ่าน → เหลือเฉพาะแถวโอกาส 1', b.state === 'dead' && p.personal.filter(e => e.k === 'loot').length === sure && p.c.bag.every(s => s.id === 'potion_m'), p.c.bag.map(s => s.id).join(','));
+  }
+  { // ผู้ฆ่า A และ C (ดาเมจ 40%) ได้ดรอปคนละชุด; L ทำดาเมจไม่ถึง 1% ไม่ได้
+    const sim = createSim({ rand: () => 0 }), b = sim.zones[ZB].mons.find(m => m.type === BB);
+    sim.step(.01, 0); // เปิดบอสก่อน (เหตุผลเดียวกับข้างบน)
+    const mk = (id, name) => { const p = { id, c: { name, zone: ZB, x: b.hx - 20, y: b.hy, dir: 'E', lv: 30, exp: 0, job: 30, jexp: 0, starter: 1 } }; sim.addPlayer(p); p.hp = p.maxHp = 1e6; return p; };
+    const a = mk(1, 'Aa'), c = mk(2, 'Cc'), low = mk(3, 'Ll'), n = W.CFG.drops[BB].length;
+    b.dmgBy = new Map([[a, b.c.hp * .6], [c, b.c.hp * .4 - 1], [low, b.c.hp * .001]]);
+    Object.assign(b, { state: 'idle', hp: 1, t: 99 });
+    sim.act(a, 'b', 500); run(sim, .5, 500);
+    const loots = q => q.personal.filter(e => e.k === 'loot').length;
+    rec('ดรอปบอสแจกทุกคนที่ได้รางวัล (ผู้ฆ่า + ดาเมจ ≥ 1%) คนละชุด', b.state === 'dead' && loots(a) === n && loots(c) === n, 'A=' + loots(a) + ' C=' + loots(c));
+    rec('ผู้ทำดาเมจไม่ถึง 1% ไม่ได้ดรอปบอส', loots(low) === 0, 'L=' + loots(low));
+  }
+}
+
 // V2-R69: กติกาชื่อตัวละครฝั่งเซิร์ฟเวอร์ (ตรวจตอนเลือกอาชีพครั้งแรก)
 { const sim = createSim({ rand: () => .5 });
   const cases = [['สมชาย', 'สมชาย'], ['Mai_07', 'Mai_07'], ['สมชาย ใจดี', 'สมชาย ใจดี'], ['  นักรบ  ', 'นักรบ'], ['a', null], ['ab!', null], ['เอ  บี', null], ['x'.repeat(13), null], ['ก-ข', null], ['', null], [123, null]];

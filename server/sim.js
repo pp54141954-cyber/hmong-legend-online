@@ -450,7 +450,7 @@ function createSim({ rand = Math.random } = {}) {
       m.state = 'dead'; m.respT = m.c.respawn; m.target = null; p.kills = (p.kills || 0) + 1;
       shareRewards(p, z, m);
       if (m.c.boss) for (const q of players) q.personal.push({ k: 'announce', msg: q === p ? 'ปราบบอส ' + m.type + ' สำเร็จ!' : (p.c.name || 'ผู้เล่น') + ' ปราบบอส ' + m.type + ' แล้ว' });
-      rollDrops(p, m);
+      if (!m.c.boss) rollDrops(p, m); // บอสแจกดรอปในรางวัลบอส (ดู shareRewards)
       giveGold(p, m);
       z.events.push({ k: 'kill', id: m.id, by: p.id });
     }
@@ -466,7 +466,7 @@ function createSim({ rand = Math.random } = {}) {
       const total = [...(m.dmgBy || new Map()).values()].reduce((a, b) => a + b, 0) || 1;
       const rec = [...(m.dmgBy || new Map())].filter(([q, d]) => players.has(q) && !q.dead && q.c.zone === z.id && d >= m.c.hp * PC.bossMinDmgPct);
       if (!rec.some(([q]) => q === p)) rec.push([p, m.dmgBy ? m.dmgBy.get(p) || 0 : 0]);
-      for (const [q, d] of rec) { const f = PC.bossMinShare + (1 - PC.bossMinShare) * d / total; give(q, m, Math.round(E * f), Math.round(J * f)); q.personal.push({ k: 'bossShare', pct: Math.round(d / total * 100) }); }
+      for (const [q, d] of rec) { const f = PC.bossMinShare + (1 - PC.bossMinShare) * d / total; give(q, m, Math.round(E * f), Math.round(J * f)); rollDrops(q, m); /* ดรอปบอส (V2-R94): ทุกคนที่ได้รางวัลสุ่มของตัวเอง */ q.personal.push({ k: 'bossShare', pct: Math.round(d / total * 100) }); }
       m.dmgBy = null; return;
     }
     // มอนสเตอร์ทั่วไป: แบ่งให้สมาชิกปาร์ตี้ที่อยู่โซนเดียวกันในระยะ + โบนัส 10% ต่อคนเพิ่ม
