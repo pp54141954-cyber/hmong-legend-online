@@ -30,3 +30,4 @@ tools/last-sound.png
 tools/last-cstart.png
 # ภาพผลทดสอบ (สร้างใหม่ทุกครั้งที่รันเทสต์ ไม่ track)
 tools/test-artifacts/
+__pycache__/

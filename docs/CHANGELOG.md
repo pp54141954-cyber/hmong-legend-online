@@ -11,6 +11,15 @@
 - ไฟล์: `game/index.html` (`CFG.stats.bonus`, `BONUS_LIVE`) → `node tools/extract-shared.js` · `server/sim.js` (`BONUS_KEYS`) · `tools/sim-test.js` · `docs/STATUS.md`
 - ทดสอบ: `tools/sim-test.js` 133/133 (เดิม 132 + 1: พลังงานสูงสุดผูกกับมานา) · `tools/mp-test.js` 31/31 · ชุด UI 17 ชุดผ่านทั้งหมด (exit=0): mp 31/31 · bounty 21/21 · bounty-layout ผ่าน · quest 24/24 · dash 26/26 · sim 133/133 · shop 16/16 · enh 60/60 · class-weapon 12/12 · smoke 154/154 · online 104/104 · idle 6/6 · splash-login 7/7 · attack-timing 6/6 · attack-sync-browser 10/10 · fullmap 9/9 · minimap 13/13
 
+## V2-R103 — 2026-12-05 (ทุ่งน้ำตกแบบทุ่งกว้างจากภาพ Canva — รอเจ้าของอนุมัติ ยังไม่แก้เกม)
+
+- ภาพ: สร้างด้วย Canva AI (generate-image จากข้อความล้วน) → ใส่ดีไซน์ `DAHc3YYRuTQ` → ส่งออก PNG 1536×1024 → `assets/maps_src/field2_open.png` (ตรวจแล้ว: มีแต่แผนที่ ไม่มีตัวอักษร/กรอบ)
+- เพิ่มโฮสต์ `export-download.canva.com` ในสภาพแวดล้อม (ที่เก็บไฟล์ส่งออกของ Canva)
+- `tools/build_open_zone_mask.py`: ผังชนจากภาพ ใช้ได้ทุกโซน (ค่าต่อโซนใน `CONF`: ทางออกตามภาพ ช่องบังคับเดินได้ จุดลง จุดเกิด) → `assets/maps/field2_open.mask.txt`, ภาพตรวจ `docs/evidence/field2_open_mask.png`
+- `tools/install_open_zone.py`: ใส่โซนลงเกม (หรือสำเนาเกม) — ย้ายทางออกตามภาพ คงปลายทาง/ป้าย · แก้จุดลงของโซนอื่น · ใส่ `open:1` → `tools/embed_maps.py` ใช้ภาพ/ผังชน `_open` (รันกับเกมจริงตอนนี้ได้ผลเหมือนเดิมทุกไบต์)
+- ทุ่งน้ำตกใหม่: ทางออกขวาไปทุ่งมอนสเตอร์ย้ายจากแถว 21–24 → แถว 9–10 (ทางดินในภาพ) · ถ้ำ (8,3) ไปลำธารเหมือง · ประตูหิน (26,5) ไปป่าไผ่ · ทางล่าง (29–30,31) ไปหมู่บ้าน · เดินได้ 27% (ขอบป่าหนา)
+- ทดสอบในสำเนาเกม `node tools/open-zone-test.js <สำเนา> field2`: **14/14 PASS** (เดินไปครบ 4 ทางออก · เข้าจากโซนอื่นครบ 7 ทาง · จุดเกิด 8 จุดเดินได้ · ไม่มีข้อผิดพลาด) · ภาพในเกม `docs/evidence/field2_open_preview.png`
+
 ## V2-R102 — 2026-12-05 (สเตตัส INT และ DEX)
 
 - เพิ่ม: สเตตัสจาก 4 ค่าเป็น 6 ค่า
