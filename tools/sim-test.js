@@ -425,6 +425,17 @@ const killFirst = (sim, p, type) => {
   const got = cases.map(([v]) => sim.cleanCname(v));
   rec('ชื่อตัวละครฝั่งเซิร์ฟเวอร์: ยาว 2–12 (ไทย อังกฤษ ตัวเลข _) เว้นวรรคทีละช่อง ไม่ผ่านถูกปฏิเสธ', cases.every(([, want], i) => got[i] === want), JSON.stringify(got)); }
 
+// V2-R99: แผงสกิลติด * ให้โบนัสที่ยังไม่มีระบบรองรับ ต้องตรงกับตารางฝั่งเซิร์ฟเวอร์ (BONUS_KEYS ใน server/sim.js)
+{ const fs = require('fs'), path = require('path');
+  const body = (src, re) => ((src.match(re) || [])[1] || '');
+  const srv = fs.readFileSync(path.join(__dirname, '..', 'server', 'sim.js'), 'utf8');
+  const html = fs.readFileSync(path.join(__dirname, '..', 'game', 'index.html'), 'utf8');
+  const serverKeys = [...body(srv, /const BONUS_KEYS = \{([^}]*)\}/).matchAll(/'([^']+)':/g)].map(m => m[1]);
+  const liveKeys = [...body(html, /const BONUS_LIVE=\[([^\]]*)\]/).matchAll(/'([^']+)'/g)].map(m => m[1]);
+  const missing = serverKeys.filter(k => !liveKeys.includes(k)), extra = liveKeys.filter(k => !serverKeys.includes(k));
+  rec('แผงสกิล: โบนัสที่เซิร์ฟเวอร์รองรับแล้วไม่ติด * (BONUS_LIVE ตรงกับ BONUS_KEYS)', serverKeys.length > 0 && liveKeys.length > 0 && !missing.length && !extra.length, 'ขาด=' + (missing.join('/') || '-') + ' เกิน=' + (extra.join('/') || '-'));
+}
+
 const fail = results.filter(r => !r.pass).length;
 console.log('\nสรุป: ' + (results.length - fail) + '/' + results.length + ' ผ่าน');
 process.exit(fail ? 1 : 0);

@@ -1797,7 +1797,7 @@ function renderParty(){ptBtn.classList.toggle('inv',!!NET.party.inv);if(ptEl.hid
 function togglePt(){ptEl.hidden=!ptEl.hidden;ptBtn.setAttribute('aria-expanded',String(!ptEl.hidden));if(!ptEl.hidden){if(!bagEl.hidden)toggleBag();if(!skEl2.hidden)toggleSkills()}renderParty()}
 ptBtn.onclick=togglePt;ptEl.addEventListener('keydown',e=>e.stopPropagation());
 const DENY_PT={'no-player':'ไม่พบผู้เล่นชื่อนี้ (ต้องออนไลน์)','in-party':'ผู้เล่นนี้อยู่ในปาร์ตี้อื่นแล้ว','not-leader':'เฉพาะหัวหน้าปาร์ตี้ชวนได้','full':'ปาร์ตี้เต็มแล้ว (5 คน)','no-invite':'คำเชิญหมดอายุแล้ว','no-party':'ยังไม่ได้อยู่ในปาร์ตี้'};
-const BONUS_LIVE=['พลังโจมตีกายภาพ','พลังชีวิตสูงสุด','โอกาสคริติคอล','ความเสียหายสกิล','ระยะเวลาบัฟและสถานะที่สร้าง','รัศมีสกิลพื้นที่','ความเร็วเคลื่อนที่','ความเร็วฟื้นคูลดาวน์'];
+const BONUS_LIVE=['พลังโจมตีกายภาพ','พลังชีวิตสูงสุด','โอกาสคริติคอล','ความเสียหายสกิล','ระยะเวลาบัฟและสถานะที่สร้าง','รัศมีสกิลพื้นที่','ความเร็วเคลื่อนที่','ความเร็วฟื้นคูลดาวน์','มานาสูงสุด'];
 /* หน้าสกิลแบบตาราง (V2-R23 ตามภาพตัวอย่างของเจ้าของ): 3 คอลัมน์ = 3 สาย, แถว = Job ที่ปลดล็อก, ช่องลัด 6 ช่องแตะเพื่อจัด */
 let slotPick=-1;
 function renderSkills(){if(skEl2.hidden)return;skEl2.innerHTML='';const P=HL.PS,on=NET.auth,lvOf=n=>on?(NET.sk[n]||0):(P.job>=1?1:0);
