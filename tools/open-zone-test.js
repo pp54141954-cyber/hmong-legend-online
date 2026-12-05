@@ -15,7 +15,8 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
   const b = await chromium.launch(); const errs = [];
   const p = await (await b.newContext({ ...devices['Pixel 7'] })).newPage(); p.on('pageerror', e => errs.push(e.message));
   await p.goto('http://127.0.0.1:' + srv.address().port + '/index.html'); await p.waitForFunction(() => window.HL && HL.player); await p.waitForTimeout(1200);
-  const calm = () => p.evaluate(() => { for (const m of HL.mons) { m.c = Object.assign({}, m.c, { aggro: 0 }); m.state = 'idle'; } HL.PS.hp = HL.PS.maxHp; });
+  // ทดสอบทางเชื่อมโซนเท่านั้น: มอนสเตอร์ไม่ไล่ และตัวละครไม่ตาย (กันถูกฆ่าตอนยืนรอบนทางออก → เกิดใหม่ที่หมู่บ้าน)
+  const calm = () => p.evaluate(() => { for (const m of HL.mons) { m.c = Object.assign({}, m.c, { aggro: 0 }); m.state = 'idle'; } HL.PS.dead = false; HL.PS.maxHp = HL.PS.hp = 1e6; });
   const info = await p.evaluate(z => { const Z = HL.ZONES[z]; const ins = []; for (const [k, o] of Object.entries(HL.ZONES)) for (const e of o.exits || []) if (e.to === z) ins.push({ from: k, e }); return { exits: Z.exits, start: Z.start, spawns: Z.spawns, ins }; }, zone);
   // จุดเกิดมอนสเตอร์
   await p.evaluate(([z, s]) => HL.enterZone(z, s[0], s[1]), [zone, info.start]); await sleep(500);
