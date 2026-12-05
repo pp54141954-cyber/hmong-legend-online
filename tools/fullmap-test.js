@@ -19,8 +19,8 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
   const calm = () => p.evaluate(() => { for (const m of HL.mons) { m.c = Object.assign({}, m.c, { aggro: 0 }); m.state = 'idle'; } HL.PS.hp = HL.PS.maxHp; });
   await p.evaluate(() => HL.enterZone('field', 2.5 * 32, 15.5 * 32)); await sleep(600); await calm();
   await p.tap('#mmap'); await sleep(300);
-  const open = await p.evaluate(() => { const f = document.getElementById('fmap'), c = f.querySelector('canvas').getBoundingClientRect(); return { open: !f.hidden, w: Math.round(c.width), inView: c.right <= innerWidth && c.bottom <= innerHeight }; });
-  rec('แตะมินิแมพ → เปิดแผนที่เต็มจอ อยู่ในจอ', open.open && open.w > 300 && open.inView, JSON.stringify(open));
+  const open = await p.evaluate(() => { const f = document.getElementById('fmap'), c = f.querySelector('canvas').getBoundingClientRect(); return { open: !f.hidden, w: Math.round(c.width), h: Math.round(c.height), inView: c.right <= innerWidth && c.bottom <= innerHeight }; });
+  rec('แตะมินิแมพ → เปิดแผนที่เต็มจอ อยู่ในจอ สัดส่วน 3:2 ไม่ยืด', open.open && open.w > 300 && open.inView && Math.abs(open.w / open.h - 1.5) < .03, JSON.stringify(open));
   const tapMap = async (wx, wy) => { const r = await p.evaluate(() => { const c = document.querySelector('#fmap canvas').getBoundingClientRect(); return { x: c.left, y: c.top, w: c.width, h: c.height }; }); await p.tap('#fmap canvas', { position: { x: wx / 1536 * r.w, y: wy / 1024 * r.h } }); };
   // จุดไกลฝั่งขวาล่าง (ต้องอ้อมกลุ่มต้นไม้/หินกลางแผนที่)
   await tapMap(1290, 860); await sleep(200);
