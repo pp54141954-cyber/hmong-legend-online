@@ -143,7 +143,7 @@ const rec = (name, pass, detail) => { results.push({ name, pass, detail }); cons
   // ===== 6 โซนแผนที่ภาพ (V2-R15): ตรวจทุกโซนแบบเดียวกัน =====
   await page.evaluate(() => { HL.PS.dead = false; HL.PS.cast = null; HL.PS.hp = HL.PS.maxHp; });
   const PZ = await page.evaluate(() => Object.keys(HL.ZONES).filter(z => HL.ZONES[z].painted));
-  rec('มีโซนแผนที่ภาพ 11 โซน (5 เดิม + ถ้ำ 6 โซน V2-R58)', PZ.length === 11, PZ.join(','));
+  rec('มีโซนแผนที่ภาพ 12 โซน (5 เดิม + ถ้ำ 6 โซน V2-R58 + ทุ่งมอนสเตอร์เปิดโล่ง V2-R97)', PZ.length === 12 && PZ.includes('field'), PZ.join(','));
   for (const zid of PZ) {
     await page.evaluate(z => { const s = HL.ZONES[z].start; HL.enterZone(z, s[0], s[1]); }, zid);
     const r = await page.evaluate(() => new Promise(res => {
