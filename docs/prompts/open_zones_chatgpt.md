@@ -5,6 +5,15 @@
 
 สถานะ: **ออกแบบแล้ว** — รอเจ้าของสร้างภาพ (ทำทีละโซน ส่งกลับพร้อมบอกชื่อโซน เช่น "field2")
 
+## วิธีใช้แบบง่าย (มือถือ) — แนบภาพเดียว
+
+1. บันทึกภาพ `docs/prompts/ref/pack_<โซน>.png` ลงเครื่อง (รวม 4 ภาพไว้ในภาพเดียว)
+2. ใน ChatGPT กด **+** → เลือกภาพนั้นจริง (ต้องเห็นภาพขึ้นในช่องพิมพ์ — การพิมพ์ชื่อไฟล์ไม่ได้แนบภาพ)
+3. พิมพ์บรรทัดนี้ก่อน แล้วต่อด้วย Prompt ของโซนนั้น:
+```
+The attached image has 4 panels: top-left = Image 1 (style), top-right = Image 2 (layout), bottom-left = Image 3 (obstacle types), bottom-right = Image 4 (mood). Use them as described below.
+```
+
 ## วิธีใช้ (ทุกโซนเหมือนกัน)
 
 1. เปิดแชทใหม่ใน ChatGPT แนบภาพ 4 ภาพตามลำดับ:
