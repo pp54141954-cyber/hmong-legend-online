@@ -39,6 +39,7 @@ button:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
 #hpf{background:linear-gradient(#ff7b6b,#c92a2a);border-radius:8px}
 #hpt{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:700;color:#fff;text-shadow:0 1px 2px #000}
 #xpb{height:5px;border-radius:3px;background:#0009;overflow:hidden}#xpf{height:100%;width:0;background:linear-gradient(90deg,#f2c14e,#ffe08a)}
+#mpb{height:5px;border-radius:3px;background:#0009;overflow:hidden}#mpb[hidden]{display:none}#mpf{height:100%;width:0;background:linear-gradient(90deg,#3d8bff,#a6d4ff)}
 #st{opacity:.85;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #gear{flex:none;width:40px;height:40px;border-radius:50%;padding:0;font-size:20px;color:#f4efe2;border-color:#ffffff40;background:#ffffff12}
 #menu{position:absolute;top:calc(66px + env(safe-area-inset-top,0px));right:8px;display:flex;flex-direction:column;gap:8px;padding:12px;background:rgba(18,22,18,.9);color:#f4efe2;border-radius:14px;z-index:5;min-width:200px}
@@ -46,6 +47,7 @@ button:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
 #menu button{color:#f4efe2;border-color:#ffb34788;background:#ffffff10;font-size:14px;padding:8px 10px}#menu .row{display:flex;gap:6px}#menu .row button{flex:1}
 #menu button[aria-pressed="true"]{background:#b4531a;color:#fff}
 .sk{position:relative;overflow:hidden;background:rgba(18,22,18,.74);color:#f4efe2;border-color:#ffb34766;--cd:0%}
+.sk .mpc{position:absolute;right:2px;top:2px;z-index:3;padding:2px 4px;border-radius:6px;background:#2f6fe0;color:#fff;font-style:normal;font-weight:700;font-size:9px;line-height:1.1;box-shadow:0 1px 2px #0008;pointer-events:none}.sk .mpc:empty{display:none}.sk.nomp .mpc{background:#c0392b}.sk.nomp img{filter:grayscale(.7) brightness(.7)}
 .sk::after{content:"";position:absolute;inset:0;background:conic-gradient(rgba(0,0,0,.62) var(--cd),transparent 0);pointer-events:none}
 .sk.cd{background:rgba(18,22,18,.74);color:#fff}.sk b{position:relative;z-index:1}
 .sk img{position:absolute;inset:3px;width:calc(100% - 6px);height:calc(100% - 6px);border-radius:9px;image-rendering:pixelated;pointer-events:none}.sk.lock img{filter:grayscale(1) brightness(.55)}
@@ -59,17 +61,6 @@ button:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
 #lvup .lr+.lr{margin-top:10px;padding-top:10px;border-top:1px solid #f2c14e55}#lvup h4{margin:0;font-size:22px;color:#ffd34a;letter-spacing:1px;text-shadow:0 2px 0 #8e3c10}#lvup p{margin:4px 0;font-size:15px}#lvup p b{color:#ffcf8a;font-size:18px}
 #lvup ul{list-style:none;margin:4px 0 0;padding:0;font-size:13px;color:#8fe38f}#lvup small{display:block;margin-top:8px;font-size:10px;opacity:.6}@keyframes lvpop{from{transform:translate(-50%,-50%) scale(.6);opacity:0}to{transform:translate(-50%,-50%) scale(1);opacity:1}}
 #lvb{cursor:pointer}
-.win{position:absolute;top:calc(56px + env(safe-area-inset-top,0px));left:8px;right:8px;max-width:440px;margin:0 auto;max-height:calc(100% - 200px);z-index:7;display:flex;flex-direction:column;background:#eef2f8;color:#1c2b3a;border-radius:16px;overflow:hidden;box-shadow:0 8px 30px #0008}.win[hidden]{display:none}
-.win .whd{position:relative;background:linear-gradient(#2f5aa0,#244a86);padding:12px;color:#fff}.win .whd>b{font-size:16px}.win .x{position:absolute;top:7px;right:8px;width:34px;height:34px;padding:0;font-size:20px;line-height:1;color:#fff;background:#e5484d;border:0;border-radius:10px;box-shadow:0 2px 0 #9b2226}
-.win .wbody{overflow:auto;padding:10px;display:flex;flex-direction:column;gap:10px}.win .card{background:#fff;border-radius:14px;padding:10px;box-shadow:0 1px 3px #0002}.win .ch{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:8px}.win .ch b{font-size:14px;display:flex;align-items:center;gap:6px}.win .ch span{font-size:10px;color:#7a8799}
-.win .dt{display:inline-block;width:10px;height:10px;border-radius:3px}.win .note{margin:6px 0 0;font-size:10px;color:#7a8799}
-#aop .tgs{display:grid;grid-template-columns:1fr 1fr;gap:6px}#aop .tg{display:flex;align-items:center;gap:6px;padding:5px;border:2px solid #46a758;border-radius:10px;background:#fff;color:#1c2b3a;text-align:left}#aop .tg img{width:34px;height:34px;border-radius:6px;object-fit:cover}#aop .tg span{display:flex;flex-direction:column;min-width:0}#aop .tg b{font-size:12px}#aop .tg small{font-size:10px;color:#7a8799}
-#aop .tg.off{border-color:#d9e1ec;background:#eef2f8;opacity:.6}#aop .tg.off b{text-decoration:line-through}
-#aop .aks{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px;padding:6px 4px 0}#aop .ak{position:relative;min-width:0;aspect-ratio:1;padding:2px;border:2px solid #d9e1ec;border-radius:10px;background:#eef2f8}#aop .ak img{width:100%;height:100%;border-radius:7px;image-rendering:pixelated;opacity:.4}#aop .ak.on{border-color:#2f5aa0;background:#e3ecfa}#aop .ak.on img{opacity:1}
-#aop .ak i{position:absolute;top:-5px;left:-5px;font-style:normal;font-size:10px;font-weight:800;color:#fff;background:#2f5aa0;border-radius:6px;padding:0 4px}#aop .ak.on::after{content:'✓';position:absolute;top:-6px;right:-6px;width:16px;height:16px;border-radius:50%;background:#46a758;color:#fff;font-size:10px;line-height:16px}#aop .ak em{position:absolute;bottom:0;right:2px;font-style:normal;font-size:11px}#aop .ak:disabled{opacity:.35}
-.win .swr{display:flex;justify-content:space-between;align-items:center;padding:8px 0 0;margin-top:8px;border-top:1px solid #e6ebf2;font-size:13px}.win .swr small{display:block;font-size:10px;color:#7a8799}.win .sw{flex:none;width:50px;height:28px;padding:0;border:0;border-radius:14px;background:#c9d2de;position:relative}.win .sw i{position:absolute;top:3px;left:3px;width:22px;height:22px;border-radius:50%;background:#fff;transition:left .15s}.win .sw[aria-checked="true"]{background:#3b6fd0}.win .sw[aria-checked="true"] i{left:25px}
-#aop .pots{display:flex;flex-wrap:wrap;gap:5px}#aop .pots button{flex:1;padding:6px 4px;font-size:11px;color:#244a86;background:#e3ecfa;border:2px solid transparent;border-radius:9px}#aop .pots button.on{border-color:#2f5aa0;font-weight:800}
-#aop .wft{display:flex;align-items:center;gap:8px;padding:10px;background:#fff;border-top:1px solid #d9e1ec}#aop .wft span{flex:1;font-size:12px;font-weight:700;color:#2f9a4a}#aop .wft small{display:block;font-weight:400;color:#7a8799}#aop .go{flex:2;padding:12px;font-size:15px;font-weight:800;color:#fff;background:#3b6fd0;border:0;border-radius:12px;box-shadow:0 3px 0 #244a86}
 #cstart{position:absolute;inset:0;z-index:35;display:flex;flex-direction:column;background:radial-gradient(ellipse at 50% 0%,#3b3f7a,#14163a 60%,#0d0f24);color:#f4efe2;padding:calc(14px + env(safe-area-inset-top,0px)) 12px calc(12px + env(safe-area-inset-bottom,0px))}#cstart[hidden]{display:none}
 #cstart .cshd{text-align:center;padding:6px 0 10px}#cstart .cshd b{display:block;font-size:24px;color:#ffcf8a;letter-spacing:2px}#cstart .cshd small{font-size:12px;opacity:.8}
 #cstart .csb{flex:1;overflow:auto;max-width:560px;width:100%;margin:0 auto}#cstart .csh{margin:10px 0 6px;font-size:14px;color:#ffcf8a}#cstart .csg[hidden]{display:none}
@@ -97,21 +88,12 @@ button:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
 #cstart .csft{display:flex;flex-direction:column;align-items:center;gap:8px;padding-top:10px;max-width:560px;width:100%;margin:0 auto}#cstart .csft small{font-size:10px;opacity:.6;text-align:center}
 #cstart .csgo{width:100%;padding:14px;font-size:17px;font-weight:900;color:#3a1a08;background:linear-gradient(#ffe08a,#f2a93b);border:0;border-radius:14px;box-shadow:0 4px 0 #8e4a10}
 #cstart .csgo:disabled{opacity:.4;box-shadow:none}#cstart .nmbox{padding:18px 4px}#cstart .nmf{display:flex;flex-direction:column;gap:8px;font-size:15px}#cstart .nmf input{padding:12px 14px;border-radius:14px;border:1px solid #ffffff44;background:#0008;color:#f4efe2;font-size:18px;outline:none}#cstart .nmf input:focus{border-color:#f2c14e}#cstart .nmh{font-size:12px;opacity:.75;margin:8px 0 0}#cstart .nmerr{color:#ff8a7a;font-size:13px;min-height:16px;margin:6px 0 0}#cstart .atl{padding:10px 2px}#cstart .atl .card{border:1px solid #f2c14e88;border-radius:16px;padding:14px;background:linear-gradient(#ffffff12,#00000040)}#cstart .atl .zn{font-size:20px;font-weight:800;color:#ffe08a}#cstart .atl .zs{font-size:12px;opacity:.85;margin-top:2px}#cstart .atl .zl{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}#cstart .atl .zl span{font-size:12px;padding:4px 8px;border-radius:10px;background:#ffffff14;opacity:.5}#cstart .atl .zl span.on{opacity:1;background:#f2c14e33;border:1px solid #f2c14e}#cstart .ldc{text-align:center;padding:26px 8px}#cstart .cmp{width:110px;height:110px;margin:0 auto;border-radius:50%;border:3px solid #f2c14e;position:relative;box-shadow:0 0 24px #f2c14e66}#cstart .cmp::after{content:'';position:absolute;left:50%;top:50%;width:4px;height:44px;margin:-44px 0 0 -2px;background:linear-gradient(#ff6b5b,#f4efe2);transform-origin:50% 100%;animation:cmpspin 1.6s linear infinite}@keyframes cmpspin{to{transform:rotate(360deg)}}#cstart .ldc .zn{font-size:24px;font-weight:900;letter-spacing:2px;color:#ffe08a;margin-top:18px}#cstart .ldc .bar{height:12px;border-radius:8px;background:#0008;border:1px solid #f2c14e99;margin:16px 10px 6px;overflow:hidden}#cstart .ldc .bar i{display:block;height:100%;width:0;background:repeating-linear-gradient(135deg,#f2c14e 0 8px,#e0a83a 8px 16px);transition:width .2s}#cstart .ldc .pct{font-size:12px;opacity:.8}#cstart .ldc .tip{font-size:13px;margin-top:14px;min-height:36px;color:#d8dcf5}
-#clp .cur{display:flex;flex-direction:column}#clp .cur span{font-size:11px;color:#7a8799}#clp .cur b{font-size:18px}#clp .cur small{font-size:10px;color:#7a8799}#clp .warn{margin:0;padding:8px 10px;border-radius:10px;background:#fff3d6;color:#8a5a00;font-size:12px}
-#clp .cls{display:flex;flex-direction:column;gap:6px}#clp .cc{display:flex;align-items:center;gap:8px;background:#fff;border-radius:12px;padding:8px;box-shadow:0 1px 3px #0002}#clp .cc.on{outline:2px solid #46a758}#clp .cc i{flex:none;width:44px;height:40px;border-radius:10px;color:#fff;font-style:normal;font-weight:800;font-size:11px;display:flex;align-items:center;justify-content:center}
-#clp .cc div{flex:1;min-width:0;display:flex;flex-direction:column}#clp .cc b{font-size:14px}#clp .cc small{font-size:10px;color:#7a8799}#clp .cc button{flex:none;padding:8px 12px;font-weight:800;color:#fff;background:#3b6fd0;border:0;border-radius:10px}#clp .cc button:disabled{opacity:.35}#clp .cc em{font-style:normal;font-size:11px;font-weight:800;color:#2f9a4a}
-#skp h3 .clsb{margin-left:auto;margin-right:6px;font-size:11px;color:#ffcf8a;border-color:#ffcf8a88}
 #acctinfo{font-size:12px;padding:6px 8px;border-radius:8px;background:#ffffff14}#acctinfo code{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:13px;letter-spacing:1px;color:#ffcf8a}#acctinfo b{color:#8fe38f}
 #admb{position:absolute;left:8px;top:calc(var(--toph,120px) + 66px);z-index:4;padding:5px 10px;font-size:12px;font-weight:800;color:#fff;background:#9b2226;border:0;border-radius:12px}#admb[hidden]{display:none}
-#adp .arow{display:flex;gap:6px;align-items:center;margin-top:6px;flex-wrap:wrap}#adp label{width:44px;font-size:12px}#adp input,#adp select{flex:1;min-width:0;padding:7px;border:1px solid #c9d2de;border-radius:8px;font:inherit;font-size:13px;background:#fff;color:#1c2b3a}#adp input[type=number]{max-width:80px}
-#adp .arow button{flex:1;padding:8px 6px;font-size:12px;font-weight:700;color:#244a86;background:#e3ecfa;border:0;border-radius:9px}#adp #ad-god[aria-pressed="true"]{background:#9b2226;color:#fff}
 #wmb{position:absolute;left:8px;top:calc(var(--toph,120px) + 30px);z-index:4;display:flex;align-items:center;gap:4px;padding:5px 10px;font-size:16px;color:#fff;background:linear-gradient(#2fa58a,#1f7a66);border:0;border-radius:12px;box-shadow:0 2px 0 #145446}#wmb span{font-size:12px;font-weight:700}
 #shb{position:absolute;left:8px;top:calc(var(--toph,120px) + 140px);z-index:4;display:flex;align-items:center;gap:4px;padding:5px 10px;font-size:16px;color:#fff;background:linear-gradient(#c08a45,#8a5a26);border:0;border-radius:12px;box-shadow:0 2px 0 #5a3816}
 #shb[hidden]{display:none}
 #shb span{font-size:12px;font-weight:700}
-#wmp .zc{display:flex;gap:8px;align-items:center;padding:6px}#wmp .zc.here{outline:2px solid #46a758}#wmp .zt{flex:none;width:84px;height:56px;border-radius:9px;overflow:hidden;background:#cfe3c4}#wmp .zt img{width:100%;height:100%;object-fit:cover}#wmp .zt .ph{width:100%;height:100%;background:repeating-linear-gradient(45deg,#7fb86a,#7fb86a 6px,#8cc477 6px,#8cc477 12px)}
-#wmp .zi{flex:1;min-width:0;display:flex;flex-direction:column}#wmp .zi b{font-size:14px}#wmp .zi small{font-size:10px;color:#7a8799;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#wmp .zi .zl{font-weight:800;font-size:11px}#wmp .zi .zb{color:#9b2226}
-#wmp .wp{flex:none;padding:8px 12px;font-size:13px;font-weight:800;color:#fff;background:#8e4ec6;border:0;border-radius:10px;box-shadow:0 2px 0 #5b2d8a}#wmp .zc em{flex:none;font-style:normal;font-size:11px;font-weight:800;color:#2f9a4a}
 #pg[aria-pressed="true"]{background:#2f9a4a;border-color:#8fe38f;color:#fff}
 #pg{width:48px;height:28px;padding:0;font-size:11px;font-weight:700;border-radius:14px;background:rgba(18,22,18,.74);color:#f4efe2;border-color:#ffb34766}
 #atk{box-shadow:0 4px 0 #7a3410,0 6px 14px #0006}
@@ -123,7 +105,7 @@ button:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
 <div id="app">
 <canvas id="c"></canvas>
 <div id="top"><div id="lvb"><small>Lv</small><span id="lvn">1</span></div>
-<div id="stats"><div id="hpb"><div id="hpf"></div><span id="hpt"></span></div><div id="xpb"><div id="xpf"></div></div><span id="st"></span></div>
+<div id="stats"><div id="hpb"><div id="hpf"></div><span id="hpt"></span></div><div id="mpb" hidden><div id="mpf"></div></div><div id="xpb"><div id="xpf"></div></div><span id="st"></span></div>
 <button id="gear" aria-label="เครื่องมือทดสอบ" aria-expanded="false">⚙</button></div>
 <div id="menu" hidden><b>เครื่องมือทดสอบ</b>
 <button id="dbg" aria-pressed="false">แสดงช่องชน</button><button id="free" aria-pressed="false">เดินได้ทุกที่</button>
@@ -454,6 +436,11 @@ function say(s){if(s===lastMsg&&msgT>0)return;lastMsg=s;msgEl.textContent=s;msgE
 const SKILL_TABLE=[["นักดาบ","เริ่มต้น","ท่าพื้นฐาน","a",true,0,1,10,"  "],["นักดาบ","เริ่มต้น","ท่าเคลื่อนที่","a",true,0,1,10,"  "],["นักดาบ","เริ่มต้น","ท่าป้องกัน","a",true,0,1,10,"  "],["นักดาบ","ดาบอาคม","ลงอาคมคมดาบ","a",false,0,3,10,"  "],["นักดาบ","ดาบอาคม","ฟันประทับตรา","a",false,1,10,5,"  "],["นักดาบ","ดาบอาคม","ปลุกคมอาคม","a",false,2,25,3,"  "],["นักดาบ","ดาบอาคม","คมดาบลงยันต์","p",false,0,1,10,"พลังโจมตีกายภาพ 2 %"],["นักดาบ","ดาบอาคม","สายเลือดอาคม","p",false,0,5,10,"พลังโจมตีเวท 2 %"],["นักดาบ","ดาบอาคม","จิตประสานคม","p",false,1,15,5,"โอกาสคริติคอล 1 จุดเปอร์เซ็นต์"],["นักดาบ","ดาบอาคม","อาคมต่อเนื่อง","p",false,1,20,5,"ระยะเวลาบัฟและสถานะที่สร้าง 2 %"],["นักดาบ","ดาบอาคม","แก่นดาบวิญญาณ","p",false,2,30,3,"ความเสียหายสกิล 2 %"],["นักดาบ","ดาบทลายขุนเขา","ฟันแยกศิลา","a",false,0,3,10,"  "],["นักดาบ","ดาบทลายขุนเขา","คลื่นดาบผาขาด","a",false,1,10,5,"  "],["นักดาบ","ดาบทลายขุนเขา","ดาบทลายขุนเขา","a",false,2,25,3,"  "],["นักดาบ","ดาบทลายขุนเขา","กำลังขุนเขา","p",false,0,1,10,"พลังโจมตีกายภาพ 2 %"],["นักดาบ","ดาบทลายขุนเขา","ร่างแกร่งดั่งผา","p",false,0,5,10,"พลังชีวิตสูงสุด 2 %"],["นักดาบ","ดาบทลายขุนเขา","คมทะลวงเกราะ","p",false,1,15,5,"การเจาะเกราะและต้านเวท 1 จุดเปอร์เซ็นต์"],["นักดาบ","ดาบทลายขุนเขา","แรงฟันกว้าง","p",false,1,20,5,"รัศมีสกิลพื้นที่ 2 %"],["นักดาบ","ดาบทลายขุนเขา","เจตจำนงผาทลาย","p",false,2,30,3,"ความเสียหายสกิล 2 %"],["นักดาบ","ดาบก้าวพริบตา","ก้าวตัดเงา","a",false,0,3,10,"  "],["นักดาบ","ดาบก้าวพริบตา","ก้าวหลบสวนคม","a",false,1,10,5,"  "],["นักดาบ","ดาบก้าวพริบตา","พริบตาสามคม","a",false,2,25,3,"  "],["นักดาบ","ดาบก้าวพริบตา","ฝีเท้านักดาบ","p",false,0,1,10,"ความเร็วเคลื่อนที่ 1 %"],["นักดาบ","ดาบก้าวพริบตา","ลมหายใจว่องไว","p",false,0,5,10,"พลังงานสูงสุด 2 %"],["นักดาบ","ดาบก้าวพริบตา","คมดาบแม่นยำ","p",false,1,15,5,"โอกาสคริติคอล 1 จุดเปอร์เซ็นต์"],["นักดาบ","ดาบก้าวพริบตา","จังหวะไร้ช่องว่าง","p",false,1,20,5,"ความเร็วฟื้นคูลดาวน์ 1 %"],["นักดาบ","ดาบก้าวพริบตา","วิถีดาบพริบตา","p",false,2,30,3,"ความเสียหายสกิล 2 %"],["นักธนู","เริ่มต้น","ท่าพื้นฐาน","a",true,0,1,10,"  "],["นักธนู","เริ่มต้น","ท่าเคลื่อนที่","a",true,0,1,10,"  "],["นักธนู","เริ่มต้น","ท่าป้องกัน","a",true,0,1,10,"  "],["นักธนู","แม่นธนู","ศรเจาะจุดอ่อน","a",false,0,3,10,"  "],["นักธนู","แม่นธนู","ศรทะลวงเกราะ","a",false,1,10,5,"  "],["นักธนู","แม่นธนู","ศรปลิดชีพ","a",false,2,25,3,"  "],["นักธนู","แม่นธนู","สายตาเหยี่ยว","p",false,0,1,10,"ความแม่นยำ 2 %"],["นักธนู","แม่นธนู","แรงน้าวคันศร","p",false,0,5,10,"พลังโจมตีกายภาพ 2 %"],["นักธนู","แม่นธนู","เจาะช่องเกราะ","p",false,1,15,5,"การเจาะเกราะและต้านเวท 1 จุดเปอร์เซ็นต์"],["นักธนู","แม่นธนู","สมาธินักล่า","p",false,1,20,5,"โอกาสคริติคอล 1 จุดเปอร์เซ็นต์"],["นักธนู","แม่นธนู","หัวใจนักแม่นธนู","p",false,2,30,3,"ความเสียหายสกิล 2 %"],["นักธนู","พรานกับดัก","บ่วงตรึงเท้า","a",false,0,3,10,"  "],["นักธนู","พรานกับดัก","กับดักหนาม","a",false,1,10,5,"  "],["นักธนู","พรานกับดัก","ค่ายกลพราน","a",false,2,25,3,"  "],["นักธนู","พรานกับดัก","เสบียงพราน","p",false,0,1,10,"พลังชีวิตสูงสุด 2 %"],["นักธนู","พรานกับดัก","ฝีเท้าป่า","p",false,0,5,10,"ความเร็วเคลื่อนที่ 1 %"],["นักธนู","พรานกับดัก","บ่วงแน่นหนา","p",false,1,15,5,"ระยะเวลาบัฟและสถานะที่สร้าง 2 %"],["นักธนู","พรานกับดัก","หนามแหลมคม","p",false,1,20,5,"การเจาะเกราะและต้านเวท 1 จุดเปอร์เซ็นต์"],["นักธนู","พรานกับดัก","จ้าวแห่งค่ายกล","p",false,2,30,3,"รัศมีสกิลพื้นที่ 2 %"],["นักธนู","ศรมนตรา","ลงอาคมลูกศร","a",false,0,3,10,"  "],["นักธนู","ศรมนตรา","ศรพันธนาการ","a",false,1,10,5,"  "],["นักธนู","ศรมนตรา","ห่าศรอาคม","a",false,2,25,3,"  "],["นักธนู","ศรมนตรา","ลูกศรอาบมนตรา","p",false,0,1,10,"พลังโจมตีเวท 2 %"],["นักธนู","ศรมนตรา","จิตแห่งคันศร","p",false,0,5,10,"มานาสูงสุด 2 %"],["นักธนู","ศรมนตรา","อาคมยั่งยืน","p",false,1,15,5,"ระยะเวลาบัฟและสถานะที่สร้าง 2 %"],["นักธนู","ศรมนตรา","ศรแผ่ไพศาล","p",false,1,20,5,"รัศมีสกิลพื้นที่ 2 %"],["นักธนู","ศรมนตรา","พันธะศรวิญญาณ","p",false,2,30,3,"ความเสียหายสกิล 2 %"],["นักฆ่า","เริ่มต้น","ท่าพื้นฐาน","a",true,0,1,10,"  "],["นักฆ่า","เริ่มต้น","ท่าเคลื่อนที่","a",true,0,1,10,"  "],["นักฆ่า","เริ่มต้น","ท่าป้องกัน","a",true,0,1,10,"  "],["นักฆ่า","เงาสังหาร","พรางเงา","a",false,0,3,10,"  "],["นักฆ่า","เงาสังหาร","ก้าวมีดสังหาร","a",false,1,10,5,"  "],["นักฆ่า","เงาสังหาร","คมมีดปิดชีพ","a",false,2,25,3,"  "],["นักฆ่า","เงาสังหาร","คมมีดเงียบ","p",false,0,1,10,"พลังโจมตีกายภาพ 2 %"],["นักฆ่า","เงาสังหาร","ย่างก้าวเงา","p",false,0,5,10,"ความเร็วเคลื่อนที่ 1 %"],["นักฆ่า","เงาสังหาร","มองจุดตาย","p",false,1,15,5,"โอกาสคริติคอล 1 จุดเปอร์เซ็นต์"],["นักฆ่า","เงาสังหาร","มีดทะลวง","p",false,1,20,5,"การเจาะเกราะและต้านเวท 1 จุดเปอร์เซ็นต์"],["นักฆ่า","เงาสังหาร","เจตจำนงมือสังหาร","p",false,2,30,3,"ความเสียหายสกิล 2 %"],["นักฆ่า","พิษอสรพิษ","เคลือบพิษ","a",false,0,3,10,"  "],["นักฆ่า","พิษอสรพิษ","เข็มพิษสกัด","a",false,1,10,5,"  "],["นักฆ่า","พิษอสรพิษ","พิษปะทุ","a",false,2,25,3,"  "],["นักฆ่า","พิษอสรพิษ","พิษเข้มข้น","p",false,0,1,10,"ความเสียหายต่อเนื่อง 2 %"],["นักฆ่า","พิษอสรพิษ","กายต้านพิษ","p",false,0,5,10,"พลังชีวิตสูงสุด 2 %"],["นักฆ่า","พิษอสรพิษ","พิษฝังลึก","p",false,1,15,5,"ระยะเวลาบัฟและสถานะที่สร้าง 2 %"],["นักฆ่า","พิษอสรพิษ","ประหยัดน้ำยา","p",false,1,20,5,"การลดค่าร่ายสกิล 1 จุดเปอร์เซ็นต์"],["นักฆ่า","พิษอสรพิษ","หัวใจอสรพิษ","p",false,2,30,3,"ความเสียหายสกิล 2 %"],["นักฆ่า","จิตท่องภพ","ถอดจิตล่าเงา","a",false,0,3,10,"  "],["นักฆ่า","จิตท่องภพ","ประทับตราจิต","a",false,1,10,5,"  "],["นักฆ่า","จิตท่องภพ","คมจิตสะท้าน","a",false,2,25,3,"  "],["นักฆ่า","จิตท่องภพ","จิตแข็งแกร่ง","p",false,0,1,10,"พลังโจมตีเวท 2 %"],["นักฆ่า","จิตท่องภพ","ห้วงพลังจิต","p",false,0,5,10,"มานาสูงสุด 2 %"],["นักฆ่า","จิตท่องภพ","จิตทะลวง","p",false,1,15,5,"การเจาะเกราะและต้านเวท 1 จุดเปอร์เซ็นต์"],["นักฆ่า","จิตท่องภพ","สมาธิต่อเนื่อง","p",false,1,20,5,"ความเร็วฟื้นคูลดาวน์ 1 %"],["นักฆ่า","จิตท่องภพ","ผู้ท่องเงาวิญญาณ","p",false,2,30,3,"ความเสียหายสกิล 2 %"],["นักสู้","เริ่มต้น","ท่าพื้นฐาน","a",true,0,1,10,"  "],["นักสู้","เริ่มต้น","ท่าเคลื่อนที่","a",true,0,1,10,"  "],["นักสู้","เริ่มต้น","ท่าป้องกัน","a",true,0,1,10,"  "],["นักสู้","หมัดทะลวง","หมัดเจาะเกราะ","a",false,0,3,10,"  "],["นักสู้","หมัดทะลวง","ชุดหมัดสะเทือน","a",false,1,10,5,"  "],["นักสู้","หมัดทะลวง","หมัดทลายปฐพี","a",false,2,25,3,"  "],["นักสู้","หมัดทะลวง","หมัดหนัก","p",false,0,1,10,"พลังโจมตีกายภาพ 2 %"],["นักสู้","หมัดทะลวง","ลมหายใจนักสู้","p",false,0,5,10,"พลังงานสูงสุด 2 %"],["นักสู้","หมัดทะลวง","หมัดเจาะจุด","p",false,1,15,5,"โอกาสคริติคอล 1 จุดเปอร์เซ็นต์"],["นักสู้","หมัดทะลวง","แรงทะลวง","p",false,1,20,5,"การเจาะเกราะและต้านเวท 1 จุดเปอร์เซ็นต์"],["นักสู้","หมัดทะลวง","วิถีหมัดไร้พ่าย","p",false,2,30,3,"ความเสียหายสกิล 2 %"],["นักสู้","กายาเหล็ก","อาคมหนังเหล็ก","a",false,0,3,10,"  "],["นักสู้","กายาเหล็ก","ตั้งกายรับแรง","a",false,1,10,5,"  "],["นักสู้","กายาเหล็ก","ทุ่มพสุธา","a",false,2,25,3,"  "],["นักสู้","กายาเหล็ก","ผิวกายเหล็ก","p",false,0,1,10,"พลังป้องกัน 2 %"],["นักสู้","กายาเหล็ก","เลือดนักสู้","p",false,0,5,10,"พลังชีวิตสูงสุด 2 %"],["นักสู้","กายาเหล็ก","ตั้งหลักมั่นคง","p",false,1,15,5,"ความต้านทานสถานะควบคุม 1 จุดเปอร์เซ็นต์"],["นักสู้","กายาเหล็ก","กายฟื้นกำลัง","p",false,1,20,5,"การรักษาที่ได้รับ 2 %"],["นักสู้","กายาเหล็ก","หัวใจไม่ยอมแพ้","p",false,2,30,3,"ปริมาณโล่ป้องกัน 2 %"],["นักสู้","สัตว์ร้ายอาคม","แปลงร่างสัตว์ร้าย","a",false,0,3,10,"  "],["นักสู้","สัตว์ร้ายอาคม","จู่โจมสัตว์ร้าย","a",false,1,10,5,"  "],["นักสู้","สัตว์ร้ายอาคม","สัญชาตญาณดุร้าย","a",false,2,25,3,"  "],["นักสู้","สัตว์ร้ายอาคม","กำลังสัตว์ร้าย","p",false,0,1,10,"พลังโจมตีกายภาพ 2 %"],["นักสู้","สัตว์ร้ายอาคม","เลือดเดือด","p",false,0,5,10,"พลังชีวิตสูงสุด 2 %"],["นักสู้","สัตว์ร้ายอาคม","กรงเล็บล่าเหยื่อ","p",false,1,15,5,"โอกาสคริติคอล 1 จุดเปอร์เซ็นต์"],["นักสู้","สัตว์ร้ายอาคม","ย่างก้าวนักล่า","p",false,1,20,5,"ความเร็วเคลื่อนที่ 1 %"],["นักสู้","สัตว์ร้ายอาคม","สัญชาตญาณจ่าฝูง","p",false,2,30,3,"ความเสียหายสกิล 2 %"],["ผู้สืบวิญญาณ","เริ่มต้น","ท่าพื้นฐาน","a",true,0,1,10,"  "],["ผู้สืบวิญญาณ","เริ่มต้น","ท่าเคลื่อนที่","a",true,0,1,10,"  "],["ผู้สืบวิญญาณ","เริ่มต้น","ท่าป้องกัน","a",true,0,1,10,"  "],["ผู้สืบวิญญาณ","วิญญาณนักรบ","ประสานบรรพชน","a",false,0,3,10,"  "],["ผู้สืบวิญญาณ","วิญญาณนักรบ","คมวิญญาณ","a",false,1,10,5,"  "],["ผู้สืบวิญญาณ","วิญญาณนักรบ","บรรพชนร่วมศึก","a",false,2,25,3,"  "],["ผู้สืบวิญญาณ","วิญญาณนักรบ","พลังบรรพชน","p",false,0,1,10,"พลังโจมตีกายภาพ 2 %"],["ผู้สืบวิญญาณ","วิญญาณนักรบ","จิตสืบทอด","p",false,0,5,10,"มานาสูงสุด 2 %"],["ผู้สืบวิญญาณ","วิญญาณนักรบ","คมประสานวิญญาณ","p",false,1,15,5,"พลังโจมตีเวท 2 %"],["ผู้สืบวิญญาณ","วิญญาณนักรบ","พรยั่งยืน","p",false,1,20,5,"ระยะเวลาบัฟและสถานะที่สร้าง 2 %"],["ผู้สืบวิญญาณ","วิญญาณนักรบ","เจตจำนงนักรบโบราณ","p",false,2,30,3,"ความเสียหายสกิล 2 %"],["ผู้สืบวิญญาณ","อัญเชิญอสูร","เรียกอสูรคู่พันธะ","a",false,0,3,10,"  "],["ผู้สืบวิญญาณ","อัญเชิญอสูร","บัญชาอสูร","a",false,1,10,5,"  "],["ผู้สืบวิญญาณ","อัญเชิญอสูร","ปลุกอสูร","a",false,2,25,3,"  "],["ผู้สืบวิญญาณ","อัญเชิญอสูร","พันธะอสูรแกร่ง","p",false,0,1,10,"ความเสียหายอสูรอัญเชิญ 2 %"],["ผู้สืบวิญญาณ","อัญเชิญอสูร","จิตหล่อเลี้ยง","p",false,0,5,10,"มานาสูงสุด 2 %"],["ผู้สืบวิญญาณ","อัญเชิญอสูร","เขี้ยวอสูร","p",false,1,15,5,"ความเสียหายอสูรอัญเชิญ 2 %"],["ผู้สืบวิญญาณ","อัญเชิญอสูร","กายอสูร","p",false,1,20,5,"พลังชีวิตอสูรอัญเชิญ 2 %"],["ผู้สืบวิญญาณ","อัญเชิญอสูร","ผู้บัญชาพันธะ","p",false,2,30,3,"การลดค่าร่ายสกิล 1 จุดเปอร์เซ็นต์"],["ผู้สืบวิญญาณ","พันธะวิญญาณ","ผูกพันธะศัตรู","a",false,0,3,10,"  "],["ผู้สืบวิญญาณ","พันธะวิญญาณ","ดึงพลังวิญญาณ","a",false,1,10,5,"  "],["ผู้สืบวิญญาณ","พันธะวิญญาณ","สะบั้นพันธะ","a",false,2,25,3,"  "],["ผู้สืบวิญญาณ","พันธะวิญญาณ","จิตผูกพัน","p",false,0,1,10,"พลังโจมตีเวท 2 %"],["ผู้สืบวิญญาณ","พันธะวิญญาณ","พลังหล่อเลี้ยง","p",false,0,5,10,"มานาสูงสุด 2 %"],["ผู้สืบวิญญาณ","พันธะวิญญาณ","สายใยยั่งยืน","p",false,1,15,5,"ระยะเวลาบัฟและสถานะที่สร้าง 2 %"],["ผู้สืบวิญญาณ","พันธะวิญญาณ","พันธะกัดกร่อน","p",false,1,20,5,"ความเสียหายต่อเนื่อง 2 %"],["ผู้สืบวิญญาณ","พันธะวิญญาณ","แก่นวิญญาณร่วมศึก","p",false,2,30,3,"ความเสียหายสกิล 2 %"],["ผู้รักษา","เริ่มต้น","ท่าพื้นฐาน","a",true,0,1,10,"  "],["ผู้รักษา","เริ่มต้น","ท่าเคลื่อนที่","a",true,0,1,10,"  "],["ผู้รักษา","เริ่มต้น","ท่าป้องกัน","a",true,0,1,10,"  "],["ผู้รักษา","ฟื้นชีวา","ประคองชีวิต","a",false,0,3,10,"  "],["ผู้รักษา","ฟื้นชีวา","เยียวยาล้ำลึก","a",false,1,10,5,"  "],["ผู้รักษา","ฟื้นชีวา","สายใยต่อชีวิต","a",false,2,25,3,"  "],["ผู้รักษา","ฟื้นชีวา","มือประคองชีพ","p",false,0,1,10,"พลังรักษา 2 %"],["ผู้รักษา","ฟื้นชีวา","ลมหายใจผู้เยียวยา","p",false,0,5,10,"มานาสูงสุด 2 %"],["ผู้รักษา","ฟื้นชีวา","กายรับพร","p",false,1,15,5,"การรักษาที่ได้รับ 2 %"],["ผู้รักษา","ฟื้นชีวา","รักษาต่อเนื่อง","p",false,1,20,5,"ความเร็วฟื้นคูลดาวน์ 1 %"],["ผู้รักษา","ฟื้นชีวา","หัวใจฟื้นชีวา","p",false,2,30,3,"พลังรักษา 2 %"],["ผู้รักษา","พรแห่งชีวิต","พรฟื้นฟู","a",false,0,3,10,"  "],["ผู้รักษา","พรแห่งชีวิต","เขตชีวา","a",false,1,10,5,"  "],["ผู้รักษา","พรแห่งชีวิต","ชำระมลทิน","a",false,2,25,3,"  "],["ผู้รักษา","พรแห่งชีวิต","พรอ่อนโยน","p",false,0,1,10,"พลังรักษา 2 %"],["ผู้รักษา","พรแห่งชีวิต","ชีวิตมั่นคง","p",false,0,5,10,"พลังชีวิตสูงสุด 2 %"],["ผู้รักษา","พรแห่งชีวิต","พรยาวนาน","p",false,1,15,5,"ระยะเวลาบัฟและสถานะที่สร้าง 2 %"],["ผู้รักษา","พรแห่งชีวิต","ม่านคุ้มชีวิต","p",false,1,20,5,"ปริมาณโล่ป้องกัน 2 %"],["ผู้รักษา","พรแห่งชีวิต","แก่นพรแห่งชีวิต","p",false,2,30,3,"การลดค่าร่ายสกิล 1 จุดเปอร์เซ็นต์"],["ผู้รักษา","มนตราพิพากษา","ตราพิพากษา","a",false,0,3,10,"  "],["ผู้รักษา","มนตราพิพากษา","แสงลงทัณฑ์","a",false,1,10,5,"  "],["ผู้รักษา","มนตราพิพากษา","พิพากษาชีวา","a",false,2,25,3,"  "],["ผู้รักษา","มนตราพิพากษา","แสงพิพากษา","p",false,0,1,10,"พลังโจมตีเวท 2 %"],["ผู้รักษา","มนตราพิพากษา","พลังจิตสว่าง","p",false,0,5,10,"มานาสูงสุด 2 %"],["ผู้รักษา","มนตราพิพากษา","แสงทะลวง","p",false,1,15,5,"การเจาะเกราะและต้านเวท 1 จุดเปอร์เซ็นต์"],["ผู้รักษา","มนตราพิพากษา","เปลวแสงกว้าง","p",false,1,20,5,"รัศมีสกิลพื้นที่ 2 %"],["ผู้รักษา","มนตราพิพากษา","เจตนาลงทัณฑ์","p",false,2,30,3,"ความเสียหายสกิล 2 %"],["ผู้ใช้มนตรา","เริ่มต้น","ท่าพื้นฐาน","a",true,0,1,10,"  "],["ผู้ใช้มนตรา","เริ่มต้น","ท่าเคลื่อนที่","a",true,0,1,10,"  "],["ผู้ใช้มนตรา","เริ่มต้น","ท่าป้องกัน","a",true,0,1,10,"  "],["ผู้ใช้มนตรา","อาคมพิฆาต","กระสุนอาคม","a",false,0,3,10,"  "],["ผู้ใช้มนตรา","อาคมพิฆาต","อาคมถล่ม","a",false,1,10,5,"  "],["ผู้ใช้มนตรา","อาคมพิฆาต","มหาอาคมพิฆาต","a",false,2,25,3,"  "],["ผู้ใช้มนตรา","อาคมพิฆาต","พลังอาคม","p",false,0,1,10,"พลังโจมตีเวท 2 %"],["ผู้ใช้มนตรา","อาคมพิฆาต","ขุมมนตรา","p",false,0,5,10,"มานาสูงสุด 2 %"],["ผู้ใช้มนตรา","อาคมพิฆาต","อาคมทะลวง","p",false,1,15,5,"การเจาะเกราะและต้านเวท 1 จุดเปอร์เซ็นต์"],["ผู้ใช้มนตรา","อาคมพิฆาต","คลื่นมนตรา","p",false,1,20,5,"รัศมีสกิลพื้นที่ 2 %"],["ผู้ใช้มนตรา","อาคมพิฆาต","แก่นพิฆาต","p",false,2,30,3,"ความเสียหายสกิล 2 %"],["ผู้ใช้มนตรา","คุณไสยพันธนาการ","ประทับคำสาป","a",false,0,3,10,"  "],["ผู้ใช้มนตรา","คุณไสยพันธนาการ","พันธนาการอาคม","a",false,1,10,5,"  "],["ผู้ใช้มนตรา","คุณไสยพันธนาการ","คุณไสยกัดกร่อน","a",false,2,25,3,"  "],["ผู้ใช้มนตรา","คุณไสยพันธนาการ","คำสาปฝังลึก","p",false,0,1,10,"พลังโจมตีเวท 2 %"],["ผู้ใช้มนตรา","คุณไสยพันธนาการ","จิตคุณไสย","p",false,0,5,10,"มานาสูงสุด 2 %"],["ผู้ใช้มนตรา","คุณไสยพันธนาการ","พันธนาการยั่งยืน","p",false,1,15,5,"ระยะเวลาบัฟและสถานะที่สร้าง 2 %"],["ผู้ใช้มนตรา","คุณไสยพันธนาการ","คำสาปกัดกิน","p",false,1,20,5,"ความเสียหายต่อเนื่อง 2 %"],["ผู้ใช้มนตรา","คุณไสยพันธนาการ","เจ้าพิธีพันธนาการ","p",false,2,30,3,"การลดค่าร่ายสกิล 1 จุดเปอร์เซ็นต์"],["ผู้ใช้มนตรา","มนตราผนึก","ยันต์สะกด","a",false,0,3,10,"  "],["ผู้ใช้มนตรา","มนตราผนึก","เขตผนึก","a",false,1,10,5,"  "],["ผู้ใช้มนตรา","มนตราผนึก","ปิดผนึกระเบิด","a",false,2,25,3,"  "],["ผู้ใช้มนตรา","มนตราผนึก","ลายยันต์มั่นคง","p",false,0,1,10,"ปริมาณโล่ป้องกัน 2 %"],["ผู้ใช้มนตรา","มนตราผนึก","พลังผนึก","p",false,0,5,10,"พลังโจมตีเวท 2 %"],["ผู้ใช้มนตรา","มนตราผนึก","เขตอาคมกว้าง","p",false,1,15,5,"รัศมีสกิลพื้นที่ 2 %"],["ผู้ใช้มนตรา","มนตราผนึก","ผนึกต่อเนื่อง","p",false,1,20,5,"ระยะเวลาบัฟและสถานะที่สร้าง 2 %"],["ผู้ใช้มนตรา","มนตราผนึก","แก่นยันต์สะกด","p",false,2,30,3,"ความเร็วฟื้นคูลดาวน์ 1 %"],["ผู้พิทักษ์","เริ่มต้น","ท่าพื้นฐาน","a",true,0,1,10,"  "],["ผู้พิทักษ์","เริ่มต้น","ท่าเคลื่อนที่","a",true,0,1,10,"  "],["ผู้พิทักษ์","เริ่มต้น","ท่าป้องกัน","a",true,0,1,10,"  "],["ผู้พิทักษ์","โล่ปราการ","ตั้งโล่รับศึก","a",false,0,3,10,"  "],["ผู้พิทักษ์","โล่ปราการ","ท้าประจัญ","a",false,1,10,5,"  "],["ผู้พิทักษ์","โล่ปราการ","ปราการมั่นคง","a",false,2,25,3,"  "],["ผู้พิทักษ์","โล่ปราการ","โล่แข็งแกร่ง","p",false,0,1,10,"พลังป้องกัน 2 %"],["ผู้พิทักษ์","โล่ปราการ","กายปราการ","p",false,0,5,10,"พลังชีวิตสูงสุด 2 %"],["ผู้พิทักษ์","โล่ปราการ","รับแรงมั่นคง","p",false,1,15,5,"ความต้านทานสถานะควบคุม 1 จุดเปอร์เซ็นต์"],["ผู้พิทักษ์","โล่ปราการ","โล่เสริมกำลัง","p",false,1,20,5,"ปริมาณโล่ป้องกัน 2 %"],["ผู้พิทักษ์","โล่ปราการ","หัวใจป้อมปราการ","p",false,2,30,3,"การรักษาที่ได้รับ 2 %"],["ผู้พิทักษ์","องครักษ์","พันธะคุ้มครอง","a",false,0,3,10,"  "],["ผู้พิทักษ์","องครักษ์","ก้าวช่วยชีวิต","a",false,1,10,5,"  "],["ผู้พิทักษ์","องครักษ์","วงโล่พิทักษ์","a",false,2,25,3,"  "],["ผู้พิทักษ์","องครักษ์","เกราะองครักษ์","p",false,0,1,10,"พลังป้องกัน 2 %"],["ผู้พิทักษ์","องครักษ์","เลือดผู้คุ้มครอง","p",false,0,5,10,"พลังชีวิตสูงสุด 2 %"],["ผู้พิทักษ์","องครักษ์","ก้าวทันภัย","p",false,1,15,5,"ความเร็วเคลื่อนที่ 1 %"],["ผู้พิทักษ์","องครักษ์","พรคุ้มกัน","p",false,1,20,5,"ปริมาณโล่ป้องกัน 2 %"],["ผู้พิทักษ์","องครักษ์","ปณิธานพิทักษ์","p",false,2,30,3,"ระยะเวลาบัฟและสถานะที่สร้าง 2 %"],["ผู้พิทักษ์","โล่พิฆาต","กระแทกโล่","a",false,0,3,10,"  "],["ผู้พิทักษ์","โล่พิฆาต","โล่ทลายเกราะ","a",false,1,10,5,"  "],["ผู้พิทักษ์","โล่พิฆาต","สะท้อนแรงศึก","a",false,2,25,3,"  "],["ผู้พิทักษ์","โล่พิฆาต","แรงกระแทกโล่","p",false,0,1,10,"พลังโจมตีกายภาพ 2 %"],["ผู้พิทักษ์","โล่พิฆาต","กายพร้อมรบ","p",false,0,5,10,"พลังป้องกัน 2 %"],["ผู้พิทักษ์","โล่พิฆาต","ขอบโล่ทะลวง","p",false,1,15,5,"การเจาะเกราะและต้านเวท 1 จุดเปอร์เซ็นต์"],["ผู้พิทักษ์","โล่พิฆาต","แรงสะท้อนกว้าง","p",false,1,20,5,"รัศมีสกิลพื้นที่ 2 %"],["ผู้พิทักษ์","โล่พิฆาต","วิถีโล่พิฆาต","p",false,2,30,3,"ความเสียหายสกิล 2 %"]];
 const CFG={
  player:{home:'village2',baseHP:100,hpPerLv:12,baseAtk:12,atkPerLv:3,maxLv:100,maxJob:50,skillUnlockJob:30,respawnSec:3,regenSafe:8,speed:110},dash:{dist:90,t:.18,inv:.25,cd:3} /* ท่าหลบพุ่ง V2-R83: ระยะ px · เวลาพุ่ง วิ · อมตะ วิ · คูลดาวน์ วิ */,
+ /* พลังเวท (MP) V2-R86: ทุกอาชีพ (8) ร่ายสกิลช่อง 3 ขึ้นไปด้วย MP — ท่าพื้นฐาน ท่าเคลื่อนที่ และท่าป้องกันไม่ใช้ MP
+    เต็ม = ฐาน + เพิ่มต่อเลเวล × (เลเวล−1) · ฟื้น regen ต่อวินาที · ค่าร่ายสกิล = คูลดาวน์ (วินาที) × perCdSec · โบนัส "มานาสูงสุด" เพิ่มเป็น % */
+ mp:{regen:2,perCdSec:2,classes:{'นักดาบ':{base:60,perLv:3},'นักสู้':{base:60,perLv:3},'ผู้พิทักษ์':{base:60,perLv:3},'นักธนู':{base:60,perLv:3},'นักฆ่า':{base:60,perLv:3},'ผู้ใช้มนตรา':{base:60,perLv:3},'ผู้รักษา':{base:60,perLv:3},'ผู้สืบวิญญาณ':{base:60,perLv:3}},
+   maxFor:(cls,lv,pct)=>{const m=CFG.mp.classes[cls];return m?Math.round((m.base+((lv||1)-1)*m.perLv)*(1+(pct||0))):0},
+   costOf:(cls,i)=>{if(!CFG.mp.classes[cls]||i==='b'||+i<3)return 0;const sk=CFG.skillFor(cls,+i);return sk&&sk.cd?Math.round(sk.cd*CFG.mp.perCdSec):0}},
  expCurve:lv=>Math.floor(40*Math.pow(lv,1.5)),jobCurve:lv=>Math.floor(25*Math.pow(lv,1.4)),
  basic:{name:'ท่าพื้นฐาน',shape:'arc',mult:1,range:44,arc:1.6,cd:.45,pose:[0,1],poseT:.22,src:'CSV'},
  /* นักดาบจากตาราง CSV: ชื่อ สาย ขั้น เลเวลปลดล็อก (ถือเป็น Job Lv) และระดับสูงสุด มาจากไฟล์
@@ -597,7 +584,7 @@ const CFG={
  starter:{eq:{weapon:'sword_wood',armor:'coat_cloth'},bag:[['potion_s',10],['potion_m',3]]},
  /* เศรษฐกิจ (V2-R73): เงินเริ่มต้น · เงินต่อค่าประสบการณ์ของมอนสเตอร์ · เงินบอส · ระยะซื้อของ (ช่อง) — ค่าทดลอง */
  economy:{startGold:100,goldPerExp:.12,bossGold:150,shopRange:3.5},
- quests:[{id:'hunt',kind:'kill',target:15,name:'ปราบมอนสเตอร์',desc:'ปราบมอนสเตอร์ทั่วไป {n} ตัว',reward:{gold:60,item:'potion_s',n:2}},{id:'potion',kind:'potion',target:3,name:'ใช้ยาฟื้น HP',desc:'ใช้ยาฟื้น HP {n} ครั้ง',reward:{gold:40}},{id:'boss',kind:'boss',target:1,name:'ปราบบอส',desc:'ปราบบอส {n} ตัว',reward:{gold:100,item:'potion_m',n:1}}],
+ bounties:[{id:'b_boar',monster:'หมูป่า',count:10,minutes:15,name:'ค่าหัวหมูป่า',reward:{gold:50,item:'potion_s',n:1}},{id:'b_wolf',monster:'หมาป่า',count:10,minutes:15,name:'ค่าหัวหมาป่า',reward:{gold:70}},{id:'b_gob',monster:'ก็อบลิน',count:12,minutes:20,name:'ค่าหัวก็อบลิน',reward:{gold:90,item:'potion_s',n:2}},{id:'b_warrior',monster:'นักรบเผ่าป่า',count:8,minutes:20,name:'ค่าหัวนักรบเผ่าป่า',reward:{gold:150,item:'potion_m',n:1}}],bountyRules:{cooldownMin:60,failCooldownMin:5},quests:[{id:'hunt',kind:'kill',target:15,name:'ปราบมอนสเตอร์',desc:'ปราบมอนสเตอร์ทั่วไป {n} ตัว',reward:{gold:60,item:'potion_s',n:2}},{id:'potion',kind:'potion',target:3,name:'ใช้ยาฟื้น HP',desc:'ใช้ยาฟื้น HP {n} ครั้ง',reward:{gold:40}},{id:'boss',kind:'boss',target:1,name:'ปราบบอส',desc:'ปราบบอส {n} ตัว',reward:{gold:100,item:'potion_m',n:1}}],
  /* ตีบวกอาวุธ (V2-R78 · ข้อกำหนด V1.2 ฉบับยืนยัน): steps[ระดับปัจจุบัน] = โอกาสสำเร็จ · เงินต่อครั้ง · หินป้องกันต่อครั้ง
     ยืนยันแล้ว: +10 ถึง +15 · ระดับ +0 ถึง +9 (prov:1) เป็นค่าชั่วคราวรอตรวจ · goldCap 55,000 = เพดานเงินต่อการพยายามตั้งแต่ระดับ goldCapFrom (+11) ขึ้นไป (คำสั่งเจ้าของ V2-R79; ขอบเขต V2-R81: ระดับ 11 ถึง 15 เท่ากันที่ 55,000; steps คงค่า V1.2 ไว้ให้ตรวจย้อนหลัง) · powerPerLv (ATK ต่อระดับตีบวก) เป็นค่าทดลอง ยังไม่มีข้อกำหนดยืนยัน */
  enhance:{cap:15,stone:'enh_stone',powerPerLv:.06,cooldownMs:800,goldCapFrom:11,goldCap:55000,steps:[{rate:1,gold:2000,stone:1,prov:1},{rate:1,gold:2000,stone:1,prov:1},{rate:1,gold:2000,stone:1,prov:1},{rate:.85,gold:5000,stone:1,prov:1},{rate:.85,gold:5000,stone:1,prov:1},{rate:.85,gold:5000,stone:1,prov:1},{rate:.65,gold:15000,stone:1,prov:1},{rate:.65,gold:15000,stone:1,prov:1},{rate:.65,gold:15000,stone:1,prov:1},{rate:.65,gold:15000,stone:1,prov:1},{rate:.35,gold:40000,stone:1},{rate:.15,gold:60000,stone:1},{rate:.1,gold:90000,stone:1},{rate:.1,gold:140000,stone:1},{rate:.05,gold:200000,stone:1}]},
@@ -708,7 +695,7 @@ const Combat={
   if(sk.shape==='line'||sk.shape==='spear'){const t=dx*fx+dy*fy,p=Math.abs(dx*fy-dy*fx);return t>=-8&&t<=range&&p<=sk.width/2+8}
   if(d>range)return false;if(d<6)return true;return Math.acos(Math.max(-1,Math.min(1,(dx*fx+dy*fy)/d)))<=sk.arc/2}
 };
-const PS={buffT:0,buffBonus:0,guardT:0,guardRed:0,lv:1,exp:0,job:1,jexp:0,hp:0,maxHp:0,atk:0,dead:false,deadT:0,hurt:0,cd:{},page:0,kills:0,cast:null};
+const PS={buffT:0,buffBonus:0,guardT:0,guardRed:0,lv:1,exp:0,job:1,jexp:0,hp:0,maxHp:0,atk:0,dead:false,deadT:0,hurt:0,cd:{},page:0,kills:0,cast:null,mp:0,maxMp:0};
 function recalc(){const S=CFG.stats.bonus(PS.st);PS.maxHp=CFG.player.baseHP+(PS.lv-1)*CFG.player.hpPerLv+S.hp;PS.atk=CFG.player.baseAtk+(PS.lv-1)*CFG.player.atkPerLv+S.atk;PS.def=S.def}
 function statUpLocal(k,n){n=n||1;if(!CFG.stats.keys.includes(k)||CFG.stats.free(PS.lv,PS.st)<n||((PS.st||{})[k]||0)+n>CFG.stats.max)return false;PS.st=CFG.stats.clean(PS.st);PS.st[k]+=n;recalc();return true}
 function adminLocal(o){if(o.op==='lv'){const n=Math.floor(o.n);if(!(n>=1&&n<=CFG.player.maxLv))return'ค่าไม่ถูกต้อง';PS.lv=n;PS.exp=0;PS.st={};recalc();PS.hp=PS.maxHp}
@@ -815,7 +802,8 @@ const CLASSES=[...new Set(SKILL_TABLE.map(r=>r[0]))],CLS_ACTIVE={};for(const c o
 const CLS_PATHS={};for(const c of CLASSES)CLS_PATHS[c]=[...new Set(SKILL_TABLE.filter(r=>r[0]===c&&r[1]!=='เริ่มต้น').map(r=>r[1]))];
 const curCls=()=>{const c=netOn()?HLNET.cls:PS.cls;return CLS_ACTIVE[c]?c:'นักดาบ'};
 const skName=i=>CLS_ACTIVE[curCls()][i-1]||(CFG.skills[i-1]||{}).name;
-function useSkill(i){const sk=CFG.skillFor(curCls(),i);if(!sk||PS.dead)return'invalid';if(PS.job<sk.job||(netOn()&&!(HLNET.sk[skName(i)]>0)))return'locked';if((PS.cd[i]||0)>0)return'cooldown';if(PS.cast)return'busy';
+function updMpLocal(dt){const c=curCls(),mx=CFG.mp.maxFor(c,PS.lv,0);if(c!==PS.mpCls||mx!==PS.maxMp){PS.mpCls=c;PS.maxMp=mx;PS.mp=mx}else PS.mp=Math.min(PS.maxMp,PS.mp+CFG.mp.regen*dt)}
+function useSkill(i){const sk=CFG.skillFor(curCls(),i);if(!sk||PS.dead)return'invalid';if(PS.job<sk.job||(netOn()&&!(HLNET.sk[skName(i)]>0)))return'locked';if((PS.cd[i]||0)>0)return'cooldown';if(PS.cast)return'busy';const mc=CFG.mp.costOf(curCls(),i);if(mc>PS.mp)return'nomp';if(!netOn())PS.mp-=mc;
   PS.cd[i]=sk.cd*(netOn()?Math.max(.5,1-(HLNET.bon.cdr||0)):1);startCast(sk,i);PS.cast.chart=chartFx(curCls(),i);sfx('skill',{shape:sk.shape});if(netOn())HLNET.act(i,player.dir);return'ok'}
 let fxQuiet=0; /* ช่วงเวลาที่เอฟเฟกต์จากตารางเล่นอยู่: ภาพวาดโค้ดที่เกิดในช่วงนี้ไม่ต้องวาดซ้อน (V2-R51) */
 function updCast(dt){const c=PS.cast;if(!c)return;c.t+=dt;if(!c.done&&c.t>=c.sk.poseT*.6){c.done=true;if(c.chart)fxQuiet=tNow+1.6;release(c.sk)}if(c.t>=c.sk.poseT)PS.cast=null}
@@ -848,7 +836,7 @@ $('dash').addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagatio
 ['pointerup','pointercancel','pointerleave'].forEach(n=>$('atk').addEventListener(n,()=>{atkHeld=false}));
 addEventListener('keydown',e=>{const k=e.key.toLowerCase();keys[k]=1;if(e.key.startsWith('Arrow'))e.preventDefault();
   if(e.key==='+'||e.key==='=')zoomMul=Math.min(4,zoomMul*1.25);if(e.key==='-')zoomMul=Math.max(.2,zoomMul/1.25);
-  if((e.key==='Shift'||k==='k')&&!e.repeat){dash();e.preventDefault()}if(e.key===' '||k==='j'){atkHeld=true;e.preventDefault()}const n=+e.key;if(n>=1&&n<=9){const r=useSkill(n);if(r==='locked')say(PS.job<CFG.skills[n-1].job?CFG.skills[n-1].name+' ปลดล็อกที่ Job '+CFG.skills[n-1].job:CFG.skills[n-1].name+' ต้องอัปสกิลก่อน (📜)')}});
+  if((e.key==='Shift'||k==='k')&&!e.repeat){dash();e.preventDefault()}if(e.key===' '||k==='j'){atkHeld=true;e.preventDefault()}const n=+e.key;if(n>=1&&n<=9){const r=useSkill(n);if(r==='nomp')say('MP ไม่พอ');if(r==='locked')say(PS.job<CFG.skills[n-1].job?CFG.skills[n-1].name+' ปลดล็อกที่ Job '+CFG.skills[n-1].job:CFG.skills[n-1].name+' ต้องอัปสกิลก่อน (📜)')}});
 addEventListener('keyup',e=>{keys[e.key.toLowerCase()]=0;if(e.key===' '||e.key.toLowerCase()==='j')atkHeld=false});
 let dpr=1,cw=0,ch=0;function fit(){dpr=window.devicePixelRatio||1;cw=cv.clientWidth;ch=cv.clientHeight;cv.width=cw*dpr;cv.height=ch*dpr}addEventListener('resize',fit);fit();
 
@@ -1339,8 +1327,8 @@ const saveSlots=()=>{try{localStorage.setItem('hl_slots',JSON.stringify(SLOTS))}
 function setSlot(k,i){const j=SLOTS.indexOf(i);if(j>=0&&j!==k)SLOTS[j]=SLOTS[k];SLOTS[k]=i;saveSlots();buildSkills()}
 const skIcon=i=>'icons/sk_'+i+'.png';
 function buildSkills(){skEl.innerHTML='';for(let s=0;s<6;s++){const i=SLOTS[s],sk=CFG.skills[i-1],b=document.createElement('button');b.className='sk';
-  if(!sk){b.disabled=true;b.style.visibility='hidden';skEl.appendChild(b);continue}b.dataset.i=i;b.setAttribute('aria-label',skName(i));b.addEventListener('animationend',()=>b.classList.remove('ready'));b.innerHTML='<img alt="" draggable="false"><i class="cdn"></i><small></small>';b.querySelector('img').src=skIcon(i);b.querySelector('small').textContent=skName(i);
-  b.addEventListener('pointerdown',e=>{e.preventDefault();const r=useSkill(i);if(r==='locked')say(PS.job<sk.job?skName(i)+' ปลดล็อกที่ Job '+sk.job:sk.name+' ต้องอัปสกิลก่อน (📜)')});skEl.appendChild(b)}hudT=0}
+  if(!sk){b.disabled=true;b.style.visibility='hidden';skEl.appendChild(b);continue}b.dataset.i=i;b.setAttribute('aria-label',skName(i));b.addEventListener('animationend',()=>b.classList.remove('ready'));b.innerHTML='<img alt="" draggable="false"><i class="cdn"></i><i class="mpc"></i><small></small>';b.querySelector('img').src=skIcon(i);b.querySelector('small').textContent=skName(i);
+  b.addEventListener('pointerdown',e=>{e.preventDefault();const r=useSkill(i);if(r==='nomp')say('MP ไม่พอ');if(r==='locked')say(PS.job<sk.job?skName(i)+' ปลดล็อกที่ Job '+sk.job:sk.name+' ต้องอัปสกิลก่อน (📜)')});skEl.appendChild(b)}hudT=0}
 buildSkills();
 /* ปุ่ม AUTO (V2-R23) แทนปุ่มสลับชุด */
 $('ask').onclick=()=>openAutoCfg();queueMicrotask(()=>setAutoSk(AUTOSK.on));
@@ -1413,8 +1401,9 @@ function hud(dt){hudT-=dt;if(hudT>0)return;hudT=.1;{const tb=document.getElement
     $('tgth').style.width=Math.max(0,100*t.hp/t.c.hp)+'%';$('tgtl').textContent='Lv '+(t.c.lv||1)+' · HP '+Math.max(0,Math.ceil(t.hp))+'/'+t.c.hp+' · ATK '+t.c.atk}}
   $('st').textContent=(WT.blood?'🩸':WT.night?'🌙':'☀️')+' '+Z.D.name+' · '+curCls()+' Job '+PS.job+' · EXP '+PS.exp+'/'+CFG.expCurve(PS.lv);$('lvn').textContent=PS.lv;$('hpt').textContent=Math.ceil(PS.hp)+' / '+PS.maxHp;$('xpf').style.width=Math.min(100,100*PS.exp/CFG.expCurve(PS.lv))+'%';
   $('hpf').style.width=(100*PS.hp/PS.maxHp)+'%';
+  $('mpb').hidden=!(PS.maxMp>0);if(PS.maxMp>0)$('mpf').style.width=(100*PS.mp/PS.maxMp)+'%';
   for(const b of skEl.children){const i=+b.dataset.i;if(!i)continue;const sk=CFG.skillFor(curCls(),i),cd=PS.cd[i]||0,lk=PS.job<sk.job||(netOn()&&!(HLNET.sk[skName(i)]>0));
-    const was=b.classList.contains('cd');b.classList.toggle('lock',lk);b.classList.toggle('cd',cd>0);b.style.setProperty('--cd',cd>0?(100*cd/sk.cd).toFixed(1)+'%':'0%');
+    const was=b.classList.contains('cd');b.classList.toggle('lock',lk);b.classList.toggle('cd',cd>0);const mc=CFG.mp.costOf(curCls(),i),mb=b.querySelector('.mpc');b.classList.toggle('nomp',!lk&&cd<=0&&mc>PS.mp);if(mb){const tm=mc>0?String(mc):'';if(mb.textContent!==tm)mb.textContent=tm}b.style.setProperty('--cd',cd>0?(100*cd/sk.cd).toFixed(1)+'%':'0%');
     if(was&&cd<=0){b.classList.remove('ready');void b.offsetWidth;b.classList.add('ready')} /* พร้อมใช้: กะพริบ */
     const t=lk?'🔒':cd>0?(cd>=10?Math.ceil(cd):cd.toFixed(1)):'',sm=lk?(PS.job<sk.job?'Job '+sk.job:'อัปสกิล'):skName(i),ce=b.querySelector('.cdn'),se=b.querySelector('small');if(ce&&ce.textContent!==t)ce.textContent=t;if(se&&se.textContent!==sm)se.textContent=sm}}
 /* ===== ล่าอัตโนมัติ (V2-R23) =====
@@ -1469,7 +1458,7 @@ let wtT=0;function update(dt){tNow+=dt;switchCd=Math.max(0,switchCd-dt);
   if((wtT-=dt)<=0){wtT=1;const prev=WT;WT=window.HLNET&&HLNET.auth&&HLNET.wt?HLNET.wt:CFG.worldClock(clockNow());
     if(prev.name!==WT.name)say(WT.blood?'🩸 คืนพระจันทร์สีเลือด! มอนสเตอร์ดุร้ายขึ้น EXP ×'+CFG.time.blood.exp:WT.night?'🌙 เข้าสู่กลางคืน มอนสเตอร์แรงขึ้น':'☀️ เช้าแล้ว');
     if(!netOn())for(const m of mons)gateBoss(m,WT)}
-  updDash(dt);for(const k in PS.cd)PS.cd[k]=Math.max(0,PS.cd[k]-dt);PS.hurt=Math.max(0,PS.hurt-dt);PS.buffT=Math.max(0,PS.buffT-dt);PS.guardT=Math.max(0,PS.guardT-dt);
+  updDash(dt);for(const k in PS.cd)PS.cd[k]=Math.max(0,PS.cd[k]-dt);if(!netOn())updMpLocal(dt);PS.hurt=Math.max(0,PS.hurt-dt);PS.buffT=Math.max(0,PS.buffT-dt);PS.guardT=Math.max(0,PS.guardT-dt);
   if(PS.dead){moving=false;PS.deadT-=dt;if(PS.deadT<=0&&!netOn())respawn()}
   else{updCast(dt);autoSkill(dt);let[dx,dy]=PS.cast||PS.dash?[0,0]:inputDir(),au=false;if(!dx&&!dy&&!PS.cast&&!PS.dash){const a=autoStep(dt);if(a){dx=a[0];dy=a[1];au=true}}const mv=!!(dx||dy);if(mv!==moving)anim=0;moving=mv;if(mv)step(dx,dy,dt,au);if(atkHeld)attack();
     if(!netOn()&&inSafe(player.x,player.y)&&PS.hp<PS.maxHp)PS.hp=Math.min(PS.maxHp,PS.hp+CFG.player.regenSafe*dt)}
@@ -1508,61 +1497,229 @@ window.HL={idleFrame,idleBob,sprUrl:f=>sprUrl(f),classAtk:(c,l)=>classAtk(c,l),a
 #neterr{min-height:18px;font-size:13px;color:#ff9a8a}
 #bagb{flex:none;width:40px;height:40px;border-radius:50%;padding:0;font-size:19px;border-color:#ffffff40;background:#ffffff12;color:#f4efe2}
 #qstb{flex:none;width:40px;height:40px;border-radius:50%;padding:0;font-size:19px;border-color:#ffffff40;background:#ffffff12;color:#f4efe2}
-#shop[hidden]{display:none}
-#enh[hidden]{display:none}
-#enh{position:absolute;top:calc(66px + env(safe-area-inset-top,0px));left:8px;right:8px;max-width:420px;margin:0 auto;max-height:calc(100% - 230px);overflow:auto;z-index:6;display:flex;flex-direction:column;gap:8px;padding:12px;background:rgba(18,22,18,.94);color:#f4efe2;border-radius:14px}
-#enh h3{margin:0;font-size:14px;display:flex;justify-content:space-between;align-items:center}#enh h3 button{color:#f4efe2;border-color:#ffffff40;padding:2px 10px}
-#enh .stt{font-size:12px;opacity:.9}#enh .note{font-size:11px;opacity:.75;line-height:1.35}
+/* ---- หน้าต่างระบบ (V2-R89 รอบ 4): หัวกรอบน้ำเงินเข้ม เนื้อหาพื้นขาวอมฟ้า การ์ดขาว ปุ่มและสวิตช์สีน้ำเงิน · ตำแหน่งและขนาดเดิม ---- */
+:root{--wn-ink:#1b2550;--wn-mut:#5b6788;--wn-head:linear-gradient(180deg,#22326f 0%,#18245a 100%);--wn-body:linear-gradient(180deg,#f4f7fd 0%,#e6ecf7 100%);--wn-card:#ffffff;--wn-line:#d3dbeb;--wn-div:#e1e7f3;--wn-blue:#2a51bd;--wn-blue-g:linear-gradient(180deg,#3a68dd 0%,#2a51bd 100%);--wn-chip:#eef2fa;--wn-chip-g:linear-gradient(180deg,#ffffff 0%,#eef2fa 100%);--wn-gold:#ffc857;--wn-ok:#15784a;--wn-bad:#c43d3d;--wn-red:#d13b3f;--wn-slate:#5d6a8a;--wn-r:18px;--wn-sh:0 20px 44px -16px rgba(10,16,45,.6),0 0 0 1px rgba(10,16,45,.55)}
+.win[hidden],#bag[hidden],#shop[hidden],#enh[hidden],#quest[hidden],#skp[hidden],#ptp[hidden],#stp[hidden]{display:none}
+.win,#stp{position:absolute;top:calc(56px + env(safe-area-inset-top,0px));left:8px;right:8px;max-width:440px;margin:0 auto;max-height:calc(100% - 200px);display:flex;flex-direction:column;background:var(--wn-body);color:var(--wn-ink);border:1.5px solid #1b2550;border-radius:var(--wn-r);overflow:hidden;box-shadow:var(--wn-sh);font-size:13px;line-height:1.35}
+.win{z-index:7}#stp{z-index:6}
+#bag,#shop,#quest,#enh,#skp,#ptp{position:absolute;top:calc(66px + env(safe-area-inset-top,0px));left:8px;right:8px;max-width:420px;margin:0 auto;max-height:calc(100% - 230px);overflow:auto;z-index:6;display:flex;flex-direction:column;gap:8px;padding:12px;background:var(--wn-body);color:var(--wn-ink);border:1.5px solid #1b2550;border-radius:var(--wn-r);box-shadow:var(--wn-sh);font-size:13px;line-height:1.35}
+#skp{max-width:560px}
+/* หัวหน้าต่าง: แถบน้ำเงินเข้ม ตัวอักษรขาว เส้นทองบางที่ขอบล่าง ปุ่มปิดสีแดงมุมโค้ง */
+.win .whd,#stp .whd{position:relative;padding:12px 56px 10px 14px;background:var(--wn-head);border-bottom:1px solid rgba(255,255,255,.12);color:#fff;box-shadow:0 4px 12px -6px rgba(10,16,45,.6)}
+.win .whd::after,#stp .whd::after,#bag h3::after,#shop h3::after,#enh h3::after,#quest h3::after,#skp h3::after,#ptp h3::after,#quest>div:first-child::after{content:'';position:absolute;left:0;right:0;bottom:-1px;height:2px;background:linear-gradient(90deg,transparent,var(--wn-gold),transparent);opacity:.85}
+.win .whd>b,#stp .whd>b{font-size:15px;font-weight:800;letter-spacing:.2px}
+#bag h3,#shop h3,#enh h3,#quest h3,#skp h3,#ptp h3,#quest>div:first-child{position:sticky;top:-12px;z-index:2;display:flex;justify-content:space-between;align-items:center;gap:8px;margin:-12px -12px 0;padding:12px 12px 10px;background:var(--wn-head);border-bottom:1px solid rgba(255,255,255,.12);color:#fff;font-size:15px;font-weight:800;box-shadow:0 4px 12px -6px rgba(10,16,45,.6)}
+#bag h3 span::before,#shop h3 span::before,#enh h3 span::before,#skp h3 span::before,#ptp h3 span::before,.win .whd>b::before{content:'';display:inline-block;width:7px;height:7px;margin-right:8px;border-radius:50%;background:var(--wn-gold);box-shadow:0 0 0 3px rgba(255,200,87,.2);vertical-align:2px}
+.win .x,#stp .x,#bag h3 button,#shop h3 button,#enh h3 button,#quest h3 button,#skp h3 button,#ptp h3 button{min-width:40px;min-height:34px;padding:0 10px;font-size:13px;font-weight:700;line-height:1;color:#fff;background:var(--wn-red);border:1px solid transparent;border-radius:10px;box-shadow:0 4px 10px -4px rgba(209,59,63,.85),inset 0 1px 0 rgba(255,255,255,.25)}
+.win .x,#stp .x{position:absolute;top:9px;right:10px;font-size:18px;padding:0 8px}
+/* ตัวอักษร การ์ด และปุ่มในหน้าต่าง */
+.win .wbody,#stp .wbody{overflow:auto;padding:12px;display:flex;flex-direction:column;gap:10px}
+.win .card,#stp .card{background:var(--wn-card);border:1px solid var(--wn-line);border-radius:14px;padding:12px;box-shadow:0 1px 2px rgba(20,30,75,.06),0 8px 16px -14px rgba(20,30,75,.4)}
+.win .ch{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:8px}
+.win .ch b{font-size:14px;display:flex;align-items:center;gap:6px}
+.win .ch span{font-size:11px;color:var(--wn-mut)}
+.win .dt{display:inline-block;width:10px;height:10px;border-radius:3px}
+.win .note,#stp .note,#bag .note,#enh .note,#shop .note,#ptp .note,#skp .note{margin:6px 0 0;font-size:11px;line-height:1.4;color:var(--wn-mut);opacity:1}
+.win .swr{display:flex;justify-content:space-between;align-items:center;padding:10px 0 0;margin-top:8px;border-top:1px solid var(--wn-div);font-size:13px}
+.win .swr small{display:block;font-size:11px;color:var(--wn-mut)}
+.win .sw{flex:none;width:50px;height:28px;min-height:0;padding:0;border:0;border-radius:14px;background:#c9d3ea;box-shadow:inset 0 1px 2px rgba(10,16,45,.2);position:relative}
+.win .sw i{position:absolute;top:3px;left:3px;width:22px;height:22px;border-radius:50%;background:#fff;box-shadow:0 2px 4px rgba(10,16,45,.35);transition:left .15s}
+.win .sw[aria-checked="true"]{background:var(--wn-blue-g)}
+.win .sw[aria-checked="true"] i{left:25px}
+.win button,#stp button{padding:6px 10px;border-radius:12px;border:1px solid #c9d3ea;background:var(--wn-chip-g),var(--wn-chip);color:var(--wn-ink);font-weight:700;box-shadow:0 2px 4px -2px rgba(20,30,75,.25)}
+.win button:disabled,#stp button:disabled{opacity:.45;box-shadow:none}
+/* สถานะตัวละคร: แท็บอยู่ในหัวหน้าต่าง แท็บที่เลือกเป็นสีขาว */
+#stp .tabs{display:flex;gap:6px;margin-top:10px}
+#stp .tabs button{flex:1;min-height:36px;padding:6px 4px;border:0;border-radius:12px;background:rgba(255,255,255,.09);color:#d5defa;font-size:13px;font-weight:700;box-shadow:none}
+#stp .tabs button.on{background:#fff;color:#1b2550;font-weight:800;box-shadow:0 4px 10px -6px rgba(0,0,0,.5)}
+#stp .hd{display:flex;gap:10px;align-items:center}
+#stp .hd .lv{flex:none;width:48px;height:48px;border-radius:50%;background:radial-gradient(circle at 35% 28%,#7aa0ff,#2a51bd 60%,#1b3580);color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;font-weight:800;line-height:1;font-size:18px;box-shadow:0 0 0 2px #fff,0 0 0 3.5px #2a51bd,0 8px 16px -8px rgba(42,81,189,.8)}
+#stp .hd .lv small{font-size:10px}
+#stp .nm{flex:1;font-size:12px;min-width:0;color:var(--wn-mut)}
+#stp .nm b{font-size:15px;color:var(--wn-ink)}
+#stp .bl{display:flex;align-items:center;gap:6px;margin-top:4px}
+#stp .bl span{width:30px;font-size:11px;font-weight:700;color:var(--wn-mut)}
+#stp .bl small{font-size:11px;color:var(--wn-mut);min-width:62px;text-align:right}
+#stp .bar{flex:1;height:8px;border-radius:999px;background:#dfe6f4;overflow:hidden;box-shadow:inset 0 1px 2px rgba(20,30,75,.15)}
+#stp .bar i{display:block;height:100%;border-radius:999px;background:linear-gradient(90deg,#6f97f2,#2a51bd)}
+#stp .ch{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:6px}
+#stp .ch b{font-size:15px}
+#stp .ch span{font-size:12px;font-weight:700;color:var(--wn-ok)}
+#stp .ch .real{font-weight:400;color:var(--wn-mut);font-size:11px}
+#stp .srow{display:flex;align-items:center;gap:8px;padding:8px 0;border-top:1px solid var(--wn-div)}
+#stp .bd{flex:none;width:42px;height:34px;border-radius:11px;color:#fff;font-style:normal;font-weight:800;font-size:13px;display:flex;align-items:center;justify-content:center;box-shadow:inset 0 1px 0 rgba(255,255,255,.35),0 4px 8px -4px rgba(20,30,75,.5);text-shadow:0 1px 2px rgba(0,0,0,.25)}
+#stp .sd{flex:1;display:flex;flex-direction:column;min-width:0;font-size:13px;font-weight:700}
+#stp .sd small{font-size:10px;font-weight:400;color:var(--wn-mut);line-height:1.25}
+#stp .sv{text-align:right;min-width:58px}
+#stp .sv b{font-size:20px;display:block;line-height:1}
+#stp .sv small{font-size:10px;color:var(--wn-mut)}
+#stp .sup{flex:none;width:40px;height:34px;min-height:0;padding:0;font-size:14px;font-weight:800;color:#fff;background:var(--wn-blue-g),var(--wn-blue);border:1px solid transparent;border-radius:12px;box-shadow:0 6px 12px -8px rgba(42,81,189,.9),inset 0 1px 0 rgba(255,255,255,.25)}
+#stp .sup:disabled{color:#8c97b3;background:#e7ecf6;box-shadow:none;opacity:1}
+#stp .mx{flex:none;width:40px;height:34px;line-height:34px;border-radius:12px;background:#e7ecf6;text-align:center;font-style:normal;font-weight:800;font-size:11px;color:#8c97b3}
+#stp .srst{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:10px;padding:8px 10px;border:1px solid #ead8a6;border-radius:14px;background:#f8efd9}
+#stp .srst small{font-size:11px;color:#7a5a1e}
+#stp .srst button{font-size:12px;font-weight:800;color:#7a4a00;border:1px solid #d8b463;background:#fffaf0;padding:5px 12px;border-radius:12px;box-shadow:none}
+#stp .srst button:disabled{opacity:.45}
+#stp h5{margin:10px 0 6px;font-size:12px;font-weight:800;color:#2a51bd;letter-spacing:.2px}
+#stp h5::before{content:none}
+#stp .whd>b::before{content:none}
+#stp #sptsv{display:inline-block;padding:1px 10px;border-radius:999px;background:#eaf1ff;border:1px solid #c9d8f7;color:#2a51bd;font-weight:800}
+#stp .grid{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+#stp .cell{background:var(--wn-card);border:1px solid var(--wn-line);border-radius:14px;padding:8px 10px;display:flex;justify-content:space-between;align-items:center;font-size:12px;color:var(--wn-mut);box-shadow:0 1px 2px rgba(20,30,75,.05)}
+#stp .cell b{font-size:15px;color:var(--wn-ink);text-align:right}
+#stp .cell b small{display:block;font-size:10px;font-weight:400;color:var(--wn-ok)}
+#stp .eqr{display:flex;gap:6px}
+#stp .eqr div{flex:1;background:var(--wn-card);border:1px solid var(--wn-line);border-radius:12px;padding:6px;font-size:11px;text-align:center;min-height:40px}
+#stp .eqr div i{display:block;font-style:normal;color:var(--wn-mut);font-size:10px}
+/* ช่องลัด/ภารกิจ/ร้าน/ช่าง/กระเป๋า: การ์ดขาวมุมมน ช่องไอคอนอ่อน */
+#bag .stt,#enh .stt,#shop .stt{font-size:12px;color:var(--wn-mut)}
+#bag .stt{color:#3a4a73}
+#bag .eqs,#bag .items{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+#shop .items{display:grid;grid-template-columns:repeat(2,1fr);gap:6px}
 #enh .items{display:grid;grid-template-columns:repeat(2,1fr);gap:6px}
-#enh .it{min-height:46px;display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:2px;text-align:left;font-size:12px;line-height:1.2;padding:5px 7px;color:#f4efe2;border-color:#ffffff33;background:#ffffff0d}
-#enh .it small{font-size:10px;opacity:.75}#enh .it .ic{image-rendering:pixelated;width:30px;height:30px}#enh .it.sel{border-color:#ffd34a;background:#ffd34a22}
-#enh .enhgo{min-height:42px;font-size:14px;font-weight:700;color:#fff;background:linear-gradient(#c08a45,#8a5a26);border:0;border-radius:10px}
-#enh .enhgo:disabled{opacity:.45}
-#bag,#shop,#quest{position:absolute;top:calc(66px + env(safe-area-inset-top,0px));left:8px;right:8px;max-width:420px;margin:0 auto;max-height:calc(100% - 230px);overflow:auto;z-index:6;display:flex;flex-direction:column;gap:8px;padding:12px;background:rgba(18,22,18,.94);color:#f4efe2;border-radius:14px}
-#bag[hidden]{display:none}#quest[hidden]{display:none}#quest button{color:#f4efe2;border-color:#ffb347aa;background:#ffffff12;padding:6px 10px;font-size:14px;font-weight:700}#quest button:not(:disabled){background:#b4531a;border-color:#b4531a;color:#fff}#quest button:disabled{opacity:.45}#bag h3{margin:0;font-size:14px;display:flex;justify-content:space-between;align-items:center}#bag h3 button{color:#f4efe2;border-color:#ffffff40;padding:2px 10px}
-#bag .stt{font-size:12px;opacity:.9}#bag .eqs,#bag .items{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
-#bag .it{min-height:46px;display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:2px;text-align:left;font-size:12px;line-height:1.2;padding:5px 7px;color:#f4efe2;border-color:#ffffff33;background:#ffffff0d}
-#bag .it small{font-size:10px;opacity:.75}#bag .it .ic{image-rendering:pixelated;width:30px;height:30px}#bag .it.eq{border-color:#ffb347aa}#bag .it.use{border-color:#7fd08aaa}#bag .it.none{opacity:.45}#bag .note{font-size:11px;opacity:.7}
+#bag .it,#enh .it,#shop .it{min-height:52px;display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:2px;text-align:left;font-size:12px;line-height:1.25;padding:6px 8px;color:var(--wn-ink);background:var(--wn-card);border:1.5px solid var(--wn-line);border-radius:14px;box-shadow:0 1px 2px rgba(20,30,75,.06)}
+#bag .it small,#enh .it small,#shop .it small{font-size:11px;line-height:1.3;color:var(--wn-mut);opacity:1}
+#bag .it .ic{image-rendering:pixelated;width:30px;height:30px;border-radius:10px;background:linear-gradient(180deg,#2c3c7e,#18245a);box-shadow:inset 0 0 0 1px rgba(255,255,255,.14)}
+#enh .it .ic,#shop .it .ic{image-rendering:pixelated;width:30px;height:30px;border-radius:10px;background:#eef2fa;box-shadow:inset 0 0 0 1px #d8e0f0}
+#bag .it.eq{border-color:#2a51bd;box-shadow:inset 0 0 0 1px #2a51bd,0 6px 14px -8px rgba(42,81,189,.7)}
+#bag .it.use{border-color:#15784a}
+#bag .it.none{opacity:.5}
+#enh .it.sel{border-color:#2a51bd;background:#eaf1ff;box-shadow:0 0 0 2px rgba(42,81,189,.18)}
+#enh .stt{font-size:12px}
+#enh .enhgo{min-height:44px;font-size:14px;font-weight:800;color:#fff;background:var(--wn-blue-g),var(--wn-blue);border:0;border-radius:14px;box-shadow:0 8px 18px -10px rgba(42,81,189,.9),inset 0 1px 0 rgba(255,255,255,.25)}
+#enh .enhgo:disabled{opacity:.45;box-shadow:none}
+/* ภารกิจ: ปุ่มสีน้ำเงินอ่านชัด (ขาวบนน้ำเงิน ≥ 4.5 : 1) · ปุ่มที่กดไม่ได้เป็นสีเทาอมฟ้าที่ตัวอักษรยังสว่าง */
+#quest button{color:#fff;border:1.5px solid transparent;background:var(--wn-blue-g),var(--wn-blue);padding:6px 10px;font-size:14px;font-weight:700;border-radius:12px;box-shadow:0 6px 14px -8px rgba(42,81,189,.9),inset 0 1px 0 rgba(255,255,255,.25)}
+#quest button:disabled{color:#fff;background:var(--wn-slate);box-shadow:none;opacity:1}
+#quest div[style*="background"]{background:#fff !important;box-shadow:inset 0 0 0 1px var(--wn-line),0 1px 2px rgba(20,30,75,.06) !important;color:var(--wn-ink)}
+/* ปาร์ตี้ */
+#ptp .row{display:flex;gap:6px;align-items:center}
+#ptp input{flex:1;min-width:0;font:inherit;font-size:16px;padding:7px 9px;border-radius:12px;border:1px solid #c9d3ea;background:#fff;color:var(--wn-ink);box-shadow:inset 0 1px 2px rgba(20,30,75,.08)}
+#ptp button{min-height:34px;padding:5px 12px;border-radius:12px;color:#fff;border:1px solid transparent;background:var(--wn-blue-g),var(--wn-blue);font-weight:700;box-shadow:0 4px 10px -6px rgba(42,81,189,.8)}
+#ptp .mem{display:flex;flex-direction:column;gap:4px;font-size:12px;padding:8px 10px;border-radius:14px;background:var(--wn-card);border:1px solid var(--wn-line);box-shadow:0 1px 2px rgba(20,30,75,.05)}
+#ptp .hb{height:6px;border-radius:999px;background:#e4e9f4;overflow:hidden;box-shadow:inset 0 1px 2px rgba(20,30,75,.12)}
+#ptp .hb i{display:block;height:100%;border-radius:999px;background:linear-gradient(90deg,#ff7a6b,#d13b3f)}
+#ptp .inv{background:#eaf1ff;border:1px solid #c9d8f7;border-radius:14px;padding:8px 10px;font-size:13px;color:var(--wn-ink)}
+/* สกิล */
+#skp h4{margin:6px 0 0;font-size:13px;font-weight:800;color:var(--wn-ink)}
+#skp h3 .clsb{margin-left:auto;margin-right:6px;min-height:34px;padding:0 10px;font-size:11px;color:#fff;border:1px solid rgba(255,255,255,.5);background:rgba(255,255,255,.12);box-shadow:none}
+#skp .sktop .pts{display:flex;align-items:center;gap:8px;flex-wrap:wrap;background:var(--wn-card);color:var(--wn-ink);border:1px solid var(--wn-line);border-radius:16px;padding:10px 12px;font-size:13px;box-shadow:0 1px 2px rgba(20,30,75,.05)}
+#skp .sktop .pts b{font-size:26px;color:#2a51bd}
+#skp .sktop .pts small{flex-basis:100%;color:var(--wn-mut);opacity:1}
+#skp .strow,#skp .skgrid{display:grid;grid-template-columns:34px repeat(3,1fr);gap:6px;align-items:stretch}
+#skp .lbl{font-size:11px;color:var(--wn-mut);display:flex;align-items:center;justify-content:center}
+#skp .lbl.job{background:#2a51bd;color:#fff;border-radius:999px;font-weight:700;font-size:12px;height:24px;align-self:center;box-shadow:0 4px 10px -6px rgba(42,81,189,.9)}
+#skp .ph{background:var(--wn-card);border:1px solid var(--wn-line);border-radius:14px;padding:7px;font-size:12px;box-shadow:0 1px 2px rgba(20,30,75,.05)}
+#skp .ph b{display:block;color:#2a51bd;font-size:12px}
+#skp .ph .bar{height:5px;border-radius:999px;background:#e4e9f4;margin:5px 0}
+#skp .ph .bar i{display:block;height:100%;background:linear-gradient(90deg,#6f97f2,#2a51bd);border-radius:999px}
+#skp .ph small{color:var(--wn-mut);font-size:11px;opacity:1}
+#skp .nd{position:relative;display:flex;flex-direction:column;align-items:center;gap:2px;padding:7px 4px 28px;border-radius:14px;background:var(--wn-card);color:var(--wn-ink);text-align:center;border:1.5px solid var(--wn-line);min-height:100px;box-shadow:0 1px 2px rgba(20,30,75,.06)}
+#skp .nd.act{border-color:#2a51bd;box-shadow:0 0 0 3px rgba(42,81,189,.14)}
+#skp .nd.max{background:#eefaf3;border-color:#15784a;box-shadow:0 0 0 3px rgba(21,120,74,.12)}
+#skp .nd.lock{opacity:.55;background:#f3f6fb;box-shadow:none}
+#skp .nd .ic{position:relative;width:34px;height:34px;border-radius:50%;background:none;color:#2a51bd;display:flex;align-items:center;justify-content:center;font-size:16px;overflow:visible}
+#skp .nd .ic img{width:34px;height:34px;border-radius:10px;image-rendering:pixelated;filter:drop-shadow(0 2px 3px rgba(20,30,75,.3))}
+#skp .nd.lock .ic img{filter:grayscale(1) opacity(.6)}
+#skp .nd .ic i{position:absolute;left:-6px;bottom:-4px;font-style:normal;font-size:10px;background:#2a51bd;color:#fff;border-radius:999px;padding:0 5px;box-shadow:0 2px 4px -1px rgba(20,30,75,.4)}
+#skp .nd .nm{font-size:11px;font-weight:700;line-height:1.2}
+#skp .nd .lv{font-size:12px;font-weight:700}
+#skp .nd small{font-size:10px;line-height:1.2;color:var(--wn-mut);opacity:1}
+#skp .nd .up{position:absolute;bottom:4px;left:50%;transform:translateX(-50%);min-width:44px;padding:0 10px;font-size:14px;line-height:18px;color:#fff;border:1px solid transparent;background:var(--wn-blue-g),var(--wn-blue);box-shadow:0 6px 12px -6px rgba(42,81,189,.9)}
+#skp .nd .up:disabled{opacity:.3;box-shadow:none}
+#skp .hot{position:sticky;bottom:-12px;background:var(--wn-head);padding:8px 0;box-shadow:0 -6px 12px -8px rgba(10,16,45,.5)}
+#skp .hott{font-size:12px;margin-bottom:6px;color:#c9d4f2}
+#skp .hotr{display:grid;grid-template-columns:repeat(6,1fr);gap:5px}
+#skp .hs{position:relative;display:flex;flex-direction:column;align-items:center;padding:4px 2px;min-height:48px;color:#fff;border:1.5px solid #3e56a8;border-radius:14px;background:#263a85;font-size:10px;line-height:1.1;box-shadow:inset 0 1px 0 rgba(255,255,255,.1)}
+#skp .hs img{width:30px;height:30px;border-radius:9px;image-rendering:pixelated}
+#skp .hs i{position:absolute;top:2px;left:4px;font-style:normal;font-weight:700;font-size:12px;color:var(--wn-gold)}
+#skp .hs.pick{border-color:#2fbf7f;background:#1f7a52}
+#skp .row{display:flex;align-items:center;gap:8px;font-size:12px;padding:6px 8px;border-radius:14px;background:var(--wn-card);box-shadow:inset 0 0 0 1px var(--wn-line)}
+#skp .row .nm{flex:1;min-width:0}
+#skp .row small{display:block;font-size:11px;color:var(--wn-mut);opacity:1}
+#skp .row .lv{white-space:nowrap;font-weight:700}
+#skp .row.lock{opacity:.45}
+#skp .row button{color:#2a51bd;border:1.5px solid #9fb3e6;background:#fff;padding:3px 10px;font-size:15px;min-width:36px;min-height:32px}
+#skp .row button:disabled{opacity:.35}
+#skp .pts{font-size:13px}
+/* AUTO / ตั้งค่า */
+#aop .tgs{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+#aop .tg{display:flex;align-items:center;gap:8px;padding:8px;min-height:52px;border:1.5px solid #2a51bd;border-radius:14px;background:#fff;color:var(--wn-ink);text-align:left;box-shadow:0 0 0 2px rgba(42,81,189,.12)}
+#aop .tg img{width:34px;height:34px;border-radius:10px;object-fit:cover;box-shadow:0 2px 4px rgba(20,30,75,.25)}
+#aop .tg span{display:flex;flex-direction:column;min-width:0}
+#aop .tg b{font-size:12px}
+#aop .tg small{font-size:11px;color:var(--wn-mut)}
+#aop .tg.off{border-color:var(--wn-line);background:#f3f6fb;box-shadow:none;opacity:.7}
+#aop .tg.off b{text-decoration:line-through}
+#aop .aks{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px;padding:6px 4px 0}
+#aop .ak{position:relative;min-width:0;min-height:0;aspect-ratio:1;padding:2px;border:1.5px solid #d3dbeb;border-radius:12px;background:#fff}
+#aop .ak img{width:100%;height:100%;border-radius:9px;image-rendering:pixelated;opacity:.4}
+#aop .ak.on{border-color:#2a51bd;background:#eaf1ff;box-shadow:0 0 0 2px rgba(42,81,189,.15)}
+#aop .ak.on img{opacity:1}
+#aop .ak i{position:absolute;top:-5px;left:-5px;font-style:normal;font-size:10px;font-weight:800;color:#fff;background:#2a51bd;border-radius:999px;padding:0 5px;box-shadow:0 2px 4px -1px rgba(20,30,75,.4)}
+#aop .ak.on::after{content:'✓';position:absolute;top:-6px;right:-6px;width:16px;height:16px;border-radius:50%;background:#15784a;color:#fff;font-size:10px;line-height:16px;font-weight:800;box-shadow:0 2px 4px -1px rgba(20,30,75,.4)}
+#aop .ak em{position:absolute;bottom:0;right:2px;font-style:normal;font-size:11px}
+#aop .ak:disabled{opacity:.35}
+#aop .pots{display:flex;flex-wrap:wrap;gap:6px}
+#aop .pots button{flex:1;padding:7px 4px;font-size:12px;color:var(--wn-ink);background:var(--wn-chip);border:2px solid transparent;border-radius:12px;box-shadow:none}
+#aop .pots button.on{border-color:transparent;font-weight:800;color:#fff;background:var(--wn-blue-g),var(--wn-blue);box-shadow:0 6px 14px -8px rgba(42,81,189,.9)}
+#aop .wft{display:flex;align-items:center;gap:8px;padding:10px 12px;background:#fff;border-top:1px solid var(--wn-div)}
+#aop .wft span{flex:1;font-size:12px;font-weight:700;color:var(--wn-ok)}
+#aop .wft small{display:block;font-weight:400;color:var(--wn-mut)}
+#aop .go{flex:2;min-height:44px;padding:12px;font-size:15px;font-weight:800;color:#fff;background:var(--wn-blue-g),var(--wn-blue);border:0;border-radius:14px;box-shadow:0 10px 20px -10px rgba(42,81,189,.9),inset 0 1px 0 rgba(255,255,255,.25)}
+/* เลือกอาชีพ */
+#clp .cur{display:flex;flex-direction:column}
+#clp .cur span{font-size:11px;color:var(--wn-mut)}
+#clp .cur b{font-size:18px;color:#2a51bd}
+#clp .cur small{font-size:11px;color:var(--wn-mut)}
+#clp .warn{margin:0;padding:8px 10px;border-radius:14px;background:#fff7e0;color:#6b4500;border:1px solid #f0c14b;font-size:12px}
+#clp .cls{display:flex;flex-direction:column;gap:8px}
+#clp .cc{display:flex;align-items:center;gap:10px;background:var(--wn-card);border:1px solid var(--wn-line);border-radius:16px;padding:10px;box-shadow:0 1px 2px rgba(20,30,75,.05)}
+#clp .cc.on{outline:2px solid #2a51bd;outline-offset:0;box-shadow:0 0 0 4px rgba(42,81,189,.12)}
+#clp .cc i{flex:none;width:52px;height:40px;border-radius:12px;color:#fff;font-style:normal;font-weight:800;font-size:11px;line-height:1.1;text-align:center;display:flex;align-items:center;justify-content:center;box-shadow:inset 0 1px 0 rgba(255,255,255,.35)}
+#clp .cc div{flex:1;min-width:0;display:flex;flex-direction:column}
+#clp .cc b{font-size:14px}
+#clp .cc small{font-size:11px;color:var(--wn-mut)}
+#clp .cc button{flex:none;min-height:36px;padding:8px 14px;font-weight:800;color:#fff;background:var(--wn-blue-g),var(--wn-blue);border:0;border-radius:12px;box-shadow:0 6px 14px -8px rgba(42,81,189,.9)}
+#clp .cc button:disabled{opacity:.35}
+#clp .cc em{font-style:normal;font-size:11px;font-weight:800;color:var(--wn-ok)}
+/* แผงแอดมิน */
+#adp .arow{display:flex;gap:6px;align-items:center;margin-top:6px;flex-wrap:wrap}
+#adp label{width:44px;font-size:12px;color:var(--wn-mut)}
+#adp input,#adp select{flex:1;min-width:0;padding:7px 8px;border:1px solid #c9d3ea;border-radius:12px;font:inherit;font-size:14px;background:#fff;color:var(--wn-ink);box-shadow:inset 0 1px 2px rgba(20,30,75,.08)}
+#adp input[type=number]{max-width:80px}
+#adp .arow button{flex:1;padding:8px 6px;font-size:12px;font-weight:700;color:var(--wn-ink);background:var(--wn-chip-g),var(--wn-chip);border:1px solid #c9d3ea;border-radius:12px}
+#adp #ad-god[aria-pressed="true"]{background:var(--wn-red);border-color:var(--wn-red);color:#fff}
+/* แผนที่โลก */
+#wmp .zc{display:flex;gap:10px;align-items:center;padding:8px;background:var(--wn-card);border:1px solid var(--wn-line);border-radius:14px;box-shadow:0 1px 2px rgba(20,30,75,.05)}
+#wmp .zc.here{outline:2px solid #2a51bd;outline-offset:0;box-shadow:0 0 0 4px rgba(42,81,189,.12)}
+#wmp .zt{flex:none;width:84px;height:56px;border-radius:12px;overflow:hidden;background:#cfe3c4;box-shadow:inset 0 0 0 1px rgba(20,30,75,.1)}
+#wmp .zt img{width:100%;height:100%;object-fit:cover}
+#wmp .zt .ph{width:100%;height:100%;background:repeating-linear-gradient(45deg,#7fb86a,#7fb86a 6px,#8cc477 6px,#8cc477 12px)}
+#wmp .zi{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+#wmp .zi b{font-size:14px;color:var(--wn-ink)}
+#wmp .zi small{font-size:11px;color:var(--wn-mut);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#wmp .zi .zl{font-weight:800;font-size:11px;color:#2a51bd}
+#wmp .zi .zb{color:var(--wn-bad)}
+#wmp .wp{flex:none;min-height:36px;padding:8px 12px;font-size:13px;font-weight:800;color:#fff;background:var(--wn-blue-g),var(--wn-blue);border:0;border-radius:12px;box-shadow:0 6px 14px -8px rgba(42,81,189,.9)}
+#wmp .zc em{flex:none;font-style:normal;font-size:11px;font-weight:800;color:var(--wn-ok)}
+/* การเคลื่อนไหวและรายละเอียดเล็ก: เลื่อนเข้าแบบเบลอจาง ตัวเลื่อนอ่อน กดแล้วหรี่ลง */
+@keyframes wnIn{from{opacity:0;filter:blur(6px)}to{opacity:1;filter:blur(0)}}
+.win:not([hidden]),#stp:not([hidden]),#bag:not([hidden]),#shop:not([hidden]),#quest:not([hidden]),#enh:not([hidden]),#skp:not([hidden]),#ptp:not([hidden]){animation:wnIn .26s cubic-bezier(.2,.7,.2,1)}
+.win,#stp,#bag,#shop,#quest,#enh,#skp,#ptp,.win .wbody,#stp .wbody{scrollbar-width:thin;scrollbar-color:#b9c6e4 transparent}
+:is(.win,#stp,#bag,#shop,#quest,#enh,#skp,#ptp) button:not(:disabled):active{filter:brightness(.94)}
+:is(.win,#stp,#bag,#shop,#quest,#enh,#skp,#ptp) button:focus-visible{outline:2px solid #2a51bd;outline-offset:2px}
+@media (prefers-reduced-motion:reduce){.win,#stp,#bag,#shop,#quest,#enh,#skp,#ptp{animation:none}}
+/* เสียง */
+#sndp .row{display:flex;align-items:center;gap:10px;padding:8px 0;font-size:13px}
+#sndp .row span{width:110px}
+#sndp input[type=range]{flex:1;accent-color:#2a51bd}
+#sndp .row b{width:36px;text-align:right;font-size:12px;color:var(--wn-mut)}
 #ptb{flex:none;width:40px;height:40px;border-radius:50%;padding:0;font-size:18px;border-color:#ffffff40;background:#ffffff12;color:#f4efe2;position:relative}
 #ptb.inv::after{content:'';position:absolute;top:2px;right:2px;width:10px;height:10px;border-radius:50%;background:#ff5a3a}
-#ptp{position:absolute;top:calc(66px + env(safe-area-inset-top,0px));left:8px;right:8px;max-width:420px;margin:0 auto;z-index:6;display:flex;flex-direction:column;gap:8px;padding:12px;background:rgba(18,22,18,.95);color:#f4efe2;border-radius:14px}
-#ptp[hidden]{display:none}#ptp h3{margin:0;font-size:14px;display:flex;justify-content:space-between;align-items:center}#ptp button{color:#f4efe2;border-color:#ffb347aa;padding:5px 10px}
-#ptp .row{display:flex;gap:6px;align-items:center}#ptp input{flex:1;min-width:0;font:inherit;font-size:16px;padding:6px 8px;border-radius:8px;border:1px solid #ffffff40;background:#0e140f;color:#f4efe2}
-#ptp .mem{display:flex;flex-direction:column;gap:3px;font-size:12px;padding:6px;border-radius:8px;background:#ffffff0a}#ptp .hb{height:6px;border-radius:3px;background:#0009;overflow:hidden}#ptp .hb i{display:block;height:100%;background:#e34848}
-#ptp .inv{background:#b4531a33;border:1px solid #ffb34788;border-radius:8px;padding:8px;font-size:13px}#ptp .note{font-size:11px;opacity:.7}
 #skb{flex:none;width:40px;height:40px;border-radius:50%;padding:0;font-size:19px;border-color:#ffffff40;background:#ffffff12;color:#f4efe2}
 #stp[hidden],#lvup[hidden]{display:none}
-#stp{position:absolute;top:calc(56px + env(safe-area-inset-top,0px));left:8px;right:8px;max-width:440px;margin:0 auto;max-height:calc(100% - 200px);z-index:6;display:flex;flex-direction:column;background:#eef2f8;color:#1c2b3a;border-radius:16px;overflow:hidden;box-shadow:0 8px 30px #0008}
-#stp .whd{position:relative;background:linear-gradient(#2f5aa0,#244a86);padding:10px 12px 0;color:#fff}#stp .whd>b{font-size:16px}#stp .x{position:absolute;top:8px;right:8px;width:34px;height:34px;padding:0;font-size:20px;line-height:1;color:#fff;background:#e5484d;border:0;border-radius:10px;box-shadow:0 2px 0 #9b2226}
-#stp .tabs{display:flex;gap:6px;margin-top:8px}#stp .tabs button{flex:1;padding:7px 4px;border:0;border-radius:12px 12px 0 0;background:#1b3a6b;color:#dfe8f7;font-weight:700;font-size:13px}#stp .tabs button.on{background:#eef2f8;color:#244a86}
-#stp .wbody{overflow:auto;padding:10px;display:flex;flex-direction:column;gap:10px}#stp .card{background:#fff;border-radius:14px;padding:10px;box-shadow:0 1px 3px #0002}
-#stp .hd{display:flex;gap:10px;align-items:center}#stp .hd .lv{flex:none;width:48px;height:48px;border-radius:50%;background:radial-gradient(#d0682a,#8e3c10);color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;font-weight:700;line-height:1;font-size:18px}#stp .hd .lv small{font-size:9px}
-#stp .nm{flex:1;font-size:12px;min-width:0}#stp .nm b{font-size:15px}#stp .bl{display:flex;align-items:center;gap:6px;margin-top:4px}#stp .bl span{width:28px;font-size:10px;font-weight:700;opacity:.6}#stp .bl small{font-size:10px;opacity:.7;min-width:62px;text-align:right}
-#stp .bar{flex:1;height:8px;border-radius:4px;background:#d9e1ec;overflow:hidden}#stp .bar i{display:block;height:100%}
-#stp .ch{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:6px}#stp .ch b{font-size:15px}#stp .ch span{font-size:12px;font-weight:700;color:#2f9a4a}#stp .ch .real{font-weight:400;color:#7a8799;font-size:10px}
-#stp .srow{display:flex;align-items:center;gap:8px;padding:7px 0;border-top:1px solid #e6ebf2}#stp .bd{flex:none;width:42px;height:34px;border-radius:9px;color:#fff;font-style:normal;font-weight:800;font-size:13px;display:flex;align-items:center;justify-content:center;box-shadow:0 2px 0 #0003}
-#stp .sd{flex:1;display:flex;flex-direction:column;min-width:0;font-size:13px;font-weight:700}#stp .sd small{font-size:9px;font-weight:400;color:#7a8799;line-height:1.2}#stp .sv{text-align:right;min-width:58px}#stp .sv b{font-size:20px;display:block;line-height:1}#stp .sv small{font-size:9px;color:#7a8799}
-#stp .sup{flex:none;width:40px;height:34px;padding:0;font-size:14px;font-weight:800;color:#244a86;background:#e3ecfa;border:0;border-radius:9px}#stp .sup:disabled{opacity:.35}#stp .mx{flex:none;width:40px;text-align:center;font-style:normal;font-weight:800;font-size:12px;color:#a8b3c2}
-#stp .srst{display:flex;justify-content:space-between;align-items:center;padding-top:6px;border-top:1px solid #e6ebf2}#stp .srst small{font-size:10px;color:#7a8799}#stp .srst button{font-size:11px;color:#9b2226;border:1px solid #e5484d66;background:#fff;padding:4px 10px;border-radius:8px}#stp .srst button:disabled{opacity:.35}
-#stp h5{margin:8px 0 4px;font-size:12px;color:#2f5aa0}#stp .grid{display:grid;grid-template-columns:1fr 1fr;gap:6px}#stp .cell{background:#eef2f8;border-radius:10px;padding:7px 9px;display:flex;justify-content:space-between;align-items:center;font-size:12px;color:#55657a}
-#stp .cell b{font-size:15px;color:#1c2b3a;text-align:right}#stp .cell b small{display:block;font-size:9px;font-weight:400;color:#2f9a4a}
-#stp .eqr{display:flex;gap:6px}#stp .eqr div{flex:1;background:#eef2f8;border-radius:10px;padding:6px;font-size:11px;font-weight:700;text-align:center;min-height:40px}#stp .eqr div i{display:block;font-style:normal;font-weight:400;color:#7a8799;font-size:10px}#stp .note{margin:6px 0 0;font-size:10px;color:#7a8799}
-#lvb.dot{position:relative}#lvb.dot::after{content:'';position:absolute;top:0;right:0;width:11px;height:11px;border-radius:50%;background:#ff4a3a;border:2px solid #1c140c}#stp .eqr{display:flex;gap:6px}#stp .eqr div{flex:1;background:#ffffff10;border-radius:10px;padding:6px;font-size:11px;text-align:center;min-height:38px}#stp .eqr div i{display:block;font-style:normal;opacity:.6;font-size:10px}#stp .note{font-size:11px;opacity:.7}
-#skp{position:absolute;top:calc(66px + env(safe-area-inset-top,0px));left:8px;right:8px;max-width:440px;margin:0 auto;max-height:calc(100% - 230px);overflow:auto;z-index:6;display:flex;flex-direction:column;gap:8px;padding:12px;background:rgba(18,22,18,.95);color:#f4efe2;border-radius:14px}
-#skp[hidden]{display:none}#skp h3{margin:0;font-size:14px;display:flex;justify-content:space-between;align-items:center}#skp h3 button{color:#f4efe2;border-color:#ffffff40;padding:2px 10px}
-#skp h4{margin:6px 0 0;font-size:13px;color:#ffcf8a}
-#skp{max-width:560px}#skp .sktop .pts{display:flex;align-items:center;gap:8px;flex-wrap:wrap;background:#f4efe2;color:#1c2b22;border-radius:12px;padding:8px 12px}#skp .sktop .pts b{font-size:26px;color:#2a4f80}#skp .sktop .pts small{flex-basis:100%;opacity:.7}
-#skp .strow,#skp .skgrid{display:grid;grid-template-columns:34px repeat(3,1fr);gap:6px;align-items:stretch}#skp .lbl{font-size:11px;opacity:.75;display:flex;align-items:center;justify-content:center}#skp .lbl.job{background:#2a4f80;color:#fff;border-radius:10px;font-weight:700;font-size:12px;height:24px;align-self:center}
-#skp .ph{background:#24324a;border-radius:10px;padding:6px;font-size:12px}#skp .ph b{display:block;color:#ffcf8a;font-size:12px}#skp .ph .bar{height:5px;border-radius:3px;background:#0006;margin:4px 0}#skp .ph .bar i{display:block;height:100%;background:#f2c14e;border-radius:3px}#skp .ph small{opacity:.7;font-size:10px}
-#skp .nd{position:relative;display:flex;flex-direction:column;align-items:center;gap:2px;padding:6px 4px 26px;border-radius:10px;background:#f4efe2;color:#1c2b22;text-align:center;border:2px solid transparent;min-height:96px}
-#skp .nd.act{border-color:#f2c14e}#skp .nd.max{background:#e3f0ff;border-color:#4a8ad6}#skp .nd.lock{opacity:.45;background:#cfd6e0}#skp .nd .ic{position:relative;width:34px;height:34px;border-radius:50%;background:#24324a;color:#ffcf8a;display:flex;align-items:center;justify-content:center;font-size:16px}
-#skp .nd .ic{overflow:visible;background:none}#skp .nd .ic img{width:34px;height:34px;border-radius:8px;image-rendering:pixelated}#skp .nd.lock .ic img{filter:grayscale(1)}#skp .hs{position:relative}#skp .hs img{width:30px;height:30px;border-radius:7px;image-rendering:pixelated}#skp .hs i{position:absolute;top:2px;left:4px}
-#skp .nd .ic i{position:absolute;left:-6px;bottom:-4px;font-style:normal;font-size:10px;background:#2a4f80;color:#fff;border-radius:6px;padding:0 4px}#skp .nd .nm{font-size:11px;font-weight:700;line-height:1.15}#skp .nd .lv{font-size:12px;font-weight:700}#skp .nd small{font-size:9px;opacity:.7;line-height:1.1}
-#skp .nd .up{position:absolute;bottom:3px;left:50%;transform:translateX(-50%);padding:0 10px;font-size:14px;line-height:18px;color:#1c2b22;border-color:#b4531a;background:#ffcf8a}#skp .nd .up:disabled{opacity:.25}
-#skp .hot{position:sticky;bottom:-12px;background:rgba(18,22,18,.97);padding:8px 0}#skp .hott{font-size:12px;margin-bottom:6px}#skp .hotr{display:grid;grid-template-columns:repeat(6,1fr);gap:5px}
-#skp .hs{display:flex;flex-direction:column;align-items:center;padding:4px 2px;min-height:48px;color:#f4efe2;border-color:#ffb34766;background:#24324a;font-size:9px;line-height:1.1}#skp .hs i{font-style:normal;font-weight:700;font-size:12px;color:#ffcf8a}#skp .hs.pick{border-color:#8fe38f;background:#2f5a3a}#skp .row{display:flex;align-items:center;gap:8px;font-size:12px;padding:5px 6px;border-radius:8px;background:#ffffff0a}
-#skp .row .nm{flex:1;min-width:0}#skp .row small{display:block;font-size:10px;opacity:.75}#skp .row .lv{white-space:nowrap;font-weight:700}#skp .row.lock{opacity:.45}
-#skp .row button{color:#f4efe2;border-color:#ffb347aa;padding:3px 10px;font-size:15px}#skp .row button:disabled{opacity:.35}#skp .pts{font-size:13px}#skp .note{font-size:11px;opacity:.7}
+#lvb.dot{position:relative}#lvb.dot::after{content:'';position:absolute;top:0;right:0;width:11px;height:11px;border-radius:50%;background:#ff4a3a;border:2px solid #1c140c}
 #netst{position:absolute;left:8px;top:calc(64px + env(safe-area-inset-top,0px));z-index:4;font-size:11px;padding:3px 8px;border-radius:10px;background:rgba(18,22,18,.74);color:#f4efe2;display:none}
 </style>
 <div id="net" hidden><form id="netf" autocomplete="on">
@@ -1902,21 +2059,45 @@ bagBtn.onclick=toggleBag;bagEl.addEventListener('keydown',e=>e.stopPropagation()
 // ภารกิจรายวัน (V2-R84): ปุ่ม 📋 เปิดแผน · ความคืบหน้าและการรับรางวัลตรวจที่เซิร์ฟเวอร์
 const qEl=document.createElement('div');qEl.id='quest';qEl.hidden=true;qEl.setAttribute('role','dialog');qEl.setAttribute('aria-label','ภารกิจรายวัน');document.getElementById('app').appendChild(qEl);
 const qBtn=document.createElement('button');qBtn.id='qstb';qBtn.textContent='📋';qBtn.setAttribute('aria-label','ภารกิจรายวัน');qBtn.setAttribute('aria-expanded','false');bagBtn.before(qBtn);
+const BOUNTY_MSG={dead:'ตายอยู่ ทำค่าหัวไม่ได้',invalid:'ไม่พบค่าหัวนี้',busy:'รับได้ทีละใบ ทำใบปัจจุบันให้เสร็จหรือยกเลิกก่อน',cooldown:'ค่าหัวใบนี้ยังพักอยู่',none:'ไม่มีค่าหัวที่กำลังทำ',incomplete:'ยังล่าไม่ครบ',expired:'หมดเวลาแล้ว','claim-first':'ครบแล้ว กดรับรางวัลก่อน','bag-full':'กระเป๋าเต็ม รับรางวัลไม่ได้'};
 const QUEST_MSG={dead:'ตายอยู่ รับรางวัลไม่ได้',invalid:'ไม่พบภารกิจนี้',claimed:'รับรางวัลของภารกิจนี้แล้ววันนี้',incomplete:'ยังทำภารกิจนี้ไม่ครบ','bag-full':'กระเป๋าเต็ม รับรางวัลไม่ได้'};
 function toggleQuest(){if(qEl.hidden&&!bagEl.hidden)toggleBag();qEl.hidden=!qEl.hidden;qBtn.setAttribute('aria-expanded',String(!qEl.hidden));renderQuest()}
 qBtn.onclick=toggleQuest;
+function fmtMin(s){s=Math.max(0,Math.ceil(s));return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')}
+function zonesOfMon(name){return Object.keys(HL.ZONES).filter(z=>(HL.ZONES[z].spawns||[]).some(s=>s.type===name)).map(z=>HL.ZONES[z].name)}
 function renderQuest(){if(qEl.hidden)return;const C=HL.CFG,S=NET.qs,I=C.items;qEl.innerHTML='';
-  const h=document.createElement('div');h.style.cssText='font-weight:700;font-size:15px';h.textContent='📋 ภารกิจรายวัน · รีเซ็ตเที่ยงคืน';qEl.appendChild(h);
+  const h=document.createElement('div');h.style.cssText='font-weight:700;font-size:15px';h.textContent='📋 ภารกิจ';qEl.appendChild(h);
   if(!S){const t=document.createElement('div');t.textContent='กำลังโหลดข้อมูล…';qEl.appendChild(t);return}
+  const sec=t=>{const d=document.createElement('div');d.style.cssText='font-size:13px;font-weight:700;margin-top:6px';d.textContent=t;qEl.appendChild(d)};
+  const box=()=>{const r=document.createElement('div');r.style.cssText='background:#ffffff10;border-radius:10px;padding:8px 10px;display:flex;flex-direction:column;gap:4px';return r};
+  const line=(r,t,st)=>{const d=document.createElement('div');d.style.cssText=st||'font-size:12px;opacity:.85';d.textContent=t;r.appendChild(d);return d};
+  const rewardText=R=>{const rw=[];if(R.gold)rw.push(R.gold+' เงิน');if(R.item)rw.push((I[R.item]||{}).name+(R.n>1?' ×'+R.n:''));return rw.join(' + ')};
+  sec('ภารกิจรายวัน · รีเซ็ตเที่ยงคืน');
   for(const Q of C.quests){const r=S.q.find(x=>x[0]===Q.id)||[Q.id,0,0],prog=r[1],got=!!r[2],done=prog>=Q.target;
-    const row=document.createElement('div');row.style.cssText='background:#ffffff10;border-radius:10px;padding:8px 10px;display:flex;flex-direction:column;gap:4px';
-    const t=document.createElement('div');t.textContent=Q.name+' · '+prog+'/'+Q.target;row.appendChild(t);
-    const rw=[];if(Q.reward.gold)rw.push(Q.reward.gold+' เงิน');if(Q.reward.item)rw.push((I[Q.reward.item]||{}).name+(Q.reward.n>1?' ×'+Q.reward.n:''));
-    const d=document.createElement('div');d.style.cssText='font-size:12px;opacity:.85';d.textContent=Q.desc.replace('{n}',Q.target)+' · รางวัล '+rw.join(' + ');row.appendChild(d);
+    const R=box();
+    const t=document.createElement('div');t.textContent=Q.name+' · '+prog+'/'+Q.target;R.appendChild(t);
+    line(R,Q.desc.replace('{n}',Q.target)+' · รางวัล '+rewardText(Q.reward));
     const b=document.createElement('button');b.dataset.q=Q.id;b.textContent=got?'รับแล้ววันนี้':done?'รับรางวัล':'ยังไม่ครบ';b.disabled=got||!done;
-    b.onclick=()=>send({t:'quest',op:'claim',id:Q.id});row.appendChild(b);
-    qEl.appendChild(row)}
+    b.onclick=()=>send({t:'quest',op:'claim',id:Q.id});R.appendChild(b);
+    qEl.appendChild(R)}
+  sec('ค่าหัว · รับได้ทีละใบ');
+  const bv=S.b||{a:null,p:0,l:0,cd:{}};
+  for(const B of C.bounties){
+    const active=bv.a===B.id, done=active&&bv.p>=B.count, cdl=(bv.cd||{})[B.id]||0;
+    const R=box();
+    const t=document.createElement('div');t.textContent=B.name+' · '+(active?bv.p:0)+'/'+B.count+' ตัว';R.appendChild(t);
+    line(R,'ล่า'+B.monster+' '+B.count+' ตัว ภายใน '+B.minutes+' นาที · พบที่ '+(zonesOfMon(B.monster).join(', ')||'-')+' · รางวัล '+rewardText(B.reward));
+    const b=document.createElement('button');b.dataset.b=B.id;
+    if(active&&done){b.textContent='รับรางวัล';b.onclick=()=>send({t:'bounty',op:'claim',id:B.id})}
+    else if(active){const tm=line(R,'เหลือเวลา ');const s=document.createElement('span');s.dataset.bl=B.id;s.textContent=fmtMin(bv.l);tm.appendChild(s);b.textContent='ยกเลิกค่าหัว';b.onclick=()=>send({t:'bounty',op:'cancel'})}
+    else if(cdl>0){const tm=line(R,'พักอีก ');const s=document.createElement('span');s.dataset.bc=B.id;s.textContent=fmtMin(cdl);tm.appendChild(s);b.textContent='พักอยู่';b.disabled=true}
+    else{b.textContent='รับค่าหัว';b.disabled=!!bv.a;if(!b.disabled)b.onclick=()=>send({t:'bounty',op:'accept',id:B.id})}
+    R.appendChild(b);qEl.appendChild(R)}
 }
+// นับถอยหลังของค่าหัวบนแผน โดยไม่ต้องรอสแนปช็อตทุกวินาที
+setInterval(()=>{if(qEl.hidden||!NET.qs||!NET.qs.b)return;const el=(Date.now()-(NET.qsAt||Date.now()))/1000,b=NET.qs.b;
+  qEl.querySelectorAll('[data-bl]').forEach(s=>{s.textContent=fmtMin(b.l-el)});
+  qEl.querySelectorAll('[data-bc]').forEach(s=>{s.textContent=fmtMin((b.cd[s.dataset.bc]||0)-el)})},1000);
 const DENY_SK={'locked':'ยังไม่ถึง Job ที่ปลดล็อก','max':'สกิลนี้ระดับสูงสุดแล้ว','no-points':'แต้มสกิลไม่พอ','invalid':'ไม่มีสกิลนี้'};
 const DENY={'hp-full':'HP เต็มแล้ว','cooldown':'รอสักครู่ก่อนใช้อีกครั้ง','bag-full':'กระเป๋าเต็ม','dead':'ตายอยู่ ใช้ของไม่ได้','not-usable':'ใช้ของนี้ไม่ได้','not-equip':'ของนี้สวมใส่ไม่ได้','empty':'ช่องนี้ว่าง'};
 function send(o){const ws=NET.ws;if(ws&&ws.readyState===1&&NET.state==='online')ws.send(JSON.stringify(o))}
@@ -1952,7 +2133,7 @@ function connect(){if(!token)return;stopped=false;NET.state='connecting';status(
       for(const r of m.ps||[]){const id=r[0];seen.add(id);let o=byId.get(id);if(!o){o={id,x:r[1],y:r[2],anim:0};byId.set(id,o)}Object.assign(o,{look:(NET.plooks||{})[id],tx:r[1],ty:r[2],dir:'NSEW'[r[3]],moving:!!r[4],name:(NET.pnames||{})[id]||'?',lv:r[5]})}
       for(const id of [...byId.keys()])if(!seen.has(id))byId.delete(id);NET.others=[...byId.values()];status('ออนไลน์ · '+NET.name+' · เห็น '+NET.others.length+' คน');
       if(NET.auth)applyWorld(m)}
-    else if(m.t==='deny'&&m.k==='enh'){NET.stats.denied++;enhBusy=false;renderEnh();HL.say(ENH_MSG[m.r]||'ตีบวกไม่ได้')}else if(m.t==='deny'&&m.k==='shop'){NET.stats.denied++;HL.say(SHOP_MSG[m.r]||'ซื้อไม่สำเร็จ')}else if(m.t==='deny'&&m.k==='quest'){NET.stats.denied++;HL.say(QUEST_MSG[m.r]||'รับรางวัลไม่ได้')}else if(m.t==='deny'){NET.stats.denied++;if(m.r==='debug-off')HL.say('ปุ่มทดสอบปิดอยู่บนเซิร์ฟเวอร์นี้');else if(m.k==='inv')HL.say(DENY[m.r]||'ทำไม่ได้');else if(m.k==='skill')HL.say(DENY_SK[m.r]||'อัปสกิลไม่ได้');else if(m.k==='party')HL.say(DENY_PT[m.r]||'ทำไม่ได้')}
+    else if(m.t==='deny'&&m.k==='enh'){NET.stats.denied++;enhBusy=false;renderEnh();HL.say(ENH_MSG[m.r]||'ตีบวกไม่ได้')}else if(m.t==='deny'&&m.k==='shop'){NET.stats.denied++;HL.say(SHOP_MSG[m.r]||'ซื้อไม่สำเร็จ')}else if(m.t==='deny'&&m.k==='quest'){NET.stats.denied++;HL.say(QUEST_MSG[m.r]||'รับรางวัลไม่ได้')}else if(m.t==='deny'&&m.k==='bounty'){NET.stats.denied++;HL.say(BOUNTY_MSG[m.r]||'ทำค่าหัวไม่ได้')}else if(m.t==='deny'){NET.stats.denied++;if(m.r==='debug-off')HL.say('ปุ่มทดสอบปิดอยู่บนเซิร์ฟเวอร์นี้');else if(m.k==='inv')HL.say(DENY[m.r]||'ทำไม่ได้');else if(m.k==='skill')HL.say(DENY_SK[m.r]||'อัปสกิลไม่ได้');else if(m.r==='nomp')HL.say('MP ไม่พอ');else if(m.k==='party')HL.say(DENY_PT[m.r]||'ทำไม่ได้')}
     else if(m.t==='adm'){if('god' in m){adGod=m.god}HL.say('แอดมิน '+m.op+': '+(ADM_MSG[m.r]||m.r));renderAdmin()}
     else if(m.t==='deny'&&m.k==='cls'){HL.say(m.r==='not-safe'?'เปลี่ยนอาชีพได้เฉพาะในหมู่บ้าน':'เปลี่ยนอาชีพไม่ได้ ('+m.r+')')}
     else if(m.t==='warp'){HL.enterZone(m.zone,m.x,m.y);lastSent='';HL.say('วาร์ปไป '+(HL.ZONES[m.zone]||{}).name)}
@@ -1976,7 +2157,7 @@ function applyWorld(m){const CFG=HL.CFG,P=HL.PS;if(m.mf)monById.clear();for(cons
   HL.setMons([...monById.values()]);
   for(const e of m.ev||[]){const o=monById.get(e.id);if(!o)continue;
     if(e.k==='dmg'){NET.stats.dmgEv++;if(e.by===NET.id&&window.SND)SND.play('hit',{crit:e.crit});o.hurt=.25;HL.addNum(o.x,o.y-o.c.size*.6-18,e.dmg,e.crit?'#ffd34a':'#ffffff');if(e.by===NET.id)HL.setTarget(o)}}
-  const me=m.me;if(me){NET.me=me;let bagCh=false,skCh=false;if(me.gold!==undefined&&me.gold!==NET.gold){NET.gold=me.gold;bagCh=true;if(!shp.hidden)renderShop();if(!enhP.hidden)renderEnh()}if(me.bag){NET.bag=me.bag;NET.eq=me.eq;NET.enh=me.enh||{};bagCh=true;if(!enhP.hidden)renderEnh()}if(me.sk){NET.sk=me.sk;NET.pts=me.pts;NET.bon=me.bon||{};skCh=true}if(me.st){NET.st=me.st;NET.spts=me.spts;updStatDot()}if(me.cls&&me.cls!==NET.cls){NET.cls=me.cls;onClassChanged()}if(me.party){NET.party=me.party;NET.partyIds=new Set(me.party.m.map(r=>r[0]));renderParty()}if(me.qs){NET.qs=me.qs;renderQuest()}const lv0=P.lv;P.lv=me.lv;P.exp=me.exp;P.job=me.job;P.jexp=me.jexp;if(P.lv!==lv0)HL.recalc();P.maxHp=me.maxHp;P.hp=me.hp;P.buffT=me.buffT;P.guardT=me.guardT;
+  const me=m.me;if(me){NET.me=me;let bagCh=false,skCh=false;if(me.gold!==undefined&&me.gold!==NET.gold){NET.gold=me.gold;bagCh=true;if(!shp.hidden)renderShop();if(!enhP.hidden)renderEnh()}if(me.bag){NET.bag=me.bag;NET.eq=me.eq;NET.enh=me.enh||{};bagCh=true;if(!enhP.hidden)renderEnh()}if(me.sk){NET.sk=me.sk;NET.pts=me.pts;NET.bon=me.bon||{};skCh=true}if(me.st){NET.st=me.st;NET.spts=me.spts;updStatDot()}if(me.cls&&me.cls!==NET.cls){NET.cls=me.cls;onClassChanged()}if(me.party){NET.party=me.party;NET.partyIds=new Set(me.party.m.map(r=>r[0]));renderParty()}if(me.qs){NET.qs=me.qs;NET.qsAt=Date.now();renderQuest()}const lv0=P.lv;P.lv=me.lv;P.exp=me.exp;P.job=me.job;P.jexp=me.jexp;if(P.lv!==lv0)HL.recalc();P.maxHp=me.maxHp;P.hp=me.hp;if(me.maxMp!==undefined){P.maxMp=me.maxMp;P.mp=me.mp}P.buffT=me.buffT;P.guardT=me.guardT;
     for(const e of me.ev||[]){const pl=HL.player;
       if(e.k==='reward'){const o=monById.get(e.id);HL.addNum(o?o.x:pl.x,(o?o.y:pl.y)-40,'+'+e.exp+' EXP','#8fe38f')}
       else if(e.k==='dodge'){HL.addNum(pl.x,pl.y-60,'หลบ!','#bff3ff')}
@@ -1989,7 +2170,7 @@ function applyWorld(m){const CFG=HL.CFG,P=HL.PS;if(m.mf)monById.clear();for(cons
       else if(e.k==='job')HL.lvUp('job',e.job);
       else if(e.k==='dead'){window.SND&&SND.play('dead');P.dead=true;P.deadT=HL.CFG.player.respawnSec;P.cast=null;HL.say('พ่ายแพ้ · กลับหมู่บ้านใน '+HL.CFG.player.respawnSec+' วินาที')}
       else if(e.k==='respawn'){P.dead=false;HL.enterZone(e.zone,e.x,e.y);lastSent=''}
-      else if(e.k==='quest'){const Q=HL.CFG.quests.find(x=>x.id===e.id);HL.say('ภารกิจสำเร็จ: '+(Q?Q.name:'')+' · รับรางวัลแล้ว');window.SND&&SND.play('lvup')}else if(e.k==='gold'){HL.say('+'+e.n+' เงิน')}else if(e.k==='loot'){const it=HL.CFG.items[e.id],o=monById.get(e.from);NET.stats.loot=(NET.stats.loot||0)+e.n;window.SND&&SND.play('loot');if(it)HL.addNum(o?o.x:pl.x,(o?o.y:pl.y)-58,'+'+it.name+(e.n>1?' ×'+e.n:''),'#ffd27a')}
+      else if(e.k==='quest'){const Q=HL.CFG.quests.find(x=>x.id===e.id);HL.say('ภารกิจสำเร็จ: '+(Q?Q.name:'')+' · รับรางวัลแล้ว');window.SND&&SND.play('lvup')}else if(e.k==='bounty'){const B=HL.CFG.bounties.find(x=>x.id===e.id);HL.say('ค่าหัวสำเร็จ: '+(B?B.name:'')+' · รับรางวัลแล้ว');window.SND&&SND.play('lvup')}else if(e.k==='bexp'){const B=HL.CFG.bounties.find(x=>x.id===e.id);HL.say('หมดเวลาค่าหัว: '+(B?B.name:'')+' · รับใบใหม่ได้')}else if(e.k==='gold'){HL.say('+'+e.n+' เงิน')}else if(e.k==='loot'){const it=HL.CFG.items[e.id],o=monById.get(e.from);NET.stats.loot=(NET.stats.loot||0)+e.n;window.SND&&SND.play('loot');if(it)HL.addNum(o?o.x:pl.x,(o?o.y:pl.y)-58,'+'+it.name+(e.n>1?' ×'+e.n:''),'#ffd27a')}
       else if(e.k==='pinvite'){HL.say(e.from+' ชวนคุณเข้าปาร์ตี้ — แตะ 👥 เพื่อตอบรับ')}
       else if(e.k==='pinfo'){HL.say(e.msg)}
       else if(e.k==='bossShare'){HL.say('รางวัลบอส: ดาเมจของคุณ '+e.pct+'%')}
@@ -2041,7 +2222,6 @@ hello().then(ok=>{if(!ok)return;NET.state='ready';token=store.get();if(token)con
 #splash .snd{position:absolute;top:calc(14px + env(safe-area-inset-top,0px));left:14px;z-index:2;padding:6px 12px;font-size:13px;color:#f4efe2;background:#0006;border:1px solid #ffffff44;border-radius:12px}
 #splash .ver{margin-top:10px;font-size:10px;opacity:.5}
 #sndb{position:absolute;right:8px;top:calc(var(--toph,120px) + 30px);z-index:4;width:40px;height:34px;padding:0;font-size:17px;color:#fff;background:rgba(18,22,18,.74);border:1px solid #ffffff33;border-radius:12px}
-#sndp .row{display:flex;align-items:center;gap:10px;padding:8px 0;font-size:13px}#sndp .row span{width:110px}#sndp input[type=range]{flex:1;accent-color:#3b6fd0}#sndp .row b{width:36px;text-align:right;font-size:12px}
 </style>
 <div id="splash" hidden aria-label="หน้าโหลดเกม">
   <div class="stars"></div><div class="moon"></div>

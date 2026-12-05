@@ -155,6 +155,11 @@ function buildGrid(id){
 const BLOCKT=new Set([WA,CF,BD,CR]);
 const CFG={
  player:{home:'village2',baseHP:100,hpPerLv:12,baseAtk:12,atkPerLv:3,maxLv:100,maxJob:50,skillUnlockJob:30,respawnSec:3,regenSafe:8,speed:110},dash:{dist:90,t:.18,inv:.25,cd:3} /* ท่าหลบพุ่ง V2-R83: ระยะ px · เวลาพุ่ง วิ · อมตะ วิ · คูลดาวน์ วิ */,
+ /* พลังเวท (MP) V2-R86: ทุกอาชีพ (8) ร่ายสกิลช่อง 3 ขึ้นไปด้วย MP — ท่าพื้นฐาน ท่าเคลื่อนที่ และท่าป้องกันไม่ใช้ MP
+    เต็ม = ฐาน + เพิ่มต่อเลเวล × (เลเวล−1) · ฟื้น regen ต่อวินาที · ค่าร่ายสกิล = คูลดาวน์ (วินาที) × perCdSec · โบนัส "มานาสูงสุด" เพิ่มเป็น % */
+ mp:{regen:2,perCdSec:2,classes:{'นักดาบ':{base:60,perLv:3},'นักสู้':{base:60,perLv:3},'ผู้พิทักษ์':{base:60,perLv:3},'นักธนู':{base:60,perLv:3},'นักฆ่า':{base:60,perLv:3},'ผู้ใช้มนตรา':{base:60,perLv:3},'ผู้รักษา':{base:60,perLv:3},'ผู้สืบวิญญาณ':{base:60,perLv:3}},
+   maxFor:(cls,lv,pct)=>{const m=CFG.mp.classes[cls];return m?Math.round((m.base+((lv||1)-1)*m.perLv)*(1+(pct||0))):0},
+   costOf:(cls,i)=>{if(!CFG.mp.classes[cls]||i==='b'||+i<3)return 0;const sk=CFG.skillFor(cls,+i);return sk&&sk.cd?Math.round(sk.cd*CFG.mp.perCdSec):0}},
  expCurve:lv=>Math.floor(40*Math.pow(lv,1.5)),jobCurve:lv=>Math.floor(25*Math.pow(lv,1.4)),
  basic:{name:'ท่าพื้นฐาน',shape:'arc',mult:1,range:44,arc:1.6,cd:.45,pose:[0,1],poseT:.22,src:'CSV'},
  /* นักดาบจากตาราง CSV: ชื่อ สาย ขั้น เลเวลปลดล็อก (ถือเป็น Job Lv) และระดับสูงสุด มาจากไฟล์
@@ -298,7 +303,7 @@ const CFG={
  starter:{eq:{weapon:'sword_wood',armor:'coat_cloth'},bag:[['potion_s',10],['potion_m',3]]},
  /* เศรษฐกิจ (V2-R73): เงินเริ่มต้น · เงินต่อค่าประสบการณ์ของมอนสเตอร์ · เงินบอส · ระยะซื้อของ (ช่อง) — ค่าทดลอง */
  economy:{startGold:100,goldPerExp:.12,bossGold:150,shopRange:3.5},
- quests:[{id:'hunt',kind:'kill',target:15,name:'ปราบมอนสเตอร์',desc:'ปราบมอนสเตอร์ทั่วไป {n} ตัว',reward:{gold:60,item:'potion_s',n:2}},{id:'potion',kind:'potion',target:3,name:'ใช้ยาฟื้น HP',desc:'ใช้ยาฟื้น HP {n} ครั้ง',reward:{gold:40}},{id:'boss',kind:'boss',target:1,name:'ปราบบอส',desc:'ปราบบอส {n} ตัว',reward:{gold:100,item:'potion_m',n:1}}],
+ bounties:[{id:'b_boar',monster:'หมูป่า',count:10,minutes:15,name:'ค่าหัวหมูป่า',reward:{gold:50,item:'potion_s',n:1}},{id:'b_wolf',monster:'หมาป่า',count:10,minutes:15,name:'ค่าหัวหมาป่า',reward:{gold:70}},{id:'b_gob',monster:'ก็อบลิน',count:12,minutes:20,name:'ค่าหัวก็อบลิน',reward:{gold:90,item:'potion_s',n:2}},{id:'b_warrior',monster:'นักรบเผ่าป่า',count:8,minutes:20,name:'ค่าหัวนักรบเผ่าป่า',reward:{gold:150,item:'potion_m',n:1}}],bountyRules:{cooldownMin:60,failCooldownMin:5},quests:[{id:'hunt',kind:'kill',target:15,name:'ปราบมอนสเตอร์',desc:'ปราบมอนสเตอร์ทั่วไป {n} ตัว',reward:{gold:60,item:'potion_s',n:2}},{id:'potion',kind:'potion',target:3,name:'ใช้ยาฟื้น HP',desc:'ใช้ยาฟื้น HP {n} ครั้ง',reward:{gold:40}},{id:'boss',kind:'boss',target:1,name:'ปราบบอส',desc:'ปราบบอส {n} ตัว',reward:{gold:100,item:'potion_m',n:1}}],
  /* ตีบวกอาวุธ (V2-R78 · ข้อกำหนด V1.2 ฉบับยืนยัน): steps[ระดับปัจจุบัน] = โอกาสสำเร็จ · เงินต่อครั้ง · หินป้องกันต่อครั้ง
     ยืนยันแล้ว: +10 ถึง +15 · ระดับ +0 ถึง +9 (prov:1) เป็นค่าชั่วคราวรอตรวจ · goldCap 55,000 = เพดานเงินต่อการพยายามตั้งแต่ระดับ goldCapFrom (+11) ขึ้นไป (คำสั่งเจ้าของ V2-R79; ขอบเขต V2-R81: ระดับ 11 ถึง 15 เท่ากันที่ 55,000; steps คงค่า V1.2 ไว้ให้ตรวจย้อนหลัง) · powerPerLv (ATK ต่อระดับตีบวก) เป็นค่าทดลอง ยังไม่มีข้อกำหนดยืนยัน */
  enhance:{cap:15,stone:'enh_stone',powerPerLv:.06,cooldownMs:800,goldCapFrom:11,goldCap:55000,steps:[{rate:1,gold:2000,stone:1,prov:1},{rate:1,gold:2000,stone:1,prov:1},{rate:1,gold:2000,stone:1,prov:1},{rate:.85,gold:5000,stone:1,prov:1},{rate:.85,gold:5000,stone:1,prov:1},{rate:.85,gold:5000,stone:1,prov:1},{rate:.65,gold:15000,stone:1,prov:1},{rate:.65,gold:15000,stone:1,prov:1},{rate:.65,gold:15000,stone:1,prov:1},{rate:.65,gold:15000,stone:1,prov:1},{rate:.35,gold:40000,stone:1},{rate:.15,gold:60000,stone:1},{rate:.1,gold:90000,stone:1},{rate:.1,gold:140000,stone:1},{rate:.05,gold:200000,stone:1}]},

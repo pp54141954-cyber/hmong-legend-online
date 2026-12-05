@@ -235,6 +235,12 @@ function createServer(opts = {}) {
         if (r !== 'ok') { p.denied = (p.denied || 0) + 1; send(ws, { t: 'deny', k: 'party', op: m.op, r }); }
         return;
       }
+      if (m.t === 'bounty') { // ค่าหัว (V2-R85): รับใบ ยกเลิก หรือรับรางวัล — เซิร์ฟเวอร์ตรวจทุกอย่าง แล้วบันทึกทันที
+        const r = sim.bountyAct(p, String(m.op), String(m.id || ''));
+        if (r !== 'ok') { p.denied = (p.denied || 0) + 1; return send(ws, { t: 'deny', k: 'bounty', id: m.id, r }); }
+        flush(p);
+        return;
+      }
       if (m.t === 'quest') { // ภารกิจรายวัน (V2-R84): รับรางวัลเมื่อครบเป้า วันละครั้ง — เซิร์ฟเวอร์ตรวจเกณฑ์และกระเป๋าเอง แล้วบันทึกทันที
         const r = sim.questClaim(p, String(m.id));
         if (r !== 'ok') { p.denied = (p.denied || 0) + 1; return send(ws, { t: 'deny', k: 'quest', id: m.id, r }); }
@@ -289,7 +295,7 @@ function createServer(opts = {}) {
       const mr = []; for (const id of p.seenM.keys()) if (!cur.has(id)) { mr.push(id); p.seenM.delete(id); }
       if (md.length) out.md = md; if (mr.length) out.mr = mr;
       const ev = (ez[c.zone] || []).filter(e => cur.has(e.id) || e.by === p.id); if (ev.length) out.ev = ev;
-      out.me = { zone: c.zone, x: R(c.x), y: R(c.y), hp: Math.ceil(p.hp), maxHp: p.maxHp, atk: p.atk, def: p.def, lv: c.lv, exp: c.exp, job: c.job, jexp: c.jexp, gold: c.gold || 0, dead: p.dead,
+      out.me = { zone: c.zone, x: R(c.x), y: R(c.y), hp: Math.ceil(p.hp), maxHp: p.maxHp, mp: Math.floor(p.mp), maxMp: p.maxMp, atk: p.atk, def: p.def, lv: c.lv, exp: c.exp, job: c.job, jexp: c.jexp, gold: c.gold || 0, dead: p.dead,
         buffT: +p.buffT.toFixed(1), guardT: +p.guardT.toFixed(1), ...(p.personal.length ? { ev: p.personal } : {}),
         ...(p.bagDirty ? { bag: c.bag, eq: c.eq, enh: c.enh || {} } : {}),
         ...(p.skDirty ? { sk: c.sk, pts: sim.freePoints(p), bon: p.bon, st: c.st, spts: sim.statFree(p), cls: sim.clsOf(p) } : {}),

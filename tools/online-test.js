@@ -228,8 +228,8 @@ const until = async (fn, ms = 4000) => { const t = Date.now(); while (Date.now()
     await sleep(200);
     const m = zv.mons.find(m => m.state !== 'dead' && m !== chick) || zv.mons[0];
     Object.assign(m, { state: 'idle', x: p.c.x + gap, y: p.c.y + 14, hx: p.c.x + gap, hy: p.c.y + 14, wx: p.c.x + gap, wy: p.c.y + 14, t: 99, hp: m.c.hp, target: null });
-    p.cd = {}; p.castUntil = 0;
-    await A.page.evaluate(() => { for (const k in HL.PS.cd) HL.PS.cd[k] = 0; HL.PS.cast = null; HL.player.dir = 'E'; });
+    p.cd = {}; p.castUntil = 0; p.mp = p.maxMp; /* พลังเวท (MP) V2-R87: เติมพลังฝั่งเซิร์ฟเวอร์ก่อนทุกท่า กันท่าถูกปฏิเสธ (nomp) */
+    await A.page.evaluate(() => { for (const k in HL.PS.cd) HL.PS.cd[k] = 0; HL.PS.cast = null; HL.PS.mp = HL.PS.maxMp; HL.player.dir = 'E'; });
     await sleep(150);
     const hp0 = m.hp, buff0 = p.buffT, guard0 = p.guardT, x0 = p.c.x, den0 = (await st(A.page)).stats.denied;
     const at = { px: Math.round(p.c.x), py: Math.round(p.c.y), dir: p.c.dir, mx: Math.round(m.x), my: Math.round(m.y), mst: m.state, ty: m.type };

@@ -21,7 +21,7 @@ const skName = (p, i) => ACTIVE[clsOf(p)][i - 1];
 const parseBonus = b => { const m = /^(.*?)\s+([\d.]+)\s*(%|จุดเปอร์เซ็นต์)$/.exec(b); return m ? { key: m[1].trim(), per: +m[2] / 100 } : null; };
 // โบนัสที่เกมมีระบบรองรับแล้ว → ชื่อภายใน; ที่เหลือบันทึกระดับไว้แต่ยังไม่มีผล
 const BONUS_KEYS = { 'พลังโจมตีกายภาพ': 'atkPct', 'พลังชีวิตสูงสุด': 'hpPct', 'โอกาสคริติคอล': 'crit', 'ความเสียหายสกิล': 'skillDmg',
-  'ระยะเวลาบัฟและสถานะที่สร้าง': 'dur', 'รัศมีสกิลพื้นที่': 'radius', 'ความเร็วเคลื่อนที่': 'spd', 'ความเร็วฟื้นคูลดาวน์': 'cdr' };
+  'ระยะเวลาบัฟและสถานะที่สร้าง': 'dur', 'รัศมีสกิลพื้นที่': 'radius', 'ความเร็วเคลื่อนที่': 'spd', 'ความเร็วฟื้นคูลดาวน์': 'cdr', 'มานาสูงสุด': 'mpPct' };
 const SKILL_POINTS = job => Math.min(50, job); // 1 แต้มเริ่มต้น + 1 แต้มต่อ Job เลเวลอัป (สูงสุด 50)
 const DV = { E: [1, 0], W: [-1, 0], N: [0, -1], S: [0, 1] };
 const HW = 8, HH = 5;
@@ -73,6 +73,7 @@ function createSim({ rand = Math.random } = {}) {
     B.spd += S.spd; B.cdr += S.cdr; B.crit += S.crit;
     p.maxHp = Math.round((P.baseHP + (p.c.lv - 1) * P.hpPerLv + hp + S.hp) * (1 + B.hpPct)); p.atk = Math.round((P.baseAtk + (p.c.lv - 1) * P.atkPerLv + atk + S.atk) * (1 + B.atkPct)); p.def = def + S.def;
     if (p.hp > p.maxHp) p.hp = p.maxHp;
+    p.maxMp = CFG.mp.maxFor(clsOf(p), p.c.lv, B.mpPct); if (p.mp > p.maxMp) p.mp = p.maxMp; // พลังเวท (MP) V2-R86: อาชีพที่ไม่มี MP ได้ 0
   }
 
   // ---------- สกิล / แต้มอัปสกิล ----------
@@ -82,7 +83,7 @@ function createSim({ rand = Math.random } = {}) {
   const freePoints = p => SKILL_POINTS(p.c.job) - spentPoints(p);
   // สกิลติดตัว: โบนัสชื่อเดียวกันบวกกันข้ามสาย (ตามคำอธิบายใน CSV)
   function skillBonus(p) {
-    const B = { atkPct: 0, hpPct: 0, crit: 0, skillDmg: 0, dur: 0, radius: 0, spd: 0, cdr: 0, other: {} };
+    const B = { atkPct: 0, hpPct: 0, crit: 0, skillDmg: 0, dur: 0, radius: 0, spd: 0, cdr: 0, mpPct: 0, other: {} };
     for (const r of ROWS[clsOf(p)]) {
       const lv = skLv(p, r.name); if (r.type !== 'p' || !lv) continue;
       const b = parseBonus(r.bonus); if (!b) continue;
@@ -124,7 +125,7 @@ function createSim({ rand = Math.random } = {}) {
     if (cls === clsOf(p) && !firstPick) return 'same';
     if (p.dead) return 'dead';
     const D = ZONES[p.c.zone]; if (!firstPick && (!D || !D.safe || !D.safe(Math.floor(p.c.x / W.T), Math.floor(p.c.y / W.T)))) return 'not-safe';
-    p.c.cls = cls; p.c.clsset = 1; swapClassWeapon(p, cls); stats(p); p.skDirty = true; p.dirty = true; p.personal.push({ k: 'cls', cls, first: firstPick });
+    p.c.cls = cls; p.c.clsset = 1; swapClassWeapon(p, cls); stats(p); p.mp = p.maxMp; /* พลังเวท (MP) V2-R86: อาชีพใหม่เริ่มเต็ม */ p.skDirty = true; p.dirty = true; p.personal.push({ k: 'cls', cls, first: firstPick });
     return 'ok';
   }
   // แอดมิน (ADMIN_USERS): ปรับค่าตัวเองเพื่อทดสอบ — server.js ตรวจสิทธิ์ก่อนเรียก
@@ -172,7 +173,7 @@ function createSim({ rand = Math.random } = {}) {
       p.c.gold = (p.c.gold || 0) + CFG.economy.startGold; // เงินเริ่มต้น (V2-R73)
       p.c.starter = 1; p.dirty = true; p.bagDirty = true; p.personal.push({ k: 'starter', items: got });
     }
-    stats(p); p.hp = p.maxHp; players.add(p);
+    stats(p); p.hp = p.maxHp; p.mp = p.maxMp; players.add(p);
   }
 
   // ---------- กระเป๋า / อุปกรณ์ ----------
@@ -259,7 +260,7 @@ function createSim({ rand = Math.random } = {}) {
   // สถานะวันนี้ของผู้เล่น: ข้ามวันหรือข้อมูลเสียจะเริ่มใหม่ (ความคืบหน้าของวันเก่าไม่ยกไป)
   function qState(p) {
     const q = p.c.quests;
-    if (!q || q.day !== dayOf() || typeof q.prog !== 'object' || typeof q.got !== 'object') p.c.quests = { day: dayOf(), prog: {}, got: {} };
+    if (!q || q.day !== dayOf() || typeof q.prog !== 'object' || typeof q.got !== 'object') p.c.quests = { day: dayOf(), prog: {}, got: {}, bn: q && q.bn && typeof q.bn === 'object' ? q.bn : undefined }; // ค่าหัว (bn) ข้ามวันไม่ถูกล้าง
     return p.c.quests;
   }
   // นับความคืบหน้าของภารกิจชนิดนี้ที่ยังไม่รับรางวัล (ไม่เกินเป้า)
@@ -288,11 +289,82 @@ function createSim({ rand = Math.random } = {}) {
     p.personal.push({ k: 'quest', id: Q.id, gold: R.gold || 0, item: R.item || null, n: R.item ? n : 0 });
     return 'ok';
   }
+  // ---------- ค่าหัว (V2-R85) ----------
+  // ประกาศคงที่จาก CFG.bounties · รับได้ทีละใบ · นับเฉพาะมอนสเตอร์ทั่วไปชนิดที่ตรงกับใบ · เวลาเป็นมิลลิวินาทีจริงของเซิร์ฟเวอร์
+  const BOUNTIES = CFG.bounties || [];
+  const BNT_RULES = CFG.bountyRules || { cooldownMin: 60, failCooldownMin: 5 };
+  const bntNow = () => Date.now();
+  const bntDef = id => BOUNTIES.find(x => x.id === id);
+  // สถานะค่าหัวอยู่ในฟิลด์ bn ของ quests · ข้อมูลเสียหรือใบที่ถูกถอดออกจากประกาศจะถูกทิ้ง
+  function bState(p) {
+    const st = qState(p);
+    if (!st.bn || typeof st.bn !== 'object') st.bn = { act: null, cd: {} };
+    if (!st.bn.cd || typeof st.bn.cd !== 'object') st.bn.cd = {};
+    const a = st.bn.act;
+    if (a && (!bntDef(a.id) || typeof a.prog !== 'number' || typeof a.exp !== 'number')) st.bn.act = null;
+    return st.bn;
+  }
+  // นับความคืบหน้าเมื่อได้รับรางวัลการฆ่ามอนสเตอร์ทั่วไปที่ตรงกับใบที่รับอยู่ (บอสไม่นับ)
+  function bntAdd(p, type) {
+    const bn = bState(p), a = bn.act; if (!a) return;
+    const B = bntDef(a.id);
+    if (!B || B.monster !== type || a.prog >= B.count || bntNow() >= a.exp) return;
+    a.prog = Math.min(B.count, a.prog + 1); p.qDirty = true; p.dirty = true;
+  }
+  // หมดเวลา: ใบที่ยังไม่ครบถูกยกเลิก พักสั้น ๆ และแจ้งผู้เล่น · ใบที่ครบแล้วไม่หมดอายุ
+  function bntTick(p, now) {
+    const bn = bState(p), a = bn.act;
+    if (!a || now < a.exp) return;
+    const B = bntDef(a.id);
+    if (B && a.prog >= B.count) return;
+    bn.act = null; bn.cd[a.id] = now + BNT_RULES.failCooldownMin * 60e3;
+    p.qDirty = true; p.dirty = true; p.personal.push({ k: 'bexp', id: a.id });
+  }
+  // คำสั่งค่าหัว: accept (รับใบ) · cancel (ยกเลิกใบที่ยังไม่ครบ) · claim (รับรางวัลเมื่อครบ) — ตอบ 'ok' หรือเหตุผลที่ไม่ผ่าน
+  function bountyAct(p, op, id, now = bntNow()) {
+    const bn = bState(p);
+    if (op === 'accept') {
+      if (p.dead) return 'dead';
+      if (!bntDef(id)) return 'invalid';
+      if (bn.act) return 'busy';
+      if ((bn.cd[id] || 0) > now) return 'cooldown';
+      bn.act = { id, prog: 0, exp: now + bntDef(id).minutes * 60e3 };
+      p.qDirty = true; p.dirty = true; return 'ok';
+    }
+    if (op === 'cancel') {
+      const a = bn.act; if (!a) return 'none';
+      const B = bntDef(a.id);
+      if (B && a.prog >= B.count) return 'claim-first';
+      bn.act = null; bn.cd[a.id] = now + BNT_RULES.failCooldownMin * 60e3;
+      p.qDirty = true; p.dirty = true; return 'ok';
+    }
+    if (op === 'claim') {
+      if (p.dead) return 'dead';
+      const B = bntDef(id); if (!B) return 'invalid';
+      const a = bn.act; if (!a || a.id !== id) return 'none';
+      if (a.prog < B.count) return now >= a.exp ? 'expired' : 'incomplete';
+      const R = B.reward || {}, n = R.n || 1;
+      if (R.item && !fits(p, R.item, n)) return 'bag-full';
+      if (R.gold) p.c.gold = (p.c.gold || 0) + R.gold;
+      if (R.item) { addItem(p, R.item, n); p.bagDirty = true; }
+      bn.act = null; bn.cd[B.id] = now + BNT_RULES.cooldownMin * 60e3;
+      p.qDirty = true; p.dirty = true;
+      p.personal.push({ k: 'bounty', id: B.id, gold: R.gold || 0, item: R.item || null, n: R.item ? n : 0 });
+      return 'ok';
+    }
+    return 'invalid';
+  }
+  // ส่งให้ไคลเอนต์: ใบที่รับอยู่ ความคืบหน้า เวลาที่เหลือ (วินาที) และใบที่กำลังพัก (วินาทีที่เหลือ)
+  function bntView(p, now = bntNow()) {
+    const bn = bState(p), a = bn.act, cd = {};
+    for (const [k, t] of Object.entries(bn.cd)) if (t > now) cd[k] = Math.ceil((t - now) / 1000);
+    return { a: a ? a.id : null, p: a ? a.prog : 0, l: a ? Math.max(0, Math.ceil((a.exp - now) / 1000)) : 0, cd };
+  }
   // ส่งสถานะภารกิจเมื่อมีการเปลี่ยนหรือเพิ่งข้ามวัน
   const questDue = p => !!p.qDirty || p.qSentDay !== dayOf();
   function questView(p) {
     const st = qState(p); p.qSentDay = st.day; p.qDirty = false;
-    return { day: st.day, q: QUESTS.map(Q => [Q.id, st.prog[Q.id] || 0, st.got[Q.id] ? 1 : 0]) };
+    return { day: st.day, q: QUESTS.map(Q => [Q.id, st.prog[Q.id] || 0, st.got[Q.id] ? 1 : 0]), b: bntView(p) };
   }
   // ---------- ตีบวกอาวุธ (V2-R78 · ข้อกำหนด V1.2 ฉบับยืนยัน) ----------
   // ระดับตีบวกของอาวุธที่ใส่อยู่เก็บที่ p.c.enh[ช่องอุปกรณ์]; อาวุธในกระเป๋าเก็บค่า enh ในช่องของตัวเอง (ไม่มี = 0)
@@ -363,7 +435,7 @@ function createSim({ rand = Math.random } = {}) {
 
   function gain(p, e, j) {
     const c = p.c, P = CFG.player;
-    if (c.lv < P.maxLv) { c.exp += e; while (c.lv < P.maxLv && c.exp >= CFG.expCurve(c.lv)) { c.exp -= CFG.expCurve(c.lv); c.lv++; stats(p); p.hp = p.maxHp; p.skDirty = true; p.personal.push({ k: 'lv', lv: c.lv }); } }
+    if (c.lv < P.maxLv) { c.exp += e; while (c.lv < P.maxLv && c.exp >= CFG.expCurve(c.lv)) { c.exp -= CFG.expCurve(c.lv); c.lv++; stats(p); p.hp = p.maxHp; p.mp = p.maxMp; p.skDirty = true; p.personal.push({ k: 'lv', lv: c.lv }); } }
     if (c.job < P.maxJob) { c.jexp += j; while (c.job < P.maxJob && c.jexp >= CFG.jobCurve(c.job)) { c.jexp -= CFG.jobCurve(c.job); c.job++; p.personal.push({ k: 'job', job: c.job }); p.skDirty = true; } }
     p.dirty = true;
   }
@@ -386,7 +458,7 @@ function createSim({ rand = Math.random } = {}) {
   // ---------- ปาร์ตี้ (V2-R21) ----------
   const PC = CFG.party, parties = new Map(); let partySeq = 1;
   const partyOf = p => p.party && parties.get(p.party);
-  const give = (q, m, e, j) => { gain(q, e, j); q.personal.push({ k: 'reward', id: m.id, exp: e, job: j }); qAdd(q, m.c.boss ? 'boss' : 'kill'); };
+  const give = (q, m, e, j) => { gain(q, e, j); q.personal.push({ k: 'reward', id: m.id, exp: e, job: j }); qAdd(q, m.c.boss ? 'boss' : 'kill'); if (!m.c.boss) bntAdd(q, m.type); };
   function shareRewards(p, z, m) {
     const E = m.c.exp * WT.exp, J = m.c.job * WT.exp;
     if (m.c.boss) {
@@ -500,6 +572,9 @@ function createSim({ rand = Math.random } = {}) {
     if (key !== 'b' && (p.c.job < sk.job || skLv(p, skName(p, key)) < 1)) return 'locked'; // ต้องถึง Job และอัปสกิลแล้วอย่างน้อยระดับ 1
     if ((p.cd[key] || 0) > now + LAG) return 'cooldown';
     if (p.castUntil > now + LAG) return 'busy';
+    const mpc = CFG.mp.costOf(clsOf(p), key); // พลังเวท (MP) V2-R86: ท่าพื้นฐาน/เคลื่อนที่/ป้องกันไม่ใช้ MP
+    if (mpc > p.mp) return 'nomp';
+    p.mp -= mpc;
     const B = p.bon || skillBonus(p);
     p.cd[key] = now + sk.cd * Math.max(.5, 1 - B.cdr); p.castUntil = now + sk.poseT;
     // ค่าที่ใช้จริงของท่านี้ = ค่าใน CFG ปรับด้วยโบนัสสกิลติดตัว
@@ -578,9 +653,11 @@ function createSim({ rand = Math.random } = {}) {
     WT = CFG.worldClock((now ?? Date.now() / 1000) + timeOff);
     for (const z of Object.values(zones)) for (const m of z.mons) gateBoss(m);
     for (const p of players) {
+      if (p.c.quests && p.c.quests.bn && p.c.quests.bn.act) bntTick(p, bntNow());
       p.buffT = Math.max(0, p.buffT - dt); p.guardT = Math.max(0, p.guardT - dt); p.invT = Math.max(0, (p.invT || 0) - dt);
-      if (p.dead) { p.deadT -= dt; if (p.deadT <= 0) { const h = CFG.player.home, s = ZONES[h].start; p.dead = false; p.hp = p.maxHp; p.c.zone = h; p.c.x = s[0]; p.c.y = s[1]; p.c.dir = 'S'; p.personal.push({ k: 'respawn', zone: h, x: s[0], y: s[1] }); p.dirty = true; } }
+      if (p.dead) { p.deadT -= dt; if (p.deadT <= 0) { const h = CFG.player.home, s = ZONES[h].start; p.dead = false; p.hp = p.maxHp; p.mp = p.maxMp; p.c.zone = h; p.c.x = s[0]; p.c.y = s[1]; p.c.dir = 'S'; p.personal.push({ k: 'respawn', zone: h, x: s[0], y: s[1] }); p.dirty = true; } }
       else if (zones[p.c.zone].inSafe(p.c.x, p.c.y) && p.hp < p.maxHp) p.hp = Math.min(p.maxHp, p.hp + CFG.player.regenSafe * dt);
+      if (p.maxMp > 0 && p.mp < p.maxMp) p.mp = Math.min(p.maxMp, p.mp + CFG.mp.regen * dt);
     }
     for (const z of Object.values(zones)) {
       const here = [...players].filter(p => p.c.zone === z.id);
@@ -598,6 +675,6 @@ function createSim({ rand = Math.random } = {}) {
     }
   }
 
-  return { party, partyView, parties, get WT() { return WT; }, setTimeOffset(s) { timeOff = s; }, zones, players, addPlayer, removePlayer, statOp, statFree, setLook, cleanLook, cleanCname, setClass, admin, CLASSES, clsOf, act, dash, step, pathClear, stats, gain, addItem, inv, buy, giveGold, questClaim, questDue, questView, qState, qAdd, rollDrops, enhance, learn, freePoints, skLv, skillBonus, SKROWS, setRand(f) { rand = f; } };
+  return { party, partyView, parties, get WT() { return WT; }, setTimeOffset(s) { timeOff = s; }, zones, players, addPlayer, removePlayer, statOp, statFree, setLook, cleanLook, cleanCname, setClass, admin, CLASSES, clsOf, act, dash, step, pathClear, stats, gain, addItem, inv, buy, giveGold, questClaim, questDue, questView, qState, qAdd, bountyAct, bntView, bState, rollDrops, enhance, learn, freePoints, skLv, skillBonus, SKROWS, setRand(f) { rand = f; } };
 }
 module.exports = { createSim };

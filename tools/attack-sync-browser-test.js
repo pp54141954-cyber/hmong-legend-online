@@ -93,7 +93,7 @@ async function captureSheets(page, ctx, tag) {
     await page.evaluate(({ cls, key }) => {
       const D = window.__DRV;
       window.__PAUSE = true;
-      D.PS.cls = cls; D.PS.job = 50; D.PS.dead = false; D.PS.hp = D.PS.maxHp; D.PS.cast = null; D.PS.cd = {};
+      D.PS.cls = cls; D.PS.job = 50; D.PS.dead = false; D.PS.hp = D.PS.maxHp; D.PS.cast = null; D.PS.cd = {}; D.PS.maxMp = D.CFG.mp.maxFor(cls, D.PS.lv, 0); D.PS.mp = D.PS.maxMp; /* พลังเวท (MP) V2-R86: เติมเต็มก่อนทุกท่า กันท่าถูกปฏิเสธ (nomp) เพราะ MP หมดระหว่างลูปทดสอบ */
       D.PS.look = Object.assign({}, D.PS.look, { g: 'm' });
       D.player.dir = 'E';
       window.__t0 = D.tNow;
@@ -186,7 +186,7 @@ async function captureSheets(page, ctx, tag) {
           await page.evaluate(({ cls, key, dir }) => {
             const D = window.__DRV;
             D.PS.cls = cls; D.PS.job = 50; D.PS.dead = false; D.PS.hp = D.PS.maxHp;
-            D.PS.cast = null; D.PS.cd = {};
+            D.PS.cast = null; D.PS.cd = {}; D.PS.maxMp = D.CFG.mp.maxFor(cls, D.PS.lv, 0); D.PS.mp = D.PS.maxMp; /* พลังเวท (MP) V2-R86: เติมเต็มก่อนทุกท่า */
             D.PS.look = Object.assign({}, D.PS.look, { g: 'm' });
             D.player.dir = dir;
             window.__TRL.length = 0;

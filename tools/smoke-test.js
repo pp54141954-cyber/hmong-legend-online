@@ -129,7 +129,7 @@ const rec = (name, pass, detail) => { results.push({ name, pass, detail }); cons
       if (m && m.state === 'dead') { m.state = 'idle'; m.x = m.hx; m.y = m.hy; }
       const sk = HL.CFG.skills[i - 1], gap = sk.shape === 'pillar' ? sk.dist : 30; // วางเป้าตามระยะออกแบบของท่า
       if (m) { HL.player.x = m.x - gap; HL.player.y = m.y + 14; HL.player.dir = 'E'; m.hp = m.c.hp; m.state = 'idle'; m.t = 99; m.wx = m.x; m.wy = m.y; m.c = Object.assign({}, m.c, { aggro: 0, speed: 0 }); window.__t = m; } // ฉาก: เป้านิ่ง ไม่ไล่ (V2-R21 มอนสเตอร์ HP สูงขึ้น ตัวเดิมรอดจากท่าก่อนแล้ววิ่งไล่)
-      for (const k in HL.PS.cd) HL.PS.cd[k] = 0; HL.PS.cast = null; HL.PS.dead = false; HL.PS.hp = HL.PS.maxHp;
+      for (const k in HL.PS.cd) HL.PS.cd[k] = 0; HL.PS.cast = null; HL.PS.dead = false; HL.PS.hp = HL.PS.maxHp; HL.PS.maxMp = HL.CFG.mp.maxFor(HL.curCls(), HL.PS.lv, 0); HL.PS.mp = HL.PS.maxMp; /* พลังเวท (MP) V2-R87: เติม MP ก่อนทุกท่า กันท่าถูกปฏิเสธ (nomp) */
       return { r: HL.useSkill(i), name: HL.CFG.skills[i - 1].name, shape: HL.CFG.skills[i - 1].shape, hp0: m ? m.hp : null };
     }, i);
     await page.waitForTimeout(900);
@@ -305,7 +305,7 @@ const rec = (name, pass, detail) => { results.push({ name, pass, detail }); cons
   { const ic = await page.evaluate(async () => { const im = [...document.querySelectorAll('#skills .sk img')]; await Promise.all(im.map(i => i.complete ? 0 : new Promise(r => { i.onload = i.onerror = r }))); return im.map(i => i.naturalWidth) });
     rec('ปุ่มสกิลมีไอคอนครบ 6 ปุ่ม (โหลดได้)', ic.length === 6 && ic.every(w => w === 64), ic.join(','));
     await page.evaluate(() => { HL.AUTO.on = false; HL.PS.job = 30; HL.PS.cd = {}; HL.PS.cast = null; HL.PS.dead = false; HL.PS.hp = HL.PS.maxHp; const s = HL.ZONES.village2.start; HL.enterZone('village2', s[0], s[1]); }); // รอคูลดาวน์ในเขตปลอดภัย
-    const i0 = await page.evaluate(() => HL.SLOTS[0]); await page.evaluate(i => HL.useSkill(i), i0); await page.waitForTimeout(300);
+    const i0 = await page.evaluate(() => HL.SLOTS[0]); await page.evaluate(i => { HL.PS.maxMp = HL.CFG.mp.maxFor(HL.curCls(), HL.PS.lv, 0); HL.PS.mp = HL.PS.maxMp; HL.useSkill(i); }, i0); await page.waitForTimeout(300);
     const cd = await page.evaluate(() => { const b = document.querySelector('#skills .sk'); return { n: b.querySelector('.cdn').textContent, cls: b.className, sweep: b.style.getPropertyValue('--cd') } });
     rec('คูลดาวน์: ตัวเลขนับถอยหลัง + วงมืดบนปุ่ม', /^\d/.test(cd.n) && cd.cls.includes('cd') && parseFloat(cd.sweep) > 0, JSON.stringify(cd));
     await page.waitForFunction(() => !document.querySelector('#skills .sk').classList.contains('cd'), null, { timeout: 20000, polling: 30 });
@@ -541,7 +541,7 @@ const rec = (name, pass, detail) => { results.push({ name, pass, detail }); cons
   { const r = await page.evaluate(async () => { const out = [], sleep = ms => new Promise(r => setTimeout(r, ms));
       const s0 = HL.ZONES.field2.start; HL.enterZone('field2', s0[0], s0[1]); HL.AUTO.on = false;
       for (const cls of HL.CLASSES) { HL.PS.cls = cls; HL.buildSkills();
-        for (let i = 3; i <= 11; i++) { const sk = HL.skillFor(i); HL.PS.job = 30; HL.PS.dead = false; HL.PS.cast = null; HL.PS.cd = {}; HL.PS.buffT = 0; HL.PS.guardT = 0; HL.recalc(); HL.PS.hp = Math.round(HL.PS.maxHp * .3);
+        for (let i = 3; i <= 11; i++) { const sk = HL.skillFor(i); HL.PS.job = 30; HL.PS.dead = false; HL.PS.cast = null; HL.PS.cd = {}; HL.PS.maxMp = HL.CFG.mp.maxFor(cls, HL.PS.lv, 0); HL.PS.mp = HL.PS.maxMp; /* พลังเวทเต็มก่อนทุกท่า: ทดสอบผลสกิล ไม่ได้ทดสอบการใช้พลัง (ดู mp-test) */ HL.PS.buffT = 0; HL.PS.guardT = 0; HL.recalc(); HL.PS.hp = Math.round(HL.PS.maxHp * .3);
           HL.player.x = s0[0]; HL.player.y = s0[1]; HL.player.dir = 'E'; for (const m of HL.mons) { m.state = 'dead'; m.respT = 1e9 }
           const m = HL.mons.find(m => !m.c.boss), far = sk.dist || (sk.shape === 'shot' || sk.shape === 'wave' ? 110 : 26); Object.assign(m, { state: 'idle', hp: 1e6, x: s0[0] + far, y: s0[1] + (sk.dist ? 14 : 0) + m.c.size * .6 - 14, hx: s0[0] + far, hy: s0[1], respT: 0, atkT: 99 });
           const hp0 = HL.PS.hp, res = HL.useSkill(i), eff = () => sk.shape === 'heal' ? HL.PS.hp > hp0 : sk.shape === 'buff' ? HL.PS.buffT > 0 : sk.shape === 'guard' ? HL.PS.guardT > 0 : m.hp < 1e6;
@@ -567,17 +567,17 @@ const rec = (name, pass, detail) => { results.push({ name, pass, detail }); cons
     const want = { 'นักดาบ': 'เดิม', 'นักธนู': 'ภาพท่าโจมตี', 'นักฆ่า': 'ภาพท่าโจมตี', 'นักสู้': 'ภาพท่าโจมตี' /* V2-R54: นักสู้หญิงมีภาพท่าโจมตีที่วาดจริง */, 'ผู้สืบวิญญาณ': 'ภาพท่าโจมตี' /* V2-R61: มีภาพท่าโจมตีที่วาดจริงแล้ว */, 'ผู้รักษา': 'ภาพท่าโจมตี' /* V2-R62: ผู้รักษามีภาพท่าโจมตีที่วาดจริงแล้ว */, 'ผู้ใช้มนตรา': 'ภาพท่าโจมตี' /* V2-R61 */, 'ผู้พิทักษ์': 'ภาพท่าโจมตี' /* V2-R63: ผู้พิทักษ์ชุดใหม่ */ };
     rec('ท่าใช้สกิลครบทุกอาชีพ: แต่ละอาชีพถืออาวุธของตัวเอง (นักดาบใช้ภาพเดิม, อาชีพที่มีภาพท่าโจมตีจริงใช้ภาพนั้น)', Object.keys(want).every(k => r[k] === want[k]), JSON.stringify(r)); }
   { const r = await page.evaluate(async () => { for (let i = 0; i < 200 && !Object.keys(HL.SKILL_FX.cls).every(c => HL.skfxReady(c)); i++) await new Promise(r => setTimeout(r, 50));
-      const out = {}; for (const cls of ['นักธนู', 'นักฆ่า', 'นักสู้', 'ผู้สืบวิญญาณ', 'ผู้รักษา', 'ผู้ใช้มนตรา', 'ผู้พิทักษ์', 'นักดาบ']) { HL.PS.cls = cls; HL.buildSkills(); HL.PS.job = 30; HL.PS.cd = {}; HL.PS.cast = null; HL.PS.dead = false; HL.fxList.length = 0; HL.useSkill(4);
+      const out = {}; for (const cls of ['นักธนู', 'นักฆ่า', 'นักสู้', 'ผู้สืบวิญญาณ', 'ผู้รักษา', 'ผู้ใช้มนตรา', 'ผู้พิทักษ์', 'นักดาบ']) { HL.PS.cls = cls; HL.buildSkills(); HL.PS.job = 30; HL.PS.cd = {}; HL.PS.cast = null; HL.PS.dead = false; HL.PS.maxMp = HL.CFG.mp.maxFor(cls, HL.PS.lv, 0); HL.PS.mp = HL.PS.maxMp; /* พลังเวทเต็มก่อนท่า (ดู mp-test) */ HL.fxList.length = 0; HL.useSkill(4);
         out[cls] = HL.fxList.some(f => f.k === 'cchart' && f.row === 1); HL.PS.cast = null }
       HL.PS.cls = 'นักดาบ'; HL.buildSkills(); return out });
     rec('เอฟเฟกต์สกิลจากตารางท่า ครบ 8 อาชีพ (รวมนักดาบ) เล่นเมื่อใช้สกิล', Object.values(r).length === 8 && Object.values(r).every(Boolean), JSON.stringify(r)); }
   { const r = await page.evaluate(async () => { for (let i = 0; i < 200 && !HL.skfx4Ready('ผู้รักษา'); i++) await new Promise(r => setTimeout(r, 50)); const out = [];
-      for (const d of ['S', 'N', 'E']) { HL.PS.cls = 'ผู้รักษา'; HL.buildSkills(); HL.PS.job = 30; HL.PS.cd = {}; HL.PS.cast = null; HL.PS.dead = false; HL.player.dir = d; HL.fxList.length = 0; HL.useSkill(11);
+      for (const d of ['S', 'N', 'E']) { HL.PS.cls = 'ผู้รักษา'; HL.buildSkills(); HL.PS.job = 30; HL.PS.cd = {}; HL.PS.cast = null; HL.PS.dead = false; HL.PS.maxMp = HL.CFG.mp.maxFor('ผู้รักษา', HL.PS.lv, 0); HL.PS.mp = HL.PS.maxMp; /* พลังเวทเต็มก่อนท่า (ดู mp-test) */ HL.player.dir = d; HL.fxList.length = 0; HL.useSkill(11);
         const f = HL.fxList.find(f => /^cchart/.test(f.k)); out.push(d + ':' + (f ? f.k + (f.col !== undefined && f.k === 'cchart4' ? '/' + f.col : '') : '-')); HL.PS.cast = null }
       HL.PS.cls = 'นักดาบ'; HL.buildSkills(); return out.join(' ') });
     rec('ผู้รักษา 4 ทิศ: มีตาราง DOWN/UP แล้ว → ใช้ก่อนตาราง 4 ทิศ, ซ้าย/ขวา = ตาราง 5 จังหวะ', r === 'S:cchartud N:cchartud E:cchart', r); }
   { const r = await page.evaluate(async () => { const out = [];
-      for (const cls of ['นักธนู', 'ผู้พิทักษ์']) for (const d of ['S', 'N', 'W']) { HL.PS.cls = cls; HL.buildSkills(); HL.PS.job = 30; HL.PS.cd = {}; HL.PS.cast = null; HL.PS.dead = false; HL.player.dir = d; HL.fxList.length = 0; HL.useSkill(5);
+      for (const cls of ['นักธนู', 'ผู้พิทักษ์']) for (const d of ['S', 'N', 'W']) { HL.PS.cls = cls; HL.buildSkills(); HL.PS.job = 30; HL.PS.maxMp = HL.CFG.mp.maxFor(cls, HL.PS.lv, 0); HL.PS.mp = HL.PS.maxMp; HL.PS.cd = {}; HL.PS.cast = null; HL.PS.dead = false; HL.player.dir = d; HL.fxList.length = 0; HL.useSkill(5);
         const f = HL.fxList.find(f => /^cchart/.test(f.k)); out.push(d + ':' + (f ? f.k + (f.k === 'cchartud' ? (f.up ? '/up' : '/down') : '') : '-')); HL.PS.cast = null }
       HL.PS.cls = 'นักดาบ'; HL.buildSkills(); return out.join(' ') });
     rec('นักธนู/ผู้พิทักษ์ 4 ทิศ: หันลง/ขึ้นใช้ตาราง DOWN/UP 5 จังหวะ, ซ้ายใช้ตารางขวากลับด้าน', r === 'S:cchartud/down N:cchartud/up W:cchart S:cchartud/down N:cchartud/up W:cchart', r); }
