@@ -8,6 +8,7 @@ const path = require('node:path');
 const { WebSocketServer } = require('ws');
 const DB = require('./db');
 const { createSim } = require('./sim');
+const { createChat } = require('./chat');
 
 const CONF = {
   port: +(process.env.PORT || 8080),
@@ -118,6 +119,7 @@ function createServer(opts = {}) {
   const deflate = process.env.WS_DEFLATE === '0' ? false : { threshold: 256, zlibDeflateOptions: { level: 3, memLevel: 7 }, serverNoContextTakeover: false, clientNoContextTakeover: true, serverMaxWindowBits: 12 };
   const wss = new WebSocketServer({ server, path: '/ws', maxPayload: conf.maxMsgBytes, perMessageDeflate: deflate });
   const send = (ws, o) => { if (ws.readyState === 1) { const s = JSON.stringify(o); ST.bytes += s.length; ST.msgs++; ws.send(s); } };
+  const chat = createChat({ online, sim, send, log }); // แชท V2-R92
   const flush = p => { try { db.save(p.c); p.dirty = false; } catch (e) { log('save error', e.message); } };
 
   const wsByIp = new Map();
@@ -164,6 +166,11 @@ function createServer(opts = {}) {
         const key = m.k === 'b' ? 'b' : Math.floor(+m.k);
         const r = sim.act(p, key, now / 1000, Number.isFinite(+m.ax) && Number.isFinite(+m.ay) ? [+m.ax, +m.ay] : null);
         if (r !== 'ok') { p.denied = (p.denied || 0) + 1; send(ws, { t: 'deny', k: m.k, r }); }
+        return;
+      }
+      if (m.t === 'chat') { // แชท (V2-R92): โซน / ปาร์ตี้ / กระซิบ — เซิร์ฟเวอร์ทำความสะอาด จำกัดความถี่ กรองคำ และส่งเอง
+        const r = chat.handle(p, m, now);
+        if (r !== 'ok') { p.denied = (p.denied || 0) + 1; send(ws, { t: 'deny', k: 'chat', r }); }
         return;
       }
       if (m.t === 'dash') { // ท่าหลบพุ่ง (V2-R83): เซิร์ฟเวอร์คิดปลายทาง คูลดาวน์ และช่วงอมตะเอง
@@ -220,6 +227,7 @@ function createServer(opts = {}) {
       }
       if (m.t === 'adm') { // คำสั่งแอดมิน: เฉพาะบัญชีใน ADMIN_USERS
         if (!p.admin) { p.denied = (p.denied || 0) + 1; log('deny adm', p.c.name, m.op); return send(ws, { t: 'deny', k: 'adm', r: 'not-admin' }); }
+        if (m.op === 'chatlog') { log('adm', p.c.name, 'chatlog'); return send(ws, { t: 'adm', op: 'chatlog', r: 'ok', log: chat.recent.slice(-100) }); } // แชทล่าสุดในหน่วยความจำ
         if (m.op === 'warp') { const D = WORLD.ZONES[String(m.zone)]; if (!D) return send(ws, { t: 'adm', op: m.op, r: 'invalid' }); Object.assign(p.c, { zone: String(m.zone), x: D.start[0], y: D.start[1] }); p.dirty = true; p.allow = 0; log('adm', p.c.name, 'warp', m.zone); send(ws, { t: 'warp', zone: p.c.zone, x: p.c.x, y: p.c.y }); return send(ws, { t: 'adm', op: m.op, r: 'ok' }); }
         const r = sim.admin(p, String(m.op), m);
         log('adm', p.c.name, m.op, m.n ?? m.id ?? m.mode ?? '', r);
@@ -308,7 +316,7 @@ function createServer(opts = {}) {
   const saver = setInterval(() => { for (const p of online.values()) if (p.dirty) flush(p); }, conf.saveEverySec * 1000);
 
   return {
-    server, online, db, sim,
+    server, online, db, sim, chat,
     listen: port => new Promise(r => server.listen(port ?? conf.port, () => r(server.address().port))),
     close: () => new Promise(r => {
       clearInterval(tick); clearInterval(saver); clearInterval(simT);

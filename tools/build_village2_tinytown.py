@@ -267,7 +267,7 @@ def build_r84(out_dir):
     for x, y in spots:
         if props >= len(PROPS):
             break
-        if role[y][x] != 'GRASS' or key(x, y):
+        if role[y][x] != 'GRASS' or key(x, y) or (x, y) in PLAZA_BOX:   # ลานกลางต้องเดินได้ทั้งลาน (smoke-test)
             continue
         nb = [role[y + dy][x + dx] for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1)) if inb(x + dx, y + dy)]
         if not any(isinstance(v, tuple) and v[0] == 'HOUSE' for v in nb):   # วางชิดบ้านเท่านั้น ไม่เกะกะลาน/NPC
@@ -326,7 +326,7 @@ def build_r84(out_dir):
 def install(mask, png='village2_tinytown.png', backup='village2_before_tinytown.webp', game_dir=None):
     gd = game_dir or os.path.join(ROOT, 'game')
     game = os.path.join(gd, 'maps/village2.webp')
-    if backup:
+    if backup and not os.path.exists(os.path.join(SRC, backup)):   # ไม่ทับไฟล์สำรองเดิมเมื่อรันซ้ำ
         shutil.copy(game, os.path.join(SRC, backup))
     Image.open(os.path.join(SRC, png)).convert('RGB').save(game, 'WEBP', lossless=True, method=6)
     path = os.path.join(gd, 'index.html')
@@ -336,6 +336,11 @@ def install(mask, png='village2_tinytown.png', backup='village2_before_tinytown.
     i = s.index(key) + len(key) - 1
     j = s.index(']', i)
     s = s[:i] + json.dumps(mask, ensure_ascii=False) + s[j + 1:]
+    # V2-R85: ต่อรุ่นไฟล์ (?v=แฮช) ให้ภาพแผนที่ — เครื่องที่แคชภาพเก่าจะดึงภาพใหม่ทันที (ผังชนเปลี่ยนพร้อมภาพ)
+    import hashlib, re
+    v = hashlib.sha1(open(game, 'rb').read()).hexdigest()[:10]
+    s, n = re.subn(r'"village2":"maps/village2\.webp(\?v=[0-9a-f]+)?"', '"village2":"maps/village2.webp?v=%s"' % v, s, count=1)
+    assert n == 1, 'ไม่พบ MAP_ART ของ village2'
     open(path, 'w', encoding='utf-8').write(s)
     print('ติดตั้งแล้ว: game/maps/village2.webp และผังชนใน game/index.html (ต้องรัน node tools/extract-shared.js ต่อ)')
 
