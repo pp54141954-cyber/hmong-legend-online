@@ -70,10 +70,10 @@ function createSim({ rand = Math.random } = {}) {
     let atk = 0, def = 0, hp = 0;
     for (const [sl, id] of Object.entries(eq)) { const it = id && CFG.items[id]; if (it) { const up = sl === 'weapon' ? 1 + CFG.enhance.powerPerLv * eqEnh(p, 'weapon') : 1; atk += (it.atk || 0) * up; def += it.def || 0; hp += it.hp || 0; } } // อาวุธตีบวกได้ ATK เพิ่มตามระดับ (V2-R78)
     const B = p.bon = skillBonus(p), S = CFG.stats.bonus(p.c.st); // แต้มสเตตัส: ATK/HP/DEF บวกก่อนคูณโบนัส %, AGI/LUK รวมในโบนัส
-    B.spd += S.spd; B.cdr += S.cdr; B.crit += S.crit;
+    B.spd += S.spd; B.cdr += S.cdr; B.crit += S.crit; B.critDmg = S.critDmg;
     p.maxHp = Math.round((P.baseHP + (p.c.lv - 1) * P.hpPerLv + hp + S.hp) * (1 + B.hpPct)); p.atk = Math.round((P.baseAtk + (p.c.lv - 1) * P.atkPerLv + atk + S.atk) * (1 + B.atkPct)); p.def = def + S.def;
     if (p.hp > p.maxHp) p.hp = p.maxHp;
-    p.maxMp = CFG.mp.maxFor(clsOf(p), p.c.lv, B.mpPct); if (p.mp > p.maxMp) p.mp = p.maxMp; // พลังเวท (MP) V2-R86: อาชีพที่ไม่มี MP ได้ 0
+    p.maxMp = CFG.mp.maxFor(clsOf(p), p.c.lv, B.mpPct); if (p.maxMp) p.maxMp += S.mp; if (p.mp > p.maxMp) p.mp = p.maxMp; // พลังเวท (MP) V2-R86: อาชีพที่ไม่มี MP ได้ 0
   }
 
   // ---------- สกิล / แต้มอัปสกิล ----------
@@ -442,7 +442,7 @@ function createSim({ rand = Math.random } = {}) {
 
   function damageMon(p, z, m, mult) {
     mult *= (p.buffT > 0 ? 1 + p.buffBonus : 1) * (m.markT > 0 ? 1 + m.markBonus : 1);
-    const r = Combat.damage(p.atk, mult, rand(), rand() - (p.bon ? p.bon.crit : 0)); // โอกาสคริติคอล = 10% + โบนัสสกิลติดตัว
+    const r = Combat.damage(p.atk, mult, rand(), rand() - (p.bon ? p.bon.crit : 0), 1.5 + ((p.bon && p.bon.critDmg) || 0)); // โอกาสคริติคอล = 10% + โบนัสสกิลติดตัว
     m.hp -= r.dmg; z.events.push({ k: 'dmg', id: m.id, dmg: r.dmg, crit: r.crit, by: p.id });
     if (m.c.boss) (m.dmgBy ||= new Map()).set(p, (m.dmgBy.get(p) || 0) + Math.min(r.dmg, r.dmg + m.hp)); // ดาเมจที่ทำจริงต่อบอส
     if (m.state === 'idle' || m.state === 'return') { m.state = 'chase'; m.target = p; }

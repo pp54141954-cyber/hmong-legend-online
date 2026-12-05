@@ -436,6 +436,18 @@ const killFirst = (sim, p, type) => {
   rec('แผงสกิล: โบนัสที่เซิร์ฟเวอร์รองรับแล้วไม่ติด * (BONUS_LIVE ตรงกับ BONUS_KEYS)', serverKeys.length > 0 && liveKeys.length > 0 && !missing.length && !extra.length, 'ขาด=' + (missing.join('/') || '-') + ' เกิน=' + (extra.join('/') || '-'));
 }
 
+// V2-R102: สเตตัส INT (ปัญญา) เพิ่ม MP สูงสุด, DEX (แม่นยำ) เพิ่มดาเมจคริติคอล — ค่าเกมและเซิร์ฟเวอร์ต้องตรงกัน
+{ const S = W.CFG.stats, b = S.bonus({ int: 10, dex: 10 }), cb = W.Combat;
+  rec('สเตตัสมี INT และ DEX พร้อมป้ายและคำอธิบาย', S.keys.includes('int') && S.keys.includes('dex') && S.info.int[0] === 'INT' && S.info.dex[0] === 'DEX', S.keys.join(','));
+  rec('INT +2 MP สูงสุดต่อแต้ม, DEX +0.5% ดาเมจคริติคอลต่อแต้ม (เพดาน 50%)', b.mp === 20 && Math.abs(b.critDmg - .05) < 1e-9 && Math.abs(S.bonus({ dex: 999 }).critDmg - .5) < 1e-9, JSON.stringify(b));
+  rec('ดาเมจคริติคอลรับตัวคูณเพิ่มได้ ค่าเดิม 1.5 ไม่เปลี่ยน', cb.damage(100, 1, .5, 0).dmg === 150 && cb.damage(100, 1, .5, 0, 1.55).dmg === 155 && cb.damage(100, 1, .5, .5, 1.55).dmg === 100);
+  // เลเวล 8 มี 21 แต้ม พอใส่ INT 10 + DEX 10 (เลเวล 1 ไม่มีแต้ม addPlayer จะรีเซ็ตสเตตัสทิ้ง)
+  const sim = createSim({ rand: () => .5 }), a0 = mkP(sim, { cls: 'นักธนู', clsset: 1, lv: 8 });
+  const a1 = { id: 2, c: { zone: 'village', x: PX, y: PY, dir: 'E', lv: 8, exp: 0, job: 1, jexp: 0, starter: 1, cls: 'นักธนู', clsset: 1, st: { int: 10, dex: 10 } } }; sim.addPlayer(a1);
+  rec('เซิร์ฟเวอร์: INT 10 แต้ม เพิ่ม MP สูงสุด 20 (อาชีพและเลเวลเท่ากัน)', a0.maxMp > 0 && a1.maxMp - a0.maxMp === 20, a0.maxMp + ' → ' + a1.maxMp);
+  rec('เซิร์ฟเวอร์: DEX 10 แต้มส่งโบนัสดาเมจคริติคอลไปที่การโจมตี', a1.bon && Math.abs(a1.bon.critDmg - .05) < 1e-9, String(a1.bon && a1.bon.critDmg));
+}
+
 const fail = results.filter(r => !r.pass).length;
 console.log('\nสรุป: ' + (results.length - fail) + '/' + results.length + ' ผ่าน');
 process.exit(fail ? 1 : 0);
