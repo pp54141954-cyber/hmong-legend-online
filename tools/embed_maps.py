@@ -12,19 +12,26 @@ import sys as _sys
 GAME_DIR = _sys.argv[_sys.argv.index('--game-dir') + 1] if '--game-dir' in _sys.argv else os.path.join(ROOT, 'game')
 if '--with-field' in _sys.argv or "painted:'field'," in open(os.path.join(GAME_DIR, 'index.html'), encoding='utf-8').read():
     MAP_SRC['field'] = 'assets/maps_src/field.png'   # เมื่อติดตั้งแล้ว รันซ้ำก็ยังรวม field เสมอ
+# โซนทุ่งกว้างจากภาพ AI (V2-R102): ZONES.<zone> มี open:1 → ใช้ assets/maps_src/<zone>_open.png + assets/maps/<zone>_open.mask.txt
+_g = open(os.path.join(GAME_DIR, 'index.html'), encoding='utf-8').read()
+OPEN = set(re.findall(r"painted:'([a-z0-9_]+)',open:1,", _g))
+for _z in OPEN:
+    MAP_SRC[_z] = 'assets/maps_src/' + _z + '_open.png'
 # ถ้ำ 6 โซน (V2-R58): ภาพขยายสร้างโดย tools/build_mine_split.py แล้ว (game/maps/mine_*.webp) — เขียนเฉพาะผังช่อง
 MINE_ZONES = ('mine_camp', 'mine_tunnel', 'mine_plaza', 'mine_river', 'mine_station', 'mine_cliff')
 game = os.path.join(GAME_DIR, 'index.html')
 s = open(game, encoding='utf-8').read()
 masks, art = {}, {}
 for zid, src in MAP_SRC.items():
-    masks[zid] = open(os.path.join(ROOT, 'assets/maps', zid + '.mask.txt')).read().split()
+    masks[zid] = open(os.path.join(ROOT, 'assets/maps', zid + ('_open' if zid in OPEN else '') + '.mask.txt')).read().split()
     assert len(masks[zid]) == 32 and all(len(r) == 48 for r in masks[zid]), zid
     # ภาพแผนที่แยกเป็นไฟล์ game/maps/<zone>.webp (โหลดเมื่อเข้าโซน) — ไม่ฝังในไฟล์เกมแล้ว (V2-R14)
     os.makedirs(os.path.join(GAME_DIR, 'maps'), exist_ok=True)
     Image.open(os.path.join(ROOT, src)).convert('RGB').save(os.path.join(GAME_DIR, 'maps', zid + '.webp'), 'WEBP', quality=80, method=6)
     art[zid] = 'maps/' + zid + '.webp'
 for zid in MINE_ZONES:
+    if zid in OPEN:
+        continue
     masks[zid] = open(os.path.join(ROOT, 'assets/maps', zid + '.mask.txt')).read().split()
     assert len(masks[zid]) == 32 and all(len(r) == 48 for r in masks[zid]), zid
     assert os.path.exists(os.path.join(GAME_DIR, 'maps', zid + '.webp')), zid
