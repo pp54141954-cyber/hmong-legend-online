@@ -376,7 +376,7 @@ CFG.stats.clean=st=>{const o={};for(const k of CFG.stats.keys)o[k]=Math.max(0,Ma
 CFG.stats.total=lv=>Math.max(0,(lv-1)*CFG.stats.perLv);
 CFG.stats.used=st=>CFG.stats.keys.reduce((a,k)=>a+((st||{})[k]||0),0);
 CFG.stats.free=(lv,st)=>CFG.stats.total(lv)-CFG.stats.used(st);
-CFG.stats.bonus=st=>{st=st||{};const v=k=>st[k]||0;return{atk:v('str'),hp:v('vit')*4,def:Math.floor(v('vit')/4),spd:Math.min(.25,v('agi')*.004),cdr:Math.min(.2,v('agi')*.002),crit:Math.min(.25,v('luk')*.0025),mp:v('int')*2,critDmg:Math.min(.5,v('dex')*.005)}};
+CFG.stats.bonus=st=>{st=st||{};const v=k=>st[k]||0;return{atk:v('str'),hp:v('vit')*4,def:Math.floor(v('vit')/4),spd:Math.min(.25,v('agi')*.004),cdr:Math.min(.2,v('agi')*.002),crit:Math.min(.25,v('luk')*.0025),mp:v('int')*2,critDmg:v('dex')*.005}};
 /* สกิลที่ใช้จริงของอาชีพ: ช่อง 1–2 (เคลื่อนที่/ป้องกัน) และนักดาบใช้ตารางเดิม, อาชีพอื่นช่อง 3–11 ทับด้วย classSkills */
 CFG.skillFor=(cls,i)=>{const b=CFG.skills[i-1];if(!b)return null;const o=i>=3&&CFG.classSkills[cls]&&CFG.classSkills[cls][i-3];return o?Object.assign({},b,{mult:undefined,range:undefined,width:undefined,speed:undefined,radius:undefined,dist:undefined,fxk:undefined,color:undefined},o):b};
 /* สกิลพื้นที่ (rain/trap/pillar): ตกที่มอนสเตอร์ใกล้สุดในระยะ (เดิมตกตามทิศที่หันเสมอ จึงพลาดตัวที่อยู่ข้าง ๆ) — ใช้ร่วมเกม/เซิร์ฟเวอร์ */
