@@ -18,7 +18,7 @@ MISS = []
 
 # ต่อโซน: exits = ช่องทางออกในภาพ (ทางดินชนขอบ/ประตู) ตามลำดับ exits ของเกม · land = จุดลงจากโซนอื่น
 #          box = สี่เหลี่ยมบังคับชน (x0,y0,x1,y1) · open = สี่เหลี่ยมบังคับเดินได้
-#          land = จุดลงที่กำหนดเอง {โซนต้นทาง/_start: (x,y)} · spawn = ตำแหน่งที่ต้องการของจุดเกิดลำดับที่ i
+#          despeckle = ลบช่องชนเดี่ยวกลางลาน · land = จุดลงที่กำหนดเอง {โซนต้นทาง/_start: (x,y)} · spawn = ตำแหน่งที่ต้องการของจุดเกิดลำดับที่ i
 CONF = {
     'field2': dict(
         obst=.22,
@@ -27,6 +27,14 @@ CONF = {
         box=[],
         land={'field': (45, 10), 'village2': (29, 28), '_start': (29, 28)},   # หน้าทางออกขวา · บนทางดินล่าง
         spawn={0: (27, 23)},   # กระต่ายตัวแรก: ห่างจุดเริ่ม ~5 ช่อง (เดิมห่าง 5 ช่อง)
+    ),
+    'bamboo': dict(
+        obst=.22,
+        exits=[(0, 10, 1, 1), (47, 10, 1, 1)],                                   # field2 · rainforest
+        open=[(0, 10, 2, 10), (45, 10, 47, 10), (46, 9, 47, 9)],                 # ทางดินชนขอบซ้าย/ขวา
+        box=[],
+        land={'field2': (2, 10), 'rainforest': (45, 10), '_start': (2, 10)},
+        despeckle=True,
     ),
 }
 
@@ -56,6 +64,10 @@ def build(zone, spawns, lands):
     img = Image.open(os.path.join(ROOT, 'assets/maps_src', zone + '_open.png')).convert('RGB').resize((COLS * T, ROWS * T))
     px = img.load()
     m = [['#' if frac(px, x, y) >= C['obst'] else '.' for x in range(COLS)] for y in range(ROWS)]
+    if C.get('despeckle'):   # ช่องชนเดี่ยว ๆ กลางลานหญ้า (ก้อนกรวด/ดอกไม้) → เดินได้: รอบข้าง 8 ช่องเดินได้ ≥ 7
+        sp_ = [(x, y) for y in range(1, ROWS - 1) for x in range(1, COLS - 1) if m[y][x] == '#'
+               and sum(m[y + j][x + i] == '.' for i in (-1, 0, 1) for j in (-1, 0, 1) if i or j) >= 7]
+        for x, y in sp_: m[y][x] = '.'
     for x0, y0, x1, y1 in C['box']:
         for y in range(y0, y1 + 1):
             for x in range(x0, x1 + 1): m[y][x] = '#'
@@ -90,7 +102,7 @@ def game_info(zone):
     import subprocess
     js = ("const W=require('./shared/world.js');const z=W.ZONES[%r];const L={};"
           "for(const[k,o]of Object.entries(W.ZONES))for(const e of o.exits||[])if(e.to===%r)L[k]=[e.tx,e.ty];"
-          "process.stdout.write(JSON.stringify({spawns:z.spawns,exits:z.exits,start:[Math.floor(z.start[0]/W.T),Math.floor(z.start[1]/W.T)],land:L}))") % (zone, zone)
+          "process.stdout.write(JSON.stringify({bosses:(W.CFG.bosses[%r]||[]).map(b=>[b.tx,b.ty]),spawns:z.spawns,exits:z.exits,start:[Math.floor(z.start[0]/W.T),Math.floor(z.start[1]/W.T)],land:L}))") % (zone, zone, zone)
     return json.loads(subprocess.check_output(['node', '-e', js], cwd=ROOT))
 
 
@@ -99,6 +111,8 @@ def main():
     G = game_info(zone)
     lands = dict(G['land']); lands['_start'] = G['start']
     img, rows, sp, ld = build(zone, G['spawns'], lands)
+    bad = [b for b in G['bosses'] if any(rows[b[1] + j][b[0] + i] == '#' for i in (-1, 0, 1) for j in (-1, 0, 1))]
+    if bad: print('!! บอสยืนติดช่องชน', bad); MISS.extend(bad)
     im = img.convert('RGBA'); ov = Image.new('RGBA', im.size, (0, 0, 0, 0)); d = ImageDraw.Draw(ov)
     for y, r in enumerate(rows):
         for x, c in enumerate(r):

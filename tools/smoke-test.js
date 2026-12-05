@@ -241,7 +241,13 @@ const rec = (name, pass, detail) => { results.push({ name, pass, detail }); cons
     await page.evaluate(b => b.forEach((v, k) => HL.setSlot(k, v)), before);
     await page.click('#skp h3 button:last-child'); rec('ปิดหน้าสกิลได้', await page.evaluate(() => document.getElementById('skp').hidden)); }
   // ===== V2-R24: ป้ายเลเวล, หน้าต่างสถานะ, หน้าต่างอัปเลเวล, สกิลออโต, ทางเดินบนน้ำ =====
-  { const r = await page.evaluate(() => { const s = HL.ZONES.field2.start; HL.enterZone('field2', s[0], s[1]);
+  if (await page.evaluate(() => !!HL.ZONES.field2.open)) { // V2-R103: ทุ่งน้ำตกเป็นทุ่งกว้าง (ไม่มีทางเดินไม้บนน้ำแล้ว)
+    const r = await page.evaluate(() => { const Z = HL.ZONES.field2, s = Z.start; HL.enterZone('field2', s[0], s[1]); const sx = Math.floor(s[0] / 32), sy = Math.floor(s[1] / 32);
+      const ex = Z.exits.filter(e => !HL.bfsPath(sx, sy, e.x, e.y, 4000)).map(e => e.to), sp = Z.spawns.filter(m => !HL.bfsPath(sx, sy, m.tx, m.ty, 4000)).map(m => m.type);
+      return { ex, sp, mons: HL.mons.length } });
+    rec('ทุ่งน้ำตก (ทุ่งกว้าง): เดินจากจุดเริ่มถึงทุกทางออก', r.ex.length === 0, JSON.stringify(r));
+    rec('ทุ่งน้ำตก (ทุ่งกว้าง): เดินถึงจุดเกิดมอนสเตอร์ทุกจุด และมีมอนสเตอร์เกิด', r.sp.length === 0 && r.mons > 0, JSON.stringify(r));
+  } else { const r = await page.evaluate(() => { const s = HL.ZONES.field2.start; HL.enterZone('field2', s[0], s[1]);
       const ww = [[32, 18, 42, 19], [5, 29, 29, 30], [13, 28, 18, 30]]; let bad = [];
       for (const [x0, y0, x1, y1] of ww) for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) if (HL.tileBlocked(x, y)) bad.push(x + ',' + y);
       const onW = HL.mons.filter(m => ww.some(([x0, y0, x1, y1]) => m.hx / 32 >= x0 && m.hx / 32 < x1 + 1 && m.hy / 32 >= y0 && m.hy / 32 < y1 + 1)).length;
@@ -297,7 +303,7 @@ const rec = (name, pass, detail) => { results.push({ name, pass, detail }); cons
     rec('AUTO เลือกเป้าเฉพาะชนิดที่เปิดไว้', tg === types[0], tg + ' (เปิดไว้: ' + types[0] + ') ' + (tg === types[0] ? '' : await page.evaluate(t => JSON.stringify({ on: HL.AUTO.on, dead: HL.PS.dead, cast: !!HL.PS.cast, joy: HL.inputDir(), z: HL.Z.id, p: [Math.floor(HL.player.x / 32), Math.floor(HL.player.y / 32)], tg: HL.AUTO.cfg.tg, rab: HL.mons.filter(m => m.type === t).map(m => [m.state, Math.floor(m.x / 32), Math.floor(m.y / 32), (m.autoSkip || 0) > HL.tNow]) }), types[0])));
     await page.click('#pg'); await page.click('#ask'); for (const t of types.slice(1)) await page.click('#aop .tg[data-t="' + t + '"]'); await page.click('#aop .x');
     rec('ตั้งค่าเป้าหมายกลับครบ', await page.evaluate(() => Object.keys(JSON.parse(localStorage.getItem('hl_auto')).tg).length === 0)); }
-  { const r = await page.evaluate(async () => { HL.AUTO.on = false; HL.PS.dead = false; HL.PS.cast = null; HL.enterZone('field2', 32.5 * 32, 31.5 * 32); HL.PS.maxHp = HL.PS.hp = 1e6; HL.AUTO.on = true; const y0 = HL.player.y;
+  { const r = await page.evaluate(async () => { HL.AUTO.on = false; HL.PS.dead = false; HL.PS.cast = null; { const e = HL.ZONES.field2.exits.find(e => e.to === 'village2'); HL.enterZone('field2', (e.x + .5) * 32, (e.y + .5) * 32); } HL.PS.maxHp = HL.PS.hp = 1e6; HL.AUTO.on = true; const y0 = HL.player.y;
       await new Promise(r => setTimeout(r, 2500)); const o = { zone: HL.Z.id, moved: Math.round(y0 - HL.player.y) }; HL.AUTO.on = false; HL.recalc(); HL.PS.hp = HL.PS.maxHp; return o });
     rec('AUTO เริ่มจากยืนบนช่องทางออก → เดินออกมาล่าได้ และไม่หลุดโซน', r.zone === 'field2' && r.moved > 10, JSON.stringify(r));
     await page.evaluate(() => { HL.AUTO.on = false; HL.PS.cast = null; }); }
