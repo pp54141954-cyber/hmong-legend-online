@@ -726,7 +726,7 @@ function spawnMons(){mons=[];(CFG.bosses[Z.id]||[]).forEach(b=>{const c=CFG.mons
   for(const m of mons)gateBoss(m,WT);
   (Z.D.spawns||[]).forEach(sp=>{const c=CFG.monsters[sp.type];for(let i=0;i<sp.count*(Z.D.painted?CFG.spawnMul:1);i++){const o=CFG.spawnOff(i),[hx,hy]=findFree(sp.tx+o[0],sp.ty+o[1]);
   mons.push({type:sp.type,c,x:hx,y:hy,hx,hy,hp:c.hp,state:'idle',t:Math.random()*2,atkT:0,dir:'S',wx:hx,wy:hy,respT:0,hurt:0})}})}
-function enterZone(id,x,y){if(Z&&Z.id!==id)sfx('warp');Z=getZone(id);preloadNear(id);for(const t of new Set([...(Z.D.spawns||[]).map(s=>s.type),...(CFG.bosses[id]||[]).map(b=>b.type)]))monSpr(t);player.x=x;player.y=y;if(netOn())mons=[];else spawnMons();fx.length=0;nums.length=0;shots.length=0;pending.length=0;PS.cast=null;switchCd=1;say('เข้าสู่ '+Z.D.name)}
+function enterZone(id,x,y){WALK=null;if(Z&&Z.id!==id)sfx('warp');Z=getZone(id);preloadNear(id);for(const t of new Set([...(Z.D.spawns||[]).map(s=>s.type),...(CFG.bosses[id]||[]).map(b=>b.type)]))monSpr(t);player.x=x;player.y=y;if(netOn())mons=[];else spawnMons();fx.length=0;nums.length=0;shots.length=0;pending.length=0;PS.cast=null;switchCd=1;say('เข้าสู่ '+Z.D.name)}
 const monBlocked=(m,x,y)=>{const r=m.c.size*.6;return pBlocked(x-r,y-3)||pBlocked(x+r,y-3)||pBlocked(x-r,y+3)||pBlocked(x+r,y+3)};
 function monMove(m,tx,ty,sp,dt){const dx=tx-m.x,dy=ty-m.y,d=Math.hypot(dx,dy);if(d<2)return true;const s=Math.min(d,sp*dt),nx=m.x+dx/d*s,ny=m.y+dy/d*s;
   if(!monBlocked(m,nx,m.y))m.x=nx;if(!monBlocked(m,m.x,ny))m.y=ny;m.dir=Math.abs(dx)>Math.abs(dy)?(dx>0?'E':'W'):(dy>0?'S':'N');return false}
@@ -1311,12 +1311,11 @@ function drawFx(){
 /* ---------- มินิแมพ (V2-R96) — ออกแบบเอง: ย่อภาพแผนที่ของโซน + จุด เรา/ปาร์ตี้/ผู้เล่นอื่น/มอนสเตอร์/บอส/NPC + ทางออก + กรอบมุมกล้อง
    แตะเพื่อขยาย/ย่อ · วาดใหม่ 5 ครั้ง/วินาที (เบา) ---------- */
 const CAM={cx:0,cy:0,vw:0,vh:0};
-const mmEl=document.createElement('canvas');mmEl.id='mmap';mmEl.setAttribute('role','img');mmEl.setAttribute('aria-label','มินิแมพ แตะเพื่อขยาย');document.body.appendChild(mmEl);
+const mmEl=document.createElement('canvas');mmEl.id='mmap';mmEl.setAttribute('role','img');mmEl.setAttribute('aria-label','มินิแมพ แตะเพื่อเปิดแผนที่เต็มจอ');document.body.appendChild(mmEl);
 {const st=document.createElement('style');st.textContent='#mmap{position:absolute;right:8px;top:calc(var(--toph,120px) + 114px);z-index:4;width:120px;height:80px;border-radius:10px;border:2px solid #ffffffaa;background:#1b2a1f;box-shadow:0 2px 8px #0008;touch-action:manipulation}#mmap.big{width:min(300px,calc(100vw - 70px));height:auto;aspect-ratio:3/2}';document.head.appendChild(st)}
 const MM={big:false,zone:null,base:null};
-mmEl.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();MM.big=!MM.big;mmEl.classList.toggle('big',MM.big);mmEl.setAttribute('aria-label',MM.big?'มินิแมพ (ขยาย) แตะเพื่อย่อ':'มินิแมพ แตะเพื่อขยาย');drawMinimap()});
-function drawMinimap(){if(!Z)return;const r=mmEl.getBoundingClientRect();if(!r.width)return;const dp=window.devicePixelRatio||1,w=Math.round(r.width*dp),h=Math.round(r.height*dp);
-  if(mmEl.width!==w||mmEl.height!==h){mmEl.width=w;mmEl.height=h}const k=mmEl.getContext('2d'),sx=w/W,sy=h/H;
+mmEl.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();fullMapOpen()}); /* V2-R98: แตะมินิแมพ → แผนที่เต็มจอ */
+function drawZoneMap(k,w,h,dp,label){const sx=w/W,sy=h/H;
   const mi=Z.D.painted&&mapImg(Z.D.painted);k.imageSmoothingEnabled=true;
   if(mi&&mi.complete&&mi.naturalWidth)k.drawImage(mi,0,0,w,h);else k.drawImage(Z.ground,0,0,w,h);
   k.fillStyle='rgba(0,0,0,.12)';k.fillRect(0,0,w,h);
@@ -1326,8 +1325,47 @@ function drawMinimap(){if(!Z)return;const r=mmEl.getBoundingClientRect();if(!r.w
   for(const m of mons)if(m.state!=='dead')dot(m.x,m.y,m.c.boss?3.6:2.2,m.c.boss?'#ff2a2a':'#ff4d4d',m.c.boss?'#fff':'rgba(0,0,0,.6)');
   const N=window.HLNET;if(N&&N.others)for(const o of N.others){const pt=N.partyIds&&N.partyIds.has(o.id);dot(o.x,o.y,pt?2.6:2,pt?'#7dff8a':'#ffffff','#000')}
   k.strokeStyle='rgba(255,255,255,.55)';k.lineWidth=1*dp;if(CAM.vw)k.strokeRect(Math.max(0,CAM.cx)*sx,Math.max(0,CAM.cy)*sy,Math.min(W,CAM.vw)*sx,Math.min(H,CAM.vh)*sy);
+  if(WALK){k.strokeStyle='rgba(255,225,74,.85)';k.lineWidth=1.5*dp;k.setLineDash([3*dp,3*dp]);k.beginPath();k.moveTo(player.x*sx,player.y*sy);for(let q=WALK.i;q<WALK.path.length;q++)k.lineTo(WALK.path[q][0]*sx,WALK.path[q][1]*sy);k.stroke();k.setLineDash([]);
+    const[tx,ty]=WALK.path[WALK.path.length-1];k.strokeStyle='#ffe14a';k.lineWidth=2*dp;k.beginPath();k.arc(tx*sx,ty*sy,5*dp,0,7);k.stroke()}
   dot(player.x,player.y,3.2,'#ffe14a','#000');
-  if(MM.big){k.fillStyle='rgba(0,0,0,.55)';k.fillRect(0,0,w,15*dp);k.fillStyle='#fff';k.font=(11*dp)+'px sans-serif';k.textBaseline='top';k.fillText(Z.D.name,4*dp,2*dp)}}
+  if(label){k.fillStyle='rgba(0,0,0,.55)';k.fillRect(0,0,w,15*dp);k.fillStyle='#fff';k.font=(11*dp)+'px sans-serif';k.textBaseline='top';k.fillText(label,4*dp,2*dp)}}
+function drawMinimap(){if(!Z)return;const r=mmEl.getBoundingClientRect();if(!r.width)return;const dp=window.devicePixelRatio||1,w=Math.round(r.width*dp),h=Math.round(r.height*dp);
+  if(mmEl.width!==w||mmEl.height!==h){mmEl.width=w;mmEl.height=h}drawZoneMap(mmEl.getContext('2d'),w,h,dp,MM.big?Z.D.name:'');if(!fmEl.hidden)drawFullMap()}
+/* ---------- แผนที่เต็มจอ + แตะเพื่อเดินไป (V2-R98) — ออกแบบเอง
+   แตะมินิแมพ → เปิดแผนที่ของโซนเต็มจอ · แตะตำแหน่ง → ตัวละครเดินไปเองตามเส้นทางที่หาได้ (หลบหิน/ต้นไม้/น้ำ)
+   แตะทางออก → เดินไปทางออก (ย้ายโซนตามปกติ) · ขยับจอย/กดปุ่มเดินเมื่อไร ยกเลิกทันที ---------- */
+let WALK=null;
+const fmEl=document.createElement('div');fmEl.id='fmap';fmEl.hidden=true;fmEl.setAttribute('role','dialog');fmEl.setAttribute('aria-label','แผนที่โซน');
+fmEl.innerHTML='<div class="fmh"><b class="fmn"></b><button class="x" aria-label="ปิดแผนที่">×</button></div><canvas aria-label="แผนที่ แตะเพื่อเดินไป"></canvas><div class="fml"><span><i style="background:#ffe14a"></i>เรา</span><span><i style="background:#7dff8a"></i>ปาร์ตี้</span><span><i style="background:#fff"></i>ผู้เล่น</span><span><i style="background:#ff4d4d"></i>มอนสเตอร์</span><span><i style="background:#ff2a2a;outline:1px solid #fff"></i>บอส</span><span><i style="background:#6fd3ff"></i>NPC</span><span><i style="border:2px solid #ffd84a;background:none"></i>ทางออก</span></div><div class="fmt">แตะตำแหน่งบนแผนที่เพื่อเดินไป</div>';
+document.body.appendChild(fmEl);
+{const st=document.createElement('style');st.textContent='#fmap{position:absolute;inset:0;z-index:30;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;padding:12px;background:rgba(6,10,8,.88)}#fmap[hidden]{display:none}#fmap .fmh{width:min(96vw,150vh - 200px);display:flex;justify-content:space-between;align-items:center;color:#fff;font-size:16px}#fmap .x{width:40px;height:36px;border-radius:10px;font-size:20px;background:#ffffff18;color:#fff;border:1px solid #ffffff40}#fmap canvas{width:min(96vw,150vh - 200px);aspect-ratio:3/2;border-radius:12px;border:2px solid #ffffffaa;touch-action:none}#fmap .fml{display:flex;flex-wrap:wrap;justify-content:center;gap:4px 12px;color:#e8e2d4;font-size:12px}#fmap .fml i{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:4px;vertical-align:middle}#fmap .fmt{color:#9fb3a8;font-size:12px}';document.head.appendChild(st)}
+const fmCv=fmEl.querySelector('canvas');
+function drawFullMap(){const r=fmCv.getBoundingClientRect();if(!r.width)return;const dp=window.devicePixelRatio||1,w=Math.round(r.width*dp),h=Math.round(r.height*dp);if(fmCv.width!==w||fmCv.height!==h){fmCv.width=w;fmCv.height=h}drawZoneMap(fmCv.getContext('2d'),w,h,dp,'');fmEl.querySelector('.fmn').textContent='🗺 '+Z.D.name}
+function fullMapOpen(){fmEl.hidden=false;clearInput();drawFullMap()}
+function fullMapClose(){fmEl.hidden=true}
+fmEl.querySelector('.x').onclick=fullMapClose;
+fmEl.addEventListener('pointerdown',e=>{if(e.target===fmEl)fullMapClose()});
+fmCv.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();const r=fmCv.getBoundingClientRect();const r2=walkTo((e.clientX-r.left)/r.width*W,(e.clientY-r.top)/r.height*H);
+  if(r2==='ok'){fullMapClose();say('กำลังเดินไปจุดที่เลือก · ขยับจอยเพื่อยกเลิก')}else say(r2==='blocked'?'ไปตรงนั้นไม่ได้':r2==='dead'?'ตอนนี้เดินไม่ได้':'ไม่พบเส้นทาง')});
+/* หาเส้นทางบนตารางช่อง (BFS 8 ทิศ ไม่ตัดมุม) แล้วลดจุดเลี้ยวที่เดินตรงได้ */
+const cellOk=(x,y)=>x>=0&&y>=0&&x<COLS&&y<ROWS&&!boxBlocked(x*T+T/2,y*T+T/2);
+/* เส้นตรงที่ตัดมุมได้ต้องห่างสิ่งกีดขวาง ≥ 6 px — เซิร์ฟเวอร์ตรวจเส้นตรงระหว่างตำแหน่งที่ได้รับ (บางข้อความถูกจำกัดอัตรา) ถ้าเฉียดมุมจะถูกดึงกลับ */
+function lineClear(ax,ay,bx,by){const n=Math.ceil(Math.hypot(bx-ax,by-ay)/6),M=6;for(let i=1;i<=n;i++){const x=ax+(bx-ax)*i/n,y=ay+(by-ay)*i/n;if(boxBlocked(x,y)||boxBlocked(x-M,y)||boxBlocked(x+M,y)||boxBlocked(x,y-M)||boxBlocked(x,y+M))return false}return true}
+function findPath(sx,sy,gx,gy){const key=(x,y)=>y*COLS+x,prev=new Map([[key(sx,sy),-1]]),q=[[sx,sy]];let h=0;
+  while(h<q.length){const[x,y]=q[h++];if(x===gx&&y===gy)break;for(const[dx,dy]of[[1,0],[-1,0],[0,1],[0,-1],[1,1],[1,-1],[-1,1],[-1,-1]]){const nx=x+dx,ny=y+dy,k=key(nx,ny);if(prev.has(k)||!cellOk(nx,ny))continue;if(dx&&dy&&(!cellOk(x+dx,y)||!cellOk(x,y+dy)))continue;prev.set(k,key(x,y));q.push([nx,ny])}}
+  if(!prev.has(key(gx,gy)))return null;const cells=[];for(let k=key(gx,gy);k!==-1;k=prev.get(k))cells.unshift([(k%COLS)*T+T/2,Math.floor(k/COLS)*T+T/2]);return cells}
+function walkTo(wx,wy){if(PS.dead)return'dead';let gx=Math.floor(wx/T),gy=Math.floor(wy/T);
+  const ex=(Z.D.exits||[]).find(e=>gx>=e.x-1&&gx<=e.x+e.w&&gy>=e.y-1&&gy<=e.y+e.h);if(ex){gx=ex.x+(ex.w>1?Math.floor(ex.w/2):0);gy=ex.y+(ex.h>1?Math.floor(ex.h/2):0)}
+  if(!cellOk(gx,gy)){let best=null,bd=1e9;for(let y=gy-3;y<=gy+3;y++)for(let x=gx-3;x<=gx+3;x++)if(cellOk(x,y)){const d=(x-gx)**2+(y-gy)**2;if(d<bd){bd=d;best=[x,y]}}if(!best)return'blocked';[gx,gy]=best}
+  const sx=Math.floor(player.x/T),sy=Math.floor(player.y/T),cells=findPath(cellOk(sx,sy)?sx:sx,cellOk(sx,sy)?sy:sy,gx,gy);if(!cells)return'nopath';
+  const goal=ex?[(gx+.5)*T+(ex.x===0?-T/2:ex.x>=COLS-1?T/2:0),(gy+.5)*T+(ex.y===0?-T/2:ex.y>=ROWS-1?T/2:0)]:[Math.max(8,Math.min(W-8,wx)),Math.max(8,Math.min(H-8,wy))];
+  if(!ex&&!boxBlocked(goal[0],goal[1]))cells[cells.length-1]=goal;else if(ex)cells.push(goal);
+  const path=[];let from=[player.x,player.y];for(let i=0;i<cells.length;i++){const nx=cells[i+1];if(nx&&lineClear(from[0],from[1],nx[0],nx[1]))continue;path.push(cells[i]);from=cells[i]}
+  WALK={path,i:0,best:1e9,t:0};return'ok'}
+function walkStep(dt){if(!WALK)return null;if(PS.dead){WALK=null;return null}const p=WALK.path[WALK.i],d=Math.hypot(p[0]-player.x,p[1]-player.y);
+  if(d<6){WALK.i++;WALK.best=1e9;WALK.t=0;if(WALK.i>=WALK.path.length){WALK=null;return null}return walkStep(dt)}
+  if(d<WALK.best-1){WALK.best=d;WALK.t=0}else if((WALK.t+=dt)>1.2){WALK=null;say('เดินต่อไม่ได้ (มีสิ่งกีดขวาง)');return null}
+  return[(p[0]-player.x)/d,(p[1]-player.y)/d]}
 setInterval(()=>{if(!document.hidden)drawMinimap()},200);
 function draw(){
   const zoom=fitAll?Math.min(cw/W,ch/H):Math.max(.15,Math.min(4,Math.min(cw,ch)/520*zoomMul)),vw=cw/zoom,vh=ch/zoom;
@@ -1492,7 +1530,7 @@ let wtT=0;function update(dt){if(window.HL_PAUSE)dt=0; /* HL_PAUSE: ใช้ใ
     if(!netOn())for(const m of mons)gateBoss(m,WT)}
   updDash(dt);for(const k in PS.cd)PS.cd[k]=Math.max(0,PS.cd[k]-dt);if(!netOn())updMpLocal(dt);PS.hurt=Math.max(0,PS.hurt-dt);PS.buffT=Math.max(0,PS.buffT-dt);PS.guardT=Math.max(0,PS.guardT-dt);
   if(PS.dead){moving=false;PS.deadT-=dt;if(PS.deadT<=0&&!netOn())respawn()}
-  else{updCast(dt);autoSkill(dt);let[dx,dy]=PS.cast||PS.dash?[0,0]:inputDir(),au=false;if(!dx&&!dy&&!PS.cast&&!PS.dash){const a=autoStep(dt);if(a){dx=a[0];dy=a[1];au=true}}const mv=!!(dx||dy);if(mv!==moving)anim=0;moving=mv;if(mv)step(dx,dy,dt,au);if(atkHeld)attack();
+  else{updCast(dt);autoSkill(dt);let[dx,dy]=PS.cast||PS.dash?[0,0]:inputDir(),au=false;if((dx||dy)&&WALK)WALK=null; /* V2-R98: ขยับเองเมื่อไร ยกเลิกการเดินไปจุดที่เลือก */if(!dx&&!dy&&!PS.cast&&!PS.dash){const w=walkStep(dt);if(w){dx=w[0];dy=w[1]; /* ผู้เล่นเลือกเอง: เข้าทางออกได้ (au=false) */}else{const a=autoStep(dt);if(a){dx=a[0];dy=a[1];au=true}}}const mv=!!(dx||dy);if(mv!==moving)anim=0;moving=mv;if(mv)step(dx,dy,dt,au);if(atkHeld)attack();
     if(!netOn()&&inSafe(player.x,player.y)&&PS.hp<PS.maxHp)PS.hp=Math.min(PS.maxHp,PS.hp+CFG.player.regenSafe*dt)}
   anim+=dt;
   for(let i=pending.length-1;i>=0;i--){pending[i].t-=dt;if(pending[i].t<=0){const p=pending[i];pending.splice(i,1);p.f()}}
@@ -1512,7 +1550,7 @@ try{atk4For(PS.look)}catch(e){}
 requestAnimationFrame(loop);
 window.HL={idleFrame,idleBob,sprUrl:f=>sprUrl(f),classAtk:(c,l)=>classAtk(c,l),atkMode:(a,b,c)=>atkMode(a,b,c),atk4For:l=>atk4For(l),drawAtk4:(...a)=>drawAtk4(...a),drawAtkPose:(...a)=>drawAtkPose(...a),skfxImg:c=>skfxImg(c),classBody:(c,l)=>classBody(c,l||PS.look),CLASS_BODY,SKILL_FXUD,skfxudReady:c=>!!skfxudImg(c),SKILL_FX4,skfx4Ready:c=>!!skfx4Img(c),DV,SKILL_FX,skfxReady:c=>!!skfxImg(c),get fxList(){return fx},CLASS_WEAPON,get castDraw(){return[drawClassCast.n||0,drawClassCast.w]},poseFor:(c,l)=>poseFor(c,l||PS.look),get CLASS_POSE(){return CLASS_POSE},skillFor:i=>CFG.skillFor(curCls(),i),basicNow:()=>CFG.basicFor(curCls()),get shotsN(){return shots.length},CHAR_CAT,lookSets,femReady,get femDraws(){return femHair.n||0},HAIRS,OUTFITS,cleanLook,setLook,sheetsFor,femHair,get SPRcur(){return SPR},preloadList(){const out=[],h=CFG.player.home;for(const z of[h,'field2'])if(MAP_ART[z])out.push({src:MAP_ART[z],label:'ภาพแผนที่ '+ZONES[z].name});
   for(let i=0;i<=11;i++)out.push({src:'icons/sk_'+i+'.png',label:'ไอคอนสกิล'});for(const c of Object.values(CLASS_BODY))for(const e of Object.values(c))if(!out.some(o=>o.src===sprUrl('pcl_'+e.id+'.webp')))out.push({src:sprUrl('pcl_'+e.id+'.webp'),label:'ตัวละครอาชีพ'});for(const n of Object.values(SKILL_FXUD.cls||{}))out.push({src:sprUrl('skfxud_'+n+'.webp'),label:'เอฟเฟกต์สกิล'});for(const n of Object.values(SKILL_FX4.cls||{}))out.push({src:sprUrl('skfx4_'+n+'.webp'),label:'เอฟเฟกต์สกิล'});for(const n of Object.values(SKILL_FX.cls||{}))out.push({src:sprUrl('skfx_'+n+'.webp'),label:'เอฟเฟกต์สกิล'});for(const g of['m','f']){const ls=lookSets({g,hs:0,of:0});if(ls)for(const f of['walk','idle','attack'])for(const[id,pt]of[[ls.h,'h'],[ls.b,'b']])out.push({src:sprUrl('pc_'+id+'_'+pt+'_'+f+'.webp'),label:'ภาพตัวละคร'})}out.push({src:'icons/sk_p.png',label:'ไอคอนสกิล'});
-  for(const t of new Set((ZONES.field2.spawns||[]).map(s=>s.type))){const d=MON_SPR[t];if(!d)continue;if(d.walk)out.push({src:d.walk,label:'ภาพ'+t});if(d.act)out.push({src:d.act,label:'ภาพ'+t})}return out},CLASSES,CLS_ACTIVE,CLS_PATHS,curCls,skName,setClassLocal(c){if(!CLS_ACTIVE[c])return'invalid';if(!inSafe(player.x,player.y))return'not-safe';PS.cls=c;buildSkills();hudT=0;return'ok'},get inSafeNow(){return inSafe(player.x,player.y)},buildSkills,adminLocal,clearWarpCd(){warpCd=0},monShown,warp,openWorld,openAutoCfg,statUpLocal,statResetLocal,AUTO,AUTOSK,setAutoSk,lvUp,lvEl,monLvCol,gain,get SLOTS(){return SLOTS},setSlot,bfsPath,get joy(){return joy},inputDir,MON_SCALE,get WT(){return WT},setClock(off){clockOff=off;wtT=0},mapImg,MAP_MASKS,monSpr,get tNow(){return tNow},monArt,SKILL_TABLE_REF:()=>SKILL_TABLE,say,recalc,addNum,setMons(a){mons=a},setTarget(m){lastTarget=m},get moving(){return moving},set freeMode(v){freeMode=v},parts,get shakeT(){return shakeT},get lastTarget(){return lastTarget},PORTRAIT,ATL,SKILL_TABLE,get Z(){return Z},get mons(){return mons},ZONES,getZone,enterZone,PS,dash,clearInput,drawMinimap,get MM(){return MM},get MAP_OCC(){return MAP_OCC},CFG,Combat,update,attack,useSkill,player,step,tileBlocked,boxBlocked,inSafe,shots,T,COLS,ROWS,TYPES:{GR,PA,WA,BR,ST,CR,BD,CV,CF,EX}};
+  for(const t of new Set((ZONES.field2.spawns||[]).map(s=>s.type))){const d=MON_SPR[t];if(!d)continue;if(d.walk)out.push({src:d.walk,label:'ภาพ'+t});if(d.act)out.push({src:d.act,label:'ภาพ'+t})}return out},CLASSES,CLS_ACTIVE,CLS_PATHS,curCls,skName,setClassLocal(c){if(!CLS_ACTIVE[c])return'invalid';if(!inSafe(player.x,player.y))return'not-safe';PS.cls=c;buildSkills();hudT=0;return'ok'},get inSafeNow(){return inSafe(player.x,player.y)},buildSkills,adminLocal,clearWarpCd(){warpCd=0},monShown,warp,openWorld,openAutoCfg,statUpLocal,statResetLocal,AUTO,AUTOSK,setAutoSk,lvUp,lvEl,monLvCol,gain,get SLOTS(){return SLOTS},setSlot,bfsPath,get joy(){return joy},inputDir,MON_SCALE,get WT(){return WT},setClock(off){clockOff=off;wtT=0},mapImg,MAP_MASKS,monSpr,get tNow(){return tNow},monArt,SKILL_TABLE_REF:()=>SKILL_TABLE,say,recalc,addNum,setMons(a){mons=a},setTarget(m){lastTarget=m},get moving(){return moving},set freeMode(v){freeMode=v},parts,get shakeT(){return shakeT},get lastTarget(){return lastTarget},PORTRAIT,ATL,SKILL_TABLE,get Z(){return Z},get mons(){return mons},ZONES,getZone,enterZone,PS,dash,clearInput,drawMinimap,get MM(){return MM},walkTo,fullMapOpen,fullMapClose,get WALK(){return WALK},get MAP_OCC(){return MAP_OCC},CFG,Combat,update,attack,useSkill,player,step,tileBlocked,boxBlocked,inSafe,shots,T,COLS,ROWS,TYPES:{GR,PA,WA,BR,ST,CR,BD,CV,CF,EX}};
 })();
 
 </script>

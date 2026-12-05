@@ -1,4 +1,4 @@
-// ทดสอบมินิแมพ (V2-R96): แสดงบนจอมือถือ ไม่ทับปุ่มอื่น · วาดภาพแผนที่ · จุดตัวละครตรงตำแหน่ง · แตะขยาย/ย่อ · เปลี่ยนโซนแล้วเปลี่ยนตาม
+// ทดสอบมินิแมพ (V2-R96/R98): แสดงบนจอมือถือ ไม่ทับปุ่มอื่น · วาดภาพแผนที่ · จุดตัวละครตรงตำแหน่ง · แตะเปิดแผนที่เต็มจอ · เปลี่ยนโซนแล้วเปลี่ยนตาม
 // รัน: node tools/minimap-test.js [โฟลเดอร์เกม]
 const { chromium, devices } = require('playwright');
 const path = require('path'), fs = require('fs'), http = require('http');
@@ -28,13 +28,14 @@ const results = []; const rec = (n, p, d) => { results.push(!!p); console.log((p
     });
     rec(dev + ': วาดภาพแผนที่บนมินิแมพ', dot.fill > .9, 'มีภาพ ' + Math.round(dot.fill * 100) + '%');
     rec(dev + ': จุดเหลืองของเราตรงตำแหน่ง (คลาด ≤ 3%)', dot.n > 5 && Math.abs(dot.x - dot.ex) < .03 && Math.abs(dot.y - dot.ey) < .03, JSON.stringify(dot));
-    const w0 = box.w; await p.tap('#mmap'); await p.waitForTimeout(300);
-    const w1 = await p.evaluate(() => document.getElementById('mmap').getBoundingClientRect().width);
+    // V2-R98: แตะมินิแมพ → เปิดแผนที่เต็มจอ (แทนการขยาย) · ปิดได้ · ไม่ทำให้ตัวละครเดิน
     const pos0 = await p.evaluate(() => ({ x: HL.player.x, y: HL.player.y }));
     await p.tap('#mmap'); await p.waitForTimeout(300);
-    const w2 = await p.evaluate(() => document.getElementById('mmap').getBoundingClientRect().width);
+    const opened = await p.evaluate(() => !document.getElementById('fmap').hidden);
+    await p.tap('#fmap .x'); await p.waitForTimeout(200);
+    const closed = await p.evaluate(() => document.getElementById('fmap').hidden);
     const pos1 = await p.evaluate(() => ({ x: HL.player.x, y: HL.player.y }));
-    rec(dev + ': แตะขยาย แตะอีกครั้งย่อ และไม่ทำให้ตัวละครเดิน', w1 > w0 * 1.8 && Math.abs(w2 - w0) < 2 && pos0.x === pos1.x && pos0.y === pos1.y, [w0, w1, w2].map(Math.round).join(' → '));
+    rec(dev + ': แตะมินิแมพเปิดแผนที่เต็มจอ ปิดได้ และไม่ทำให้ตัวละครเดิน', opened && closed && pos0.x === pos1.x && pos0.y === pos1.y);
     const zoneSw = await p.evaluate(async () => { const g = () => { HL.drawMinimap(); const c = document.getElementById('mmap'); return c.getContext('2d').getImageData(0, 0, c.width, c.height).data; }; const a = g(); HL.enterZone('field2', HL.ZONES.field2.start[0], HL.ZONES.field2.start[1]); await new Promise(r => setTimeout(r, 1500)); const b = g(); let d = 0; for (let i = 0; i < a.length; i += 4) d += Math.abs(a[i] - b[i]) > 40; return d / (a.length / 4); });
     rec(dev + ': เปลี่ยนโซนแล้วมินิแมพเปลี่ยนตาม', zoneSw > .3, Math.round(zoneSw * 100) + '% ของพิกเซลเปลี่ยน');
     const mon = await p.evaluate(async () => { await new Promise(r => setTimeout(r, 300)); HL.drawMinimap(); const c = document.getElementById('mmap'), d = c.getContext('2d').getImageData(0, 0, c.width, c.height).data; let n = 0; for (let i = 0; i < d.length; i += 4) if (d[i] > 230 && d[i + 1] < 110 && d[i + 2] < 110) n++; return { mons: HL.mons.length, red: n }; });
