@@ -9,6 +9,7 @@
 - `CFG.stats.used` เปลี่ยนความหมายเป็น "แต้มที่จ่ายไปแล้ว (หลังคิดราคา)" จึงส่งผลกับแต้มคงเหลือ การรีเซ็ต และการตัดข้อมูลที่เกินแต้มโดยอัตโนมัติ
 - ไฟล์: `game/index.html` (CFG.stats: stepCost, spent, used, costUp, affordable · statUpLocal · ปุ่มในหน้าต่างสถานะ) · `server/sim.js` (statOp 'up') · `shared/world.js` (สร้างใหม่ด้วย `node tools/extract-shared.js`) · `tools/sim-test.js` (บล็อก V2-R110 8 ข้อ) · `tools/smoke-test.js` (VIT 10 + AGI 2 แทนการลงตามแต้มเหลือ)
 - ทดสอบ: sim-test 154/154 · mp-test 31/31 · smoke 154/154 · online 104/104 · หน้าต่างสถานะ 390px ไม่ล้นแนวนอน ไม่มี error
+- ชุด UI 17 ชุด (mp, bounty, bounty-layout, quest, dash, sim, shop, enh, class-weapon, smoke, online, idle, splash-login, attack-timing, attack-sync-browser, fullmap, minimap): exit 0 ทั้ง 17 ชุด
 - ยังค้าง: ยังไม่มีป้ายบอกราคาแต้มถัดไปในหน้าต่างสถานะ (ผู้เล่นจะเห็นว่า +1 ราคา 2 เมื่อค่าถึง 10 โดยไม่มีคำอธิบาย) รอเจ้าของตัดสิน
 
 ## V2-R109 — 2026-12-06 (คำตอบเจ้าของ: เลเวล 2–50 ได้ 5 แต้มต่อเลเวล · เลเวล 51–100 ได้ 10 แต้มต่อเลเวล)
