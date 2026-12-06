@@ -97,7 +97,7 @@ function createSim({ rand = Math.random } = {}) {
   function statOp(p, op, k, n) {
     if (op === 'reset') {
       if (!CFG.stats.used(p.c.st)) return 'invalid'; // ไม่มีแต้มที่ลงไว้: ไม่รีเซ็ตและไม่หักเงิน
-      const cost = p.c.lv > CFG.stats.reset.freeLv ? CFG.stats.reset.gold : 0; // ถึงเลเวล 50 รีเซ็ตฟรี สูงกว่านั้นหักเงิน (V2-R107)
+      const cost = p.c.lv > CFG.stats.reset.freeLv ? CFG.stats.reset.gold : 0; // ถึงเลเวล 50 รีเซ็ตฟรี สูงกว่านั้นหักเงิน (V2-R108)
       if ((p.c.gold || 0) < cost) return 'no-gold';
       if (cost) { p.c.gold -= cost; p.bagDirty = true; }
       p.c.st = CFG.stats.clean({}); stats(p); p.skDirty = true; p.dirty = true; return 'ok';
@@ -585,7 +585,7 @@ function createSim({ rand = Math.random } = {}) {
     p.cd[key] = now + sk.cd * Math.max(.5, 1 - B.cdr); p.castUntil = now + sk.poseT;
     // ค่าที่ใช้จริงของท่านี้ = ค่าใน CFG ปรับด้วยโบนัสสกิลติดตัว
     const eff = Object.assign({}, sk);
-    if (key !== 'b' && eff.mult) eff.mult = sk.mult * (1 + B.skillDmg) * (1 + (p.matk || 0) / Math.max(1, p.atk)); // พลังเวทบวกเข้าดาเมจสกิล: ดาเมจเป็นเชิงเส้นกับ ATK จึงเท่ากับ (ATK+พลังเวท)×ค่าท่า (V2-R107)
+    if (key !== 'b' && eff.mult) eff.mult = sk.mult * (1 + B.skillDmg) * (1 + (p.matk || 0) / Math.max(1, p.atk)); // พลังเวทบวกเข้าดาเมจสกิล: ดาเมจเป็นเชิงเส้นกับ ATK จึงเท่ากับ (ATK+พลังเวท)×ค่าท่า (V2-R108)
     for (const k of ['dur', 'markDur']) if (eff[k]) eff[k] = sk[k] * (1 + B.dur);
     if (eff.radius) eff.radius = sk.radius * (1 + B.radius);
     if (sk.shape === 'circle') eff.range = sk.range * (1 + B.radius);

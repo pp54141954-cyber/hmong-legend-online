@@ -1,6 +1,6 @@
 # ประวัติเวอร์ชัน
 
-## V2-R107 — 2026-12-06 (คำตอบเจ้าของ: พลังโจมตีเวทขึ้นกับสติปัญญา · แต้มสูงสุด 100 · รีเซ็ตฟรีถึงเลเวล 50)
+## V2-R108 — 2026-12-06 (คำตอบเจ้าของ: พลังโจมตีเวทขึ้นกับสติปัญญา · แต้มสูงสุด 100 · รีเซ็ตฟรีถึงเลเวล 50)
 
 - เจ้าของตอบ "พลังโจมตีเวทขึ้นกับค่าสติปัญญา": INT 1 แต้ม = **พลังเวท +1** (`CFG.stats.bonus` → `matk`) · พาสซีฟ "พลังโจมตีเวท" +2% ต่อระดับ คูณพลังเวท (`BONUS_KEYS` → `matkPct`)
   - ผลกับ**ท่าสกิลทุกท่า** เท่านั้น ไม่กระทบการโจมตีปกติ (key `b`): เซิร์ฟเวอร์คูณค่าท่าด้วย `(1 + พลังเวท/ATK)` · ออฟไลน์ทำแบบเดียวกันใน `startCast` · ดาเมจเป็นเชิงเส้นกับ ATK จึงเท่ากับ (ATK+พลังเวท)×ค่าท่า
@@ -11,9 +11,16 @@
   - เซิร์ฟเวอร์: เงินไม่พอ → `no-gold` · ไม่มีแต้มที่ลงไว้ → `invalid` (ไม่หักเงิน) · ปุ่มแสดง "รีเซ็ตแต้ม · ฟรี" หรือ "· 10,000 เงิน" และปิดเมื่อเงินไม่พอ · ออฟไลน์ไม่มีเงิน จึงรีเซ็ตเหนือเลเวล 50 ไม่ได้
   - ข้อความ deny ของค่าสเตตัสในหน้าเกม (`STAT_MSG`)
 - ยังไม่ได้เจ้าของตอบตรง ๆ: กติกาขั้น "ต่อไป X แต้ม" — คงเป็นเส้นตรง 1 แต้ม = 1 ระดับ (ตีความจากคำตอบ "จำกัดที่ 100")
-- ไฟล์: `game/index.html` (CFG.stats, bonus, recalc, startCast, statResetLocal, renderStat, STAT_MSG, deny) · `server/sim.js` (BONUS_KEYS, skillBonus, stats, statOp reset, castSkill) → `node tools/extract-shared.js` → `shared/world.js` · `tools/sim-test.js` (บล็อก V2-R106 และเพดาน 100)
+- ไฟล์: `game/index.html` (CFG.stats, bonus, recalc, startCast, statResetLocal, renderStat, STAT_MSG, deny) · `server/sim.js` (BONUS_KEYS, skillBonus, stats, statOp reset, castSkill) → `node tools/extract-shared.js` → `shared/world.js` · `tools/sim-test.js` (บล็อก V2-R108 และเพดาน 100)
 - ทดสอบ: `tools/sim-test.js` 145/145 (เดิม 133 + เพิ่ม 12) · `tools/mp-test.js` 31/31 · Playwright 390px: หน้าต่างสถานะมี "พลังเวท" และปุ่มรีเซ็ต ไม่มี error · ตรวจปุ่มเลเวล 51 ออฟไลน์: "· 10,000 เงิน" ปิดใช้งาน
 - คำเตือนสมดุล (ค่าชั่วคราว): INT ให้ MP +2 และพลังเวท +1 ต่อแต้มพร้อมกัน · DEX +0.5% ดาเมจคริติคอลต่อแต้ม — รอเจ้าของดูสมดุล
+
+## V2-R107 — 2026-12-06 (ใส่ป่าดิบชื้นฤดูร้อนแบบทุ่งกว้างลงเกม)
+
+- เจ้าของอนุมัติ → สำรอง `game/versions/r106-before-rainforest-open.html` → `python3 tools/install_open_zone.py rainforest && node tools/extract-shared.js`
+- ทดสอบเกมจริง 22 ชุด ผ่านทั้งหมด: open-zone rainforest 9/9 · bamboo 8/8 · field2 14/14 · sim 133/133 · mp 31/31 · bounty 21/21 · bounty-layout 12/12 · quest 24/24 · dash 26/26 · shop 16/16 · enh 60/60 · class-weapon 12/12 · smoke 154/154 · online 104/104 · idle 6/6 · splash-login 7/7 · attack-timing 6/6 · attack-sync-browser 10/10 · fullmap 9/9 · minimap 13/13 · chat 29/29 · occlusion 9/9
+- smoke รอบแรก 153/154: ข้อ "คืนพระจันทร์สีเลือด จอแดงขึ้น" วัดด้วย R−B แต่หญ้าใหม่สีเหลืองเขียวสดแทบไม่มีสีฟ้า → ตรวจด้วยภาพจริงว่าจอแดงขึ้นจริง (`docs/evidence/rainforest_bloodmoon_r107.png` ซ้าย = กลางวัน ขวา = คืนเลือด) → เปลี่ยนเป็นวัดสัดส่วนสีแดง R/(R+G+B): กลางวัน 0.417 → คืนเลือด 0.476 · รันใหม่ 154/154
+- ยอดเขาฤดูหนาว: Canva สร้างภาพไม่ได้ — "เครดิตหมด" (ทั้งสร้างภาพและสร้างดีไซน์) · รอเจ้าของเลือกทางต่อ
 
 ## V2-R106 — 2026-12-06 (ใส่ป่าไผ่แบบทุ่งกว้างลงเกม + แผนธีม 4 ฤดู/4 ธาตุ)
 

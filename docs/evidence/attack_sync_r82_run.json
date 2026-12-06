@@ -8,7 +8,7 @@
    "dir": "S",
    "ret": true,
    "P": 0.22,
-   "relDevMs": 1.3,
+   "relDevMs": 1.4,
    "path": "drawAtk4",
    "mode": "sword",
    "strike": {
@@ -73,7 +73,7 @@
    "dir": "S",
    "ret": "ok",
    "P": 0.4,
-   "relDevMs": 9.9,
+   "relDevMs": 10,
    "path": "drawAtk4",
    "mode": "sword",
    "strike": {
@@ -96,7 +96,7 @@
    "dir": "S",
    "ret": "ok",
    "P": 0.45,
-   "relDevMs": 13.2,
+   "relDevMs": 13.4,
    "path": "drawAtk4",
    "mode": "sword",
    "strike": {
@@ -131,7 +131,7 @@
    "dir": "S",
    "ret": "ok",
    "P": 0.5,
-   "relDevMs": 0,
+   "relDevMs": 16.7,
    "path": "drawAtk4",
    "mode": "sword",
    "strike": {
@@ -181,7 +181,7 @@
    "dir": "S",
    "ret": "ok",
    "P": 0.3,
-   "relDevMs": 3.3,
+   "relDevMs": 3.4,
    "path": "drawAtk4",
    "mode": "sword",
    "strike": {
@@ -256,7 +256,7 @@
    "dir": "S",
    "ret": true,
    "P": 0.22,
-   "relDevMs": 1.4,
+   "relDevMs": 1.3,
    "path": "drawAtk4",
    "mode": "b5",
    "strike": {
@@ -298,7 +298,7 @@
    "dir": "S",
    "ret": "ok",
    "P": 0.3,
-   "relDevMs": 3.4,
+   "relDevMs": 3.3,
    "path": "drawAtk4",
    "mode": "s5",
    "strike": {
@@ -331,7 +331,7 @@
    "dir": "S",
    "ret": "ok",
    "P": 0.4,
-   "relDevMs": 9.9,
+   "relDevMs": 10,
    "path": "drawAtk4",
    "mode": "s5",
    "strike": {
@@ -354,7 +354,7 @@
    "dir": "S",
    "ret": "ok",
    "P": 0.45,
-   "relDevMs": 13.3,
+   "relDevMs": 13.4,
    "path": "drawAtk4",
    "mode": "s5",
    "strike": {
@@ -515,7 +515,7 @@
    "dir": "S",
    "ret": "ok",
    "P": 0.3,
-   "relDevMs": 3.5,
+   "relDevMs": 3.4,
    "path": "drawAtk4",
    "mode": "sword",
    "strike": {
@@ -538,7 +538,7 @@
    "dir": "S",
    "ret": "ok",
    "P": 0.3,
-   "relDevMs": 3.4,
+   "relDevMs": 3.3,
    "path": "drawAtk4",
    "mode": "sword",
    "strike": {
@@ -561,7 +561,7 @@
    "dir": "S",
    "ret": "ok",
    "P": 0.4,
-   "relDevMs": 26.7,
+   "relDevMs": 10,
    "path": "drawAtk4",
    "mode": "sword",
    "strike": {
@@ -613,7 +613,7 @@
    "dir": "S",
    "ret": "ok",
    "P": 0.5,
-   "relDevMs": 16.6,
+   "relDevMs": 0,
    "path": "drawAtk4",
    "mode": "sword",
    "strike": {
@@ -636,7 +636,7 @@
    "dir": "S",
    "ret": "ok",
    "P": 0.45,
-   "relDevMs": 13.3,
+   "relDevMs": 13.2,
    "path": "drawAtk4",
    "mode": "sword",
    "strike": {
@@ -663,7 +663,7 @@
    "dir": "S",
    "ret": "ok",
    "P": 0.3,
-   "relDevMs": 3.2,
+   "relDevMs": 3.4,
    "path": "drawAtk4",
    "mode": "sword",
    "strike": {
@@ -686,7 +686,7 @@
    "dir": "S",
    "ret": "ok",
    "P": 0.35,
-   "relDevMs": 23.3,
+   "relDevMs": 6.7,
    "path": "drawAtk4",
    "mode": "sword",
    "strike": {
@@ -752,7 +752,7 @@
    "dir": "S",
    "ret": "ok",
    "P": 0.3,
-   "relDevMs": 3.4,
+   "relDevMs": 3.3,
    "path": "drawAtk4",
    "mode": "bow",
    "strike": {
@@ -824,7 +824,7 @@
    "dir": "S",
    "ret": "ok",
    "P": 0.45,
-   "relDevMs": 13.4,
+   "relDevMs": 13.3,
    "path": "drawAtk4",
    "mode": "bow",
    "strike": {
@@ -880,7 +880,7 @@
    "dir": "S",
    "ret": "ok",
    "P": 0.45,
-   "relDevMs": 13.2,
+   "relDevMs": 13.4,
    "path": "drawAtk4",
    "mode": "bow",
    "strike": {
@@ -916,7 +916,7 @@
    "dir": "S",
    "ret": "ok",
    "P": 0.3,
-   "relDevMs": 3.3,
+   "relDevMs": 3.4,
    "path": "drawAtk4",
    "mode": "bow",
    "strike": {
@@ -964,7 +964,7 @@
    "dir": "S",
    "ret": "ok",
    "P": 0.55,
-   "relDevMs": 3.2,
+   "relDevMs": 3.3,
    "path": "drawAtk4",
    "mode": "bow",
    "strike": {
@@ -1006,7 +1006,7 @@
    "dir": "S",
    "ret": true,
    "P": 0.25,
-   "relDevMs": 0,
+   "relDevMs": 16.6,
    "path": "drawAtk4",
    "mode": "sword",
    "strike": {
@@ -1025,7 +1025,7 @@
    "dir": "S",
    "ret": "ok",
    "P": 0.3,
-   "relDevMs": 3.2,
+   "relDevMs": 3.4,
    "path": "drawAtk4",
    "mode": "sword",
    "strike": {
@@ -1048,7 +1048,7 @@
    "dir": "S",
    "ret": "ok",
    "P": 0.3,
-   "relDevMs": 3.3,
+   "relDevMs": 3.4,
    "path": "drawAtk4",
    "mode": "sword",
    "strike": {
@@ -1071,7 +1071,7 @@
    "dir": "S",
    "ret": "ok",
    "P": 0.4,
-   "relDevMs": 9.9,
+   "relDevMs": 10,
    "path": "drawAtk4",
    "mode": "sword",
    "strike": {
@@ -1117,7 +1117,7 @@
    "dir": "S",
    "ret": "ok",
    "P": 0.5,
-   "relDevMs": 33.2,
+   "relDevMs": 0,
    "path": "drawAtk4",
    "mode": "sword",
    "strike": {
@@ -1163,7 +1163,7 @@
    "dir": "S",
    "ret": "ok",
    "P": 0.3,
-   "relDevMs": 3.4,
+   "relDevMs": 3.3,
    "path": "drawAtk4",
    "mode": "sword",
    "strike": {
@@ -1186,7 +1186,7 @@
    "dir": "S",
    "ret": "ok",
    "P": 0.35,
-   "relDevMs": 6.7,
+   "relDevMs": 6.8,
    "path": "drawAtk4",
    "mode": "sword",
    "strike": {
@@ -1209,7 +1209,7 @@
    "dir": "S",
    "ret": "ok",
    "P": 0.55,
-   "relDevMs": 3.3,
+   "relDevMs": 19.9,
    "path": "drawAtk4",
    "mode": "sword",
    "strike": {
@@ -1255,7 +1255,7 @@
    "dir": "S",
    "ret": "ok",
    "P": 0.3,
-   "relDevMs": 3.3,
+   "relDevMs": 3.2,
    "path": "drawAtk4",
    "mode": "sword",
    "strike": {
@@ -1324,7 +1324,7 @@
    "dir": "S",
    "ret": "ok",
    "P": 0.45,
-   "relDevMs": 13.4,
+   "relDevMs": 13.3,
    "path": "drawAtk4",
    "mode": "sword",
    "strike": {
@@ -1347,7 +1347,7 @@
    "dir": "S",
    "ret": "ok",
    "P": 0.5,
-   "relDevMs": 0,
+   "relDevMs": 0.1,
    "path": "drawAtk4",
    "mode": "sword",
    "strike": {
@@ -1416,7 +1416,7 @@
    "dir": "S",
    "ret": "ok",
    "P": 0.35,
-   "relDevMs": 6.7,
+   "relDevMs": 6.6,
    "path": "drawAtk4",
    "mode": "sword",
    "strike": {
@@ -1439,7 +1439,7 @@
    "dir": "S",
    "ret": "ok",
    "P": 0.55,
-   "relDevMs": 3.2,
+   "relDevMs": 3.3,
    "path": "drawAtk4",
    "mode": "sword",
    "strike": {
@@ -1462,7 +1462,7 @@
    "dir": "S",
    "ret": true,
    "P": 0.25,
-   "relDevMs": 16.5,
+   "relDevMs": 0,
    "path": "drawAtk4",
    "mode": "sword",
    "strike": {
@@ -1481,7 +1481,7 @@
    "dir": "S",
    "ret": "ok",
    "P": 0.3,
-   "relDevMs": 3.3,
+   "relDevMs": 3.2,
    "path": "drawAtk4",
    "mode": "sword",
    "strike": {
@@ -1527,7 +1527,7 @@
    "dir": "S",
    "ret": "ok",
    "P": 0.4,
-   "relDevMs": 10,
+   "relDevMs": 9.9,
    "path": "drawAtk4",
    "mode": "sword",
    "strike": {
@@ -1558,7 +1558,7 @@
    "dir": "S",
    "ret": "ok",
    "P": 0.45,
-   "relDevMs": 13.3,
+   "relDevMs": 13.4,
    "path": "drawAtk4",
    "mode": "sword",
    "strike": {
@@ -1585,7 +1585,7 @@
    "dir": "S",
    "ret": "ok",
    "P": 0.5,
-   "relDevMs": 16.6,
+   "relDevMs": 0,
    "path": "drawAtk4",
    "mode": "sword",
    "strike": {
@@ -1641,7 +1641,7 @@
    "dir": "S",
    "ret": "ok",
    "P": 0.3,
-   "relDevMs": 3.3,
+   "relDevMs": 3.4,
    "path": "drawAtk4",
    "mode": "sword",
    "strike": {
@@ -1687,7 +1687,7 @@
    "dir": "S",
    "ret": "ok",
    "P": 0.55,
-   "relDevMs": 3.3,
+   "relDevMs": 3.4,
    "path": "drawAtk4",
    "mode": "sword",
    "strike": {
@@ -1714,7 +1714,7 @@
    "dir": "S",
    "ret": true,
    "P": 0.25,
-   "relDevMs": 0,
+   "relDevMs": 16.7,
    "path": "drawAtk4",
    "mode": "sword",
    "strike": {
@@ -1733,7 +1733,7 @@
    "dir": "S",
    "ret": "ok",
    "P": 0.3,
-   "relDevMs": 3.4,
+   "relDevMs": 3.3,
    "path": "drawAtk4",
    "mode": "sword",
    "strike": {
@@ -1783,7 +1783,7 @@
    "dir": "S",
    "ret": "ok",
    "P": 0.4,
-   "relDevMs": 10,
+   "relDevMs": 9.9,
    "path": "drawAtk4",
    "mode": "sword",
    "strike": {
@@ -1870,7 +1870,7 @@
    "dir": "S",
    "ret": "ok",
    "P": 0.45,
-   "relDevMs": 13.3,
+   "relDevMs": 13.4,
    "path": "drawAtk4",
    "mode": "sword",
    "strike": {
@@ -1893,7 +1893,7 @@
    "dir": "S",
    "ret": "ok",
    "P": 0.3,
-   "relDevMs": 3.2,
+   "relDevMs": 3.3,
    "path": "drawAtk4",
    "mode": "sword",
    "strike": {
@@ -1916,7 +1916,7 @@
    "dir": "S",
    "ret": "ok",
    "P": 0.35,
-   "relDevMs": 6.6,
+   "relDevMs": 6.7,
    "path": "drawAtk4",
    "mode": "sword",
    "strike": {
@@ -1943,7 +1943,7 @@
    "dir": "S",
    "ret": "ok",
    "P": 0.55,
-   "relDevMs": 3.2,
+   "relDevMs": 3.3,
    "path": "drawAtk4",
    "mode": "sword",
    "strike": {
@@ -1989,7 +1989,7 @@
    "dir": "E",
    "ret": "ok",
    "P": 0.3,
-   "relDevMs": 3.4,
+   "relDevMs": 3.3,
    "path": "drawAtk4",
    "mode": "sword",
    "strike": {
@@ -2035,7 +2035,7 @@
    "dir": "E",
    "ret": "ok",
    "P": 0.4,
-   "relDevMs": 9.9,
+   "relDevMs": 10,
    "path": "drawAtk4",
    "mode": "sword",
    "strike": {
@@ -2058,7 +2058,7 @@
    "dir": "E",
    "ret": "ok",
    "P": 0.45,
-   "relDevMs": 13.4,
+   "relDevMs": 13.3,
    "path": "drawAtk4",
    "mode": "sword",
    "strike": {
@@ -2120,7 +2120,7 @@
    "dir": "E",
    "ret": "ok",
    "P": 0.45,
-   "relDevMs": 13.3,
+   "relDevMs": 29.9,
    "path": "drawAtk4",
    "mode": "sword",
    "strike": {
@@ -2166,7 +2166,7 @@
    "dir": "E",
    "ret": "ok",
    "P": 0.35,
-   "relDevMs": 6.7,
+   "relDevMs": 6.6,
    "path": "drawAtk4",
    "mode": "sword",
    "strike": {
@@ -2189,7 +2189,7 @@
    "dir": "E",
    "ret": "ok",
    "P": 0.55,
-   "relDevMs": 3.4,
+   "relDevMs": 3.3,
    "path": "drawAtk4",
    "mode": "sword",
    "strike": {
@@ -2237,7 +2237,7 @@
    "dir": "E",
    "ret": "ok",
    "P": 0.3,
-   "relDevMs": 3.3,
+   "relDevMs": 3.4,
    "path": "drawAtk4",
    "mode": "s5",
    "strike": {
@@ -2260,7 +2260,7 @@
    "dir": "E",
    "ret": "ok",
    "P": 0.3,
-   "relDevMs": 19.9,
+   "relDevMs": 3.3,
    "path": "drawAtk4",
    "mode": "s5",
    "strike": {
@@ -2293,7 +2293,7 @@
    "dir": "E",
    "ret": "ok",
    "P": 0.4,
-   "relDevMs": 10,
+   "relDevMs": 9.9,
    "path": "drawAtk4",
    "mode": "s5",
    "strike": {
@@ -2389,7 +2389,7 @@
    "dir": "E",
    "ret": "ok",
    "P": 0.3,
-   "relDevMs": 3.3,
+   "relDevMs": 3.2,
    "path": "drawAtk4",
    "mode": "s5",
    "strike": {
@@ -2408,251 +2408,15 @@
   },
   {
    "cls": "นักสู้",
-   "key": 10,
-   "dir": "E",
-   "ret": "ok",
-   "P": 0.35,
-   "relDevMs": 6.6,
-   "path": "drawAtk4",
-   "mode": "s5",
-   "strike": {
-    "fiPost": 4,
-    "ok": true
-   },
-   "delays": {
-    "got": [],
-    "exp": []
-   },
-   "chart": {
-    "fk": "cchart",
-    "T": 0.735,
-    "a": 0.21
-   }
-  },
-  {
-   "cls": "นักสู้",
-   "key": 11,
-   "dir": "E",
-   "ret": "ok",
-   "P": 0.55,
-   "relDevMs": 3.4,
-   "path": "drawAtk4",
-   "mode": "s5",
-   "strike": {
-    "fiPost": 4,
-    "ok": true
-   },
-   "delays": {
-    "got": [],
-    "exp": []
-   },
-   "chart": {
-    "fk": "cchart",
-    "T": 0.855,
-    "a": 0.33
-   }
-  },
-  {
-   "cls": "นักฆ่า",
-   "key": "b",
-   "dir": "E",
-   "ret": true,
-   "P": 0.22,
-   "relDevMs": 1.4,
-   "path": "drawAtk4",
-   "mode": "sword",
-   "strike": {
-    "fiPost": 2,
-    "ok": true
-   },
-   "delays": {
-    "got": [],
-    "exp": []
-   },
-   "chart": null
-  },
-  {
-   "cls": "นักฆ่า",
-   "key": 3,
-   "dir": "E",
-   "ret": "ok",
-   "P": 0.3,
-   "relDevMs": 3.3,
-   "path": "drawAtk4",
-   "mode": "sword",
-   "strike": {
-    "fiPost": 2,
-    "ok": true
-   },
-   "delays": {
-    "got": [],
-    "exp": []
-   },
-   "chart": {
-    "fk": "cchart",
-    "T": 0.7050000000000001,
-    "a": 0.18
-   }
-  },
-  {
-   "cls": "นักฆ่า",
-   "key": 4,
-   "dir": "E",
-   "ret": "ok",
-   "P": 0.3,
-   "relDevMs": 3.3,
-   "path": "drawAtk4",
-   "mode": "sword",
-   "strike": {
-    "fiPost": 2,
-    "ok": true
-   },
-   "delays": {
-    "got": [],
-    "exp": []
-   },
-   "chart": {
-    "fk": "cchart",
-    "T": 0.7050000000000001,
-    "a": 0.18
-   }
-  },
-  {
-   "cls": "นักฆ่า",
-   "key": 5,
-   "dir": "E",
-   "ret": "ok",
-   "P": 0.4,
-   "relDevMs": 10.1,
-   "path": "drawAtk4",
-   "mode": "sword",
-   "strike": {
-    "fiPost": 2,
-    "ok": true
-   },
-   "delays": {
-    "got": [
-     0.15,
-     0.3
-    ],
-    "exp": [
-     0.15,
-     0.3
-    ]
-   },
-   "chart": {
-    "fk": "cchart",
-    "T": 0.765,
-    "a": 0.24
-   }
-  },
-  {
-   "cls": "นักฆ่า",
-   "key": 6,
-   "dir": "E",
-   "ret": "ok",
-   "P": 0.45,
-   "relDevMs": 13.3,
-   "path": "drawAtk4",
-   "mode": "sword",
-   "strike": {
-    "fiPost": 2,
-    "ok": true
-   },
-   "delays": {
-    "got": [],
-    "exp": []
-   },
-   "chart": {
-    "fk": "cchart",
-    "T": 0.795,
-    "a": 0.27
-   }
-  },
-  {
-   "cls": "นักฆ่า",
-   "key": 7,
-   "dir": "E",
-   "ret": "ok",
-   "P": 0.5,
-   "relDevMs": 16.6,
-   "path": "drawAtk4",
-   "mode": "sword",
-   "strike": {
-    "fiPost": 2,
-    "ok": true
-   },
-   "delays": {
-    "got": [],
-    "exp": []
-   },
-   "chart": {
-    "fk": "cchart",
-    "T": 0.825,
-    "a": 0.3
-   }
-  },
-  {
-   "cls": "นักฆ่า",
-   "key": 8,
-   "dir": "E",
-   "ret": "ok",
-   "P": 0.45,
-   "relDevMs": 13.3,
-   "path": "drawAtk4",
-   "mode": "sword",
-   "strike": {
-    "fiPost": 2,
-    "ok": true
-   },
-   "delays": {
-    "got": [
-     0.3
-    ],
-    "exp": [
-     0.3
-    ]
-   },
-   "chart": {
-    "fk": "cchart",
-    "T": 1.0950000000000002,
-    "a": 0.5700000000000001
-   }
-  },
-  {
-   "cls": "นักฆ่า",
-   "key": 9,
-   "dir": "E",
-   "ret": "ok",
-   "P": 0.3,
-   "relDevMs": 3.3,
-   "path": "drawAtk4",
-   "mode": "sword",
-   "strike": {
-    "fiPost": 2,
-    "ok": true
-   },
-   "delays": {
-    "got": [],
-    "exp": []
-   },
-   "chart": {
-    "fk": "cchart",
-    "T": 0.7050000000000001,
-    "a": 0.18
-   }
-  },
-  {
-   "cls": "นักฆ่า",
    "key": 10,
    "dir": "E",
    "ret": "ok",
    "P": 0.35,
    "relDevMs": 6.7,
    "path": "drawAtk4",
-   "mode": "sword",
+   "mode": "s5",
    "strike": {
-    "fiPost": 2,
+    "fiPost": 4,
     "ok": true
    },
    "delays": {
@@ -2666,16 +2430,16 @@
    }
   },
   {
-   "cls": "นักฆ่า",
+   "cls": "นักสู้",
    "key": 11,
    "dir": "E",
    "ret": "ok",
    "P": 0.55,
-   "relDevMs": 3.2,
+   "relDevMs": 3.3,
    "path": "drawAtk4",
-   "mode": "sword",
+   "mode": "s5",
    "strike": {
-    "fiPost": 2,
+    "fiPost": 4,
     "ok": true
    },
    "delays": {
@@ -2689,286 +2453,12 @@
    }
   },
   {
-   "cls": "นักธนู",
+   "cls": "นักฆ่า",
    "key": "b",
    "dir": "E",
    "ret": true,
    "P": 0.22,
-   "relDevMs": 1.4,
-   "path": "drawAtk4",
-   "mode": "bow",
-   "strike": {
-    "fiPre": 1,
-    "fiPost": 2,
-    "ok": true
-   },
-   "delays": {
-    "got": [],
-    "exp": []
-   },
-   "chart": null
-  },
-  {
-   "cls": "นักธนู",
-   "key": 3,
-   "dir": "E",
-   "ret": "ok",
-   "P": 0.3,
-   "relDevMs": 3.4,
-   "path": "drawAtk4",
-   "mode": "bow",
-   "strike": {
-    "fiPre": 1,
-    "fiPost": 2,
-    "ok": true
-   },
-   "delays": {
-    "got": [],
-    "exp": []
-   },
-   "chart": {
-    "fk": "cchart",
-    "T": 0.7050000000000001,
-    "a": 0.18
-   }
-  },
-  {
-   "cls": "นักธนู",
-   "key": 4,
-   "dir": "E",
-   "ret": "ok",
-   "P": 0.3,
-   "relDevMs": 3.3,
-   "path": "drawAtk4",
-   "mode": "bow",
-   "strike": {
-    "fiPre": 1,
-    "fiPost": 2,
-    "ok": true
-   },
-   "delays": {
-    "got": [],
-    "exp": []
-   },
-   "chart": {
-    "fk": "cchart",
-    "T": 0.7050000000000001,
-    "a": 0.18
-   }
-  },
-  {
-   "cls": "นักธนู",
-   "key": 5,
-   "dir": "E",
-   "ret": "ok",
-   "P": 0.4,
-   "relDevMs": 10,
-   "path": "drawAtk4",
-   "mode": "bow",
-   "strike": {
-    "fiPre": 1,
-    "fiPost": 2,
-    "ok": true
-   },
-   "delays": {
-    "got": [],
-    "exp": []
-   },
-   "chart": {
-    "fk": "cchart",
-    "T": 0.765,
-    "a": 0.24
-   }
-  },
-  {
-   "cls": "นักธนู",
-   "key": 6,
-   "dir": "E",
-   "ret": "ok",
-   "P": 0.45,
-   "relDevMs": 13.3,
-   "path": "drawAtk4",
-   "mode": "bow",
-   "strike": {
-    "fiPre": 1,
-    "fiPost": 2,
-    "ok": true
-   },
-   "delays": {
-    "got": [
-     0.35
-    ],
-    "exp": [
-     0.35
-    ]
-   },
-   "chart": {
-    "fk": "cchart",
-    "T": 1.145,
-    "a": 0.62
-   }
-  },
-  {
-   "cls": "นักธนู",
-   "key": 7,
-   "dir": "E",
-   "ret": "ok",
-   "P": 0.5,
-   "relDevMs": 16.6,
-   "path": "drawAtk4",
-   "mode": "bow",
-   "strike": {
-    "fiPre": 1,
-    "fiPost": 2,
-    "ok": true
-   },
-   "delays": {
-    "got": [
-     0.45
-    ],
-    "exp": [
-     0.45
-    ]
-   },
-   "chart": {
-    "fk": "cchart",
-    "T": 1.275,
-    "a": 0.75
-   }
-  },
-  {
-   "cls": "นักธนู",
-   "key": 8,
-   "dir": "E",
-   "ret": "ok",
-   "P": 0.45,
-   "relDevMs": 13.4,
-   "path": "drawAtk4",
-   "mode": "bow",
-   "strike": {
-    "fiPre": 1,
-    "fiPost": 2,
-    "ok": true
-   },
-   "delays": {
-    "got": [
-     0.08,
-     0.17,
-     0.26,
-     0.35,
-     0.44
-    ],
-    "exp": [
-     0.08,
-     0.17,
-     0.26,
-     0.35,
-     0.44
-    ]
-   },
-   "chart": {
-    "fk": "cchart",
-    "T": 0.875,
-    "a": 0.35000000000000003
-   }
-  },
-  {
-   "cls": "นักธนู",
-   "key": 9,
-   "dir": "E",
-   "ret": "ok",
-   "P": 0.3,
-   "relDevMs": 3.3,
-   "path": "drawAtk4",
-   "mode": "bow",
-   "strike": {
-    "fiPre": 1,
-    "fiPost": 2,
-    "ok": true
-   },
-   "delays": {
-    "got": [],
-    "exp": []
-   },
-   "chart": {
-    "fk": "cchart",
-    "T": 0.7050000000000001,
-    "a": 0.18
-   }
-  },
-  {
-   "cls": "นักธนู",
-   "key": 10,
-   "dir": "E",
-   "ret": "ok",
-   "P": 0.35,
-   "relDevMs": 6.6,
-   "path": "drawAtk4",
-   "mode": "bow",
-   "strike": {
-    "fiPre": 1,
-    "fiPost": 2,
-    "ok": true
-   },
-   "delays": {
-    "got": [],
-    "exp": []
-   },
-   "chart": {
-    "fk": "cchart",
-    "T": 0.735,
-    "a": 0.21
-   }
-  },
-  {
-   "cls": "นักธนู",
-   "key": 11,
-   "dir": "E",
-   "ret": "ok",
-   "P": 0.55,
-   "relDevMs": 3.3,
-   "path": "drawAtk4",
-   "mode": "bow",
-   "strike": {
-    "fiPre": 1,
-    "fiPost": 2,
-    "ok": true
-   },
-   "delays": {
-    "got": [
-     0.08,
-     0.17,
-     0.26,
-     0.35,
-     0.44,
-     0.53,
-     0.62,
-     0.71
-    ],
-    "exp": [
-     0.08,
-     0.17,
-     0.26,
-     0.35,
-     0.44,
-     0.53,
-     0.62,
-     0.71
-    ]
-   },
-   "chart": {
-    "fk": "cchart",
-    "T": 0.935,
-    "a": 0.41000000000000003
-   }
-  },
-  {
-   "cls": "ผู้รักษา",
-   "key": "b",
-   "dir": "E",
-   "ret": true,
-   "P": 0.25,
-   "relDevMs": 16.6,
+   "relDevMs": 1.2,
    "path": "drawAtk4",
    "mode": "sword",
    "strike": {
@@ -2982,7 +2472,7 @@
    "chart": null
   },
   {
-   "cls": "ผู้รักษา",
+   "cls": "นักฆ่า",
    "key": 3,
    "dir": "E",
    "ret": "ok",
@@ -3005,7 +2495,7 @@
    }
   },
   {
-   "cls": "ผู้รักษา",
+   "cls": "นักฆ่า",
    "key": 4,
    "dir": "E",
    "ret": "ok",
@@ -3028,7 +2518,7 @@
    }
   },
   {
-   "cls": "ผู้รักษา",
+   "cls": "นักฆ่า",
    "key": 5,
    "dir": "E",
    "ret": "ok",
@@ -3041,8 +2531,14 @@
     "ok": true
    },
    "delays": {
-    "got": [],
-    "exp": []
+    "got": [
+     0.15,
+     0.3
+    ],
+    "exp": [
+     0.15,
+     0.3
+    ]
    },
    "chart": {
     "fk": "cchart",
@@ -3051,7 +2547,7 @@
    }
   },
   {
-   "cls": "ผู้รักษา",
+   "cls": "นักฆ่า",
    "key": 6,
    "dir": "E",
    "ret": "ok",
@@ -3074,237 +2570,7 @@
    }
   },
   {
-   "cls": "ผู้รักษา",
-   "key": 7,
-   "dir": "E",
-   "ret": "ok",
-   "P": 0.5,
-   "relDevMs": 16.6,
-   "path": "drawAtk4",
-   "mode": "sword",
-   "strike": {
-    "fiPost": 2,
-    "ok": true
-   },
-   "delays": {
-    "got": [],
-    "exp": []
-   },
-   "chart": {
-    "fk": "cchart",
-    "T": 0.825,
-    "a": 0.3
-   }
-  },
-  {
-   "cls": "ผู้รักษา",
-   "key": 8,
-   "dir": "E",
-   "ret": "ok",
-   "P": 0.45,
-   "relDevMs": 13.2,
-   "path": "drawAtk4",
-   "mode": "sword",
-   "strike": {
-    "fiPost": 2,
-    "ok": true
-   },
-   "delays": {
-    "got": [],
-    "exp": []
-   },
-   "chart": {
-    "fk": "cchart",
-    "T": 0.795,
-    "a": 0.27
-   }
-  },
-  {
-   "cls": "ผู้รักษา",
-   "key": 9,
-   "dir": "E",
-   "ret": "ok",
-   "P": 0.3,
-   "relDevMs": 3.4,
-   "path": "drawAtk4",
-   "mode": "sword",
-   "strike": {
-    "fiPost": 2,
-    "ok": true
-   },
-   "delays": {
-    "got": [],
-    "exp": []
-   },
-   "chart": {
-    "fk": "cchart",
-    "T": 0.7050000000000001,
-    "a": 0.18
-   }
-  },
-  {
-   "cls": "ผู้รักษา",
-   "key": 10,
-   "dir": "E",
-   "ret": "ok",
-   "P": 0.35,
-   "relDevMs": 6.6,
-   "path": "drawAtk4",
-   "mode": "sword",
-   "strike": {
-    "fiPost": 2,
-    "ok": true
-   },
-   "delays": {
-    "got": [],
-    "exp": []
-   },
-   "chart": {
-    "fk": "cchart",
-    "T": 0.735,
-    "a": 0.21
-   }
-  },
-  {
-   "cls": "ผู้รักษา",
-   "key": 11,
-   "dir": "E",
-   "ret": "ok",
-   "P": 0.55,
-   "relDevMs": 3.3,
-   "path": "drawAtk4",
-   "mode": "sword",
-   "strike": {
-    "fiPost": 2,
-    "ok": true
-   },
-   "delays": {
-    "got": [
-     0.35
-    ],
-    "exp": [
-     0.35
-    ]
-   },
-   "chart": {
-    "fk": "cchart",
-    "T": 1.205,
-    "a": 0.6799999999999999
-   }
-  },
-  {
-   "cls": "ผู้พิทักษ์",
-   "key": "b",
-   "dir": "E",
-   "ret": true,
-   "P": 0.22,
-   "relDevMs": 1.3,
-   "path": "drawAtk4",
-   "mode": "sword",
-   "strike": {
-    "fiPost": 2,
-    "ok": true
-   },
-   "delays": {
-    "got": [],
-    "exp": []
-   },
-   "chart": null
-  },
-  {
-   "cls": "ผู้พิทักษ์",
-   "key": 3,
-   "dir": "E",
-   "ret": "ok",
-   "P": 0.3,
-   "relDevMs": 3.3,
-   "path": "drawAtk4",
-   "mode": "sword",
-   "strike": {
-    "fiPost": 2,
-    "ok": true
-   },
-   "delays": {
-    "got": [],
-    "exp": []
-   },
-   "chart": {
-    "fk": "cchart",
-    "T": 0.7050000000000001,
-    "a": 0.18
-   }
-  },
-  {
-   "cls": "ผู้พิทักษ์",
-   "key": 4,
-   "dir": "E",
-   "ret": "ok",
-   "P": 0.3,
-   "relDevMs": 20,
-   "path": "drawAtk4",
-   "mode": "sword",
-   "strike": {
-    "fiPost": 2,
-    "ok": true
-   },
-   "delays": {
-    "got": [],
-    "exp": []
-   },
-   "chart": {
-    "fk": "cchart",
-    "T": 0.7050000000000001,
-    "a": 0.18
-   }
-  },
-  {
-   "cls": "ผู้พิทักษ์",
-   "key": 5,
-   "dir": "E",
-   "ret": "ok",
-   "P": 0.4,
-   "relDevMs": 9.9,
-   "path": "drawAtk4",
-   "mode": "sword",
-   "strike": {
-    "fiPost": 2,
-    "ok": true
-   },
-   "delays": {
-    "got": [],
-    "exp": []
-   },
-   "chart": {
-    "fk": "cchart",
-    "T": 0.765,
-    "a": 0.24
-   }
-  },
-  {
-   "cls": "ผู้พิทักษ์",
-   "key": 6,
-   "dir": "E",
-   "ret": "ok",
-   "P": 0.45,
-   "relDevMs": 13.3,
-   "path": "drawAtk4",
-   "mode": "sword",
-   "strike": {
-    "fiPost": 2,
-    "ok": true
-   },
-   "delays": {
-    "got": [],
-    "exp": []
-   },
-   "chart": {
-    "fk": "cchart",
-    "T": 0.795,
-    "a": 0.27
-   }
-  },
-  {
-   "cls": "ผู้พิทักษ์",
+   "cls": "นักฆ่า",
    "key": 7,
    "dir": "E",
    "ret": "ok",
@@ -3327,12 +2593,12 @@
    }
   },
   {
-   "cls": "ผู้พิทักษ์",
+   "cls": "นักฆ่า",
    "key": 8,
    "dir": "E",
    "ret": "ok",
    "P": 0.45,
-   "relDevMs": 13.3,
+   "relDevMs": 13.4,
    "path": "drawAtk4",
    "mode": "sword",
    "strike": {
@@ -3340,17 +2606,21 @@
     "ok": true
    },
    "delays": {
-    "got": [],
-    "exp": []
+    "got": [
+     0.3
+    ],
+    "exp": [
+     0.3
+    ]
    },
    "chart": {
     "fk": "cchart",
-    "T": 0.795,
-    "a": 0.27
+    "T": 1.0950000000000002,
+    "a": 0.5700000000000001
    }
   },
   {
-   "cls": "ผู้พิทักษ์",
+   "cls": "นักฆ่า",
    "key": 9,
    "dir": "E",
    "ret": "ok",
@@ -3373,12 +2643,742 @@
    }
   },
   {
-   "cls": "ผู้พิทักษ์",
+   "cls": "นักฆ่า",
    "key": 10,
    "dir": "E",
    "ret": "ok",
    "P": 0.35,
    "relDevMs": 6.7,
+   "path": "drawAtk4",
+   "mode": "sword",
+   "strike": {
+    "fiPost": 2,
+    "ok": true
+   },
+   "delays": {
+    "got": [],
+    "exp": []
+   },
+   "chart": {
+    "fk": "cchart",
+    "T": 0.735,
+    "a": 0.21
+   }
+  },
+  {
+   "cls": "นักฆ่า",
+   "key": 11,
+   "dir": "E",
+   "ret": "ok",
+   "P": 0.55,
+   "relDevMs": 3.4,
+   "path": "drawAtk4",
+   "mode": "sword",
+   "strike": {
+    "fiPost": 2,
+    "ok": true
+   },
+   "delays": {
+    "got": [],
+    "exp": []
+   },
+   "chart": {
+    "fk": "cchart",
+    "T": 0.855,
+    "a": 0.33
+   }
+  },
+  {
+   "cls": "นักธนู",
+   "key": "b",
+   "dir": "E",
+   "ret": true,
+   "P": 0.22,
+   "relDevMs": 1.4,
+   "path": "drawAtk4",
+   "mode": "bow",
+   "strike": {
+    "fiPre": 1,
+    "fiPost": 2,
+    "ok": true
+   },
+   "delays": {
+    "got": [],
+    "exp": []
+   },
+   "chart": null
+  },
+  {
+   "cls": "นักธนู",
+   "key": 3,
+   "dir": "E",
+   "ret": "ok",
+   "P": 0.3,
+   "relDevMs": 3.3,
+   "path": "drawAtk4",
+   "mode": "bow",
+   "strike": {
+    "fiPre": 1,
+    "fiPost": 2,
+    "ok": true
+   },
+   "delays": {
+    "got": [],
+    "exp": []
+   },
+   "chart": {
+    "fk": "cchart",
+    "T": 0.7050000000000001,
+    "a": 0.18
+   }
+  },
+  {
+   "cls": "นักธนู",
+   "key": 4,
+   "dir": "E",
+   "ret": "ok",
+   "P": 0.3,
+   "relDevMs": 3.3,
+   "path": "drawAtk4",
+   "mode": "bow",
+   "strike": {
+    "fiPre": 1,
+    "fiPost": 2,
+    "ok": true
+   },
+   "delays": {
+    "got": [],
+    "exp": []
+   },
+   "chart": {
+    "fk": "cchart",
+    "T": 0.7050000000000001,
+    "a": 0.18
+   }
+  },
+  {
+   "cls": "นักธนู",
+   "key": 5,
+   "dir": "E",
+   "ret": "ok",
+   "P": 0.4,
+   "relDevMs": 9.9,
+   "path": "drawAtk4",
+   "mode": "bow",
+   "strike": {
+    "fiPre": 1,
+    "fiPost": 2,
+    "ok": true
+   },
+   "delays": {
+    "got": [],
+    "exp": []
+   },
+   "chart": {
+    "fk": "cchart",
+    "T": 0.765,
+    "a": 0.24
+   }
+  },
+  {
+   "cls": "นักธนู",
+   "key": 6,
+   "dir": "E",
+   "ret": "ok",
+   "P": 0.45,
+   "relDevMs": 13.3,
+   "path": "drawAtk4",
+   "mode": "bow",
+   "strike": {
+    "fiPre": 1,
+    "fiPost": 2,
+    "ok": true
+   },
+   "delays": {
+    "got": [
+     0.35
+    ],
+    "exp": [
+     0.35
+    ]
+   },
+   "chart": {
+    "fk": "cchart",
+    "T": 1.145,
+    "a": 0.62
+   }
+  },
+  {
+   "cls": "นักธนู",
+   "key": 7,
+   "dir": "E",
+   "ret": "ok",
+   "P": 0.5,
+   "relDevMs": 16.7,
+   "path": "drawAtk4",
+   "mode": "bow",
+   "strike": {
+    "fiPre": 1,
+    "fiPost": 2,
+    "ok": true
+   },
+   "delays": {
+    "got": [
+     0.45
+    ],
+    "exp": [
+     0.45
+    ]
+   },
+   "chart": {
+    "fk": "cchart",
+    "T": 1.275,
+    "a": 0.75
+   }
+  },
+  {
+   "cls": "นักธนู",
+   "key": 8,
+   "dir": "E",
+   "ret": "ok",
+   "P": 0.45,
+   "relDevMs": 13.3,
+   "path": "drawAtk4",
+   "mode": "bow",
+   "strike": {
+    "fiPre": 1,
+    "fiPost": 2,
+    "ok": true
+   },
+   "delays": {
+    "got": [
+     0.08,
+     0.17,
+     0.26,
+     0.35,
+     0.44
+    ],
+    "exp": [
+     0.08,
+     0.17,
+     0.26,
+     0.35,
+     0.44
+    ]
+   },
+   "chart": {
+    "fk": "cchart",
+    "T": 0.875,
+    "a": 0.35000000000000003
+   }
+  },
+  {
+   "cls": "นักธนู",
+   "key": 9,
+   "dir": "E",
+   "ret": "ok",
+   "P": 0.3,
+   "relDevMs": 3.2,
+   "path": "drawAtk4",
+   "mode": "bow",
+   "strike": {
+    "fiPre": 1,
+    "fiPost": 2,
+    "ok": true
+   },
+   "delays": {
+    "got": [],
+    "exp": []
+   },
+   "chart": {
+    "fk": "cchart",
+    "T": 0.7050000000000001,
+    "a": 0.18
+   }
+  },
+  {
+   "cls": "นักธนู",
+   "key": 10,
+   "dir": "E",
+   "ret": "ok",
+   "P": 0.35,
+   "relDevMs": 6.6,
+   "path": "drawAtk4",
+   "mode": "bow",
+   "strike": {
+    "fiPre": 1,
+    "fiPost": 2,
+    "ok": true
+   },
+   "delays": {
+    "got": [],
+    "exp": []
+   },
+   "chart": {
+    "fk": "cchart",
+    "T": 0.735,
+    "a": 0.21
+   }
+  },
+  {
+   "cls": "นักธนู",
+   "key": 11,
+   "dir": "E",
+   "ret": "ok",
+   "P": 0.55,
+   "relDevMs": 3.4,
+   "path": "drawAtk4",
+   "mode": "bow",
+   "strike": {
+    "fiPre": 1,
+    "fiPost": 2,
+    "ok": true
+   },
+   "delays": {
+    "got": [
+     0.08,
+     0.17,
+     0.26,
+     0.35,
+     0.44,
+     0.53,
+     0.62,
+     0.71
+    ],
+    "exp": [
+     0.08,
+     0.17,
+     0.26,
+     0.35,
+     0.44,
+     0.53,
+     0.62,
+     0.71
+    ]
+   },
+   "chart": {
+    "fk": "cchart",
+    "T": 0.935,
+    "a": 0.41000000000000003
+   }
+  },
+  {
+   "cls": "ผู้รักษา",
+   "key": "b",
+   "dir": "E",
+   "ret": true,
+   "P": 0.25,
+   "relDevMs": 16.6,
+   "path": "drawAtk4",
+   "mode": "sword",
+   "strike": {
+    "fiPost": 2,
+    "ok": true
+   },
+   "delays": {
+    "got": [],
+    "exp": []
+   },
+   "chart": null
+  },
+  {
+   "cls": "ผู้รักษา",
+   "key": 3,
+   "dir": "E",
+   "ret": "ok",
+   "P": 0.3,
+   "relDevMs": 3.3,
+   "path": "drawAtk4",
+   "mode": "sword",
+   "strike": {
+    "fiPost": 2,
+    "ok": true
+   },
+   "delays": {
+    "got": [],
+    "exp": []
+   },
+   "chart": {
+    "fk": "cchart",
+    "T": 0.7050000000000001,
+    "a": 0.18
+   }
+  },
+  {
+   "cls": "ผู้รักษา",
+   "key": 4,
+   "dir": "E",
+   "ret": "ok",
+   "P": 0.3,
+   "relDevMs": 3.3,
+   "path": "drawAtk4",
+   "mode": "sword",
+   "strike": {
+    "fiPost": 2,
+    "ok": true
+   },
+   "delays": {
+    "got": [],
+    "exp": []
+   },
+   "chart": {
+    "fk": "cchart",
+    "T": 0.7050000000000001,
+    "a": 0.18
+   }
+  },
+  {
+   "cls": "ผู้รักษา",
+   "key": 5,
+   "dir": "E",
+   "ret": "ok",
+   "P": 0.4,
+   "relDevMs": 9.9,
+   "path": "drawAtk4",
+   "mode": "sword",
+   "strike": {
+    "fiPost": 2,
+    "ok": true
+   },
+   "delays": {
+    "got": [],
+    "exp": []
+   },
+   "chart": {
+    "fk": "cchart",
+    "T": 0.765,
+    "a": 0.24
+   }
+  },
+  {
+   "cls": "ผู้รักษา",
+   "key": 6,
+   "dir": "E",
+   "ret": "ok",
+   "P": 0.45,
+   "relDevMs": 13.3,
+   "path": "drawAtk4",
+   "mode": "sword",
+   "strike": {
+    "fiPost": 2,
+    "ok": true
+   },
+   "delays": {
+    "got": [],
+    "exp": []
+   },
+   "chart": {
+    "fk": "cchart",
+    "T": 0.795,
+    "a": 0.27
+   }
+  },
+  {
+   "cls": "ผู้รักษา",
+   "key": 7,
+   "dir": "E",
+   "ret": "ok",
+   "P": 0.5,
+   "relDevMs": 0.1,
+   "path": "drawAtk4",
+   "mode": "sword",
+   "strike": {
+    "fiPost": 2,
+    "ok": true
+   },
+   "delays": {
+    "got": [],
+    "exp": []
+   },
+   "chart": {
+    "fk": "cchart",
+    "T": 0.825,
+    "a": 0.3
+   }
+  },
+  {
+   "cls": "ผู้รักษา",
+   "key": 8,
+   "dir": "E",
+   "ret": "ok",
+   "P": 0.45,
+   "relDevMs": 13.3,
+   "path": "drawAtk4",
+   "mode": "sword",
+   "strike": {
+    "fiPost": 2,
+    "ok": true
+   },
+   "delays": {
+    "got": [],
+    "exp": []
+   },
+   "chart": {
+    "fk": "cchart",
+    "T": 0.795,
+    "a": 0.27
+   }
+  },
+  {
+   "cls": "ผู้รักษา",
+   "key": 9,
+   "dir": "E",
+   "ret": "ok",
+   "P": 0.3,
+   "relDevMs": 3.3,
+   "path": "drawAtk4",
+   "mode": "sword",
+   "strike": {
+    "fiPost": 2,
+    "ok": true
+   },
+   "delays": {
+    "got": [],
+    "exp": []
+   },
+   "chart": {
+    "fk": "cchart",
+    "T": 0.7050000000000001,
+    "a": 0.18
+   }
+  },
+  {
+   "cls": "ผู้รักษา",
+   "key": 10,
+   "dir": "E",
+   "ret": "ok",
+   "P": 0.35,
+   "relDevMs": 6.7,
+   "path": "drawAtk4",
+   "mode": "sword",
+   "strike": {
+    "fiPost": 2,
+    "ok": true
+   },
+   "delays": {
+    "got": [],
+    "exp": []
+   },
+   "chart": {
+    "fk": "cchart",
+    "T": 0.735,
+    "a": 0.21
+   }
+  },
+  {
+   "cls": "ผู้รักษา",
+   "key": 11,
+   "dir": "E",
+   "ret": "ok",
+   "P": 0.55,
+   "relDevMs": 3.3,
+   "path": "drawAtk4",
+   "mode": "sword",
+   "strike": {
+    "fiPost": 2,
+    "ok": true
+   },
+   "delays": {
+    "got": [
+     0.35
+    ],
+    "exp": [
+     0.35
+    ]
+   },
+   "chart": {
+    "fk": "cchart",
+    "T": 1.205,
+    "a": 0.6799999999999999
+   }
+  },
+  {
+   "cls": "ผู้พิทักษ์",
+   "key": "b",
+   "dir": "E",
+   "ret": true,
+   "P": 0.22,
+   "relDevMs": 1.4,
+   "path": "drawAtk4",
+   "mode": "sword",
+   "strike": {
+    "fiPost": 2,
+    "ok": true
+   },
+   "delays": {
+    "got": [],
+    "exp": []
+   },
+   "chart": null
+  },
+  {
+   "cls": "ผู้พิทักษ์",
+   "key": 3,
+   "dir": "E",
+   "ret": "ok",
+   "P": 0.3,
+   "relDevMs": 3.3,
+   "path": "drawAtk4",
+   "mode": "sword",
+   "strike": {
+    "fiPost": 2,
+    "ok": true
+   },
+   "delays": {
+    "got": [],
+    "exp": []
+   },
+   "chart": {
+    "fk": "cchart",
+    "T": 0.7050000000000001,
+    "a": 0.18
+   }
+  },
+  {
+   "cls": "ผู้พิทักษ์",
+   "key": 4,
+   "dir": "E",
+   "ret": "ok",
+   "P": 0.3,
+   "relDevMs": 3.3,
+   "path": "drawAtk4",
+   "mode": "sword",
+   "strike": {
+    "fiPost": 2,
+    "ok": true
+   },
+   "delays": {
+    "got": [],
+    "exp": []
+   },
+   "chart": {
+    "fk": "cchart",
+    "T": 0.7050000000000001,
+    "a": 0.18
+   }
+  },
+  {
+   "cls": "ผู้พิทักษ์",
+   "key": 5,
+   "dir": "E",
+   "ret": "ok",
+   "P": 0.4,
+   "relDevMs": 10,
+   "path": "drawAtk4",
+   "mode": "sword",
+   "strike": {
+    "fiPost": 2,
+    "ok": true
+   },
+   "delays": {
+    "got": [],
+    "exp": []
+   },
+   "chart": {
+    "fk": "cchart",
+    "T": 0.765,
+    "a": 0.24
+   }
+  },
+  {
+   "cls": "ผู้พิทักษ์",
+   "key": 6,
+   "dir": "E",
+   "ret": "ok",
+   "P": 0.45,
+   "relDevMs": 13.3,
+   "path": "drawAtk4",
+   "mode": "sword",
+   "strike": {
+    "fiPost": 2,
+    "ok": true
+   },
+   "delays": {
+    "got": [],
+    "exp": []
+   },
+   "chart": {
+    "fk": "cchart",
+    "T": 0.795,
+    "a": 0.27
+   }
+  },
+  {
+   "cls": "ผู้พิทักษ์",
+   "key": 7,
+   "dir": "E",
+   "ret": "ok",
+   "P": 0.5,
+   "relDevMs": 0,
+   "path": "drawAtk4",
+   "mode": "sword",
+   "strike": {
+    "fiPost": 2,
+    "ok": true
+   },
+   "delays": {
+    "got": [],
+    "exp": []
+   },
+   "chart": {
+    "fk": "cchart",
+    "T": 0.825,
+    "a": 0.3
+   }
+  },
+  {
+   "cls": "ผู้พิทักษ์",
+   "key": 8,
+   "dir": "E",
+   "ret": "ok",
+   "P": 0.45,
+   "relDevMs": 13.2,
+   "path": "drawAtk4",
+   "mode": "sword",
+   "strike": {
+    "fiPost": 2,
+    "ok": true
+   },
+   "delays": {
+    "got": [],
+    "exp": []
+   },
+   "chart": {
+    "fk": "cchart",
+    "T": 0.795,
+    "a": 0.27
+   }
+  },
+  {
+   "cls": "ผู้พิทักษ์",
+   "key": 9,
+   "dir": "E",
+   "ret": "ok",
+   "P": 0.3,
+   "relDevMs": 3.3,
+   "path": "drawAtk4",
+   "mode": "sword",
+   "strike": {
+    "fiPost": 2,
+    "ok": true
+   },
+   "delays": {
+    "got": [],
+    "exp": []
+   },
+   "chart": {
+    "fk": "cchart",
+    "T": 0.7050000000000001,
+    "a": 0.18
+   }
+  },
+  {
+   "cls": "ผู้พิทักษ์",
+   "key": 10,
+   "dir": "E",
+   "ret": "ok",
+   "P": 0.35,
+   "relDevMs": 6.6,
    "path": "drawAtk4",
    "mode": "sword",
    "strike": {
@@ -3489,7 +3489,7 @@
    "dir": "E",
    "ret": "ok",
    "P": 0.4,
-   "relDevMs": 10,
+   "relDevMs": 10.1,
    "path": "drawAtk4",
    "mode": "sword",
    "strike": {
@@ -3520,7 +3520,7 @@
    "dir": "E",
    "ret": "ok",
    "P": 0.45,
-   "relDevMs": 13.4,
+   "relDevMs": 13.2,
    "path": "drawAtk4",
    "mode": "sword",
    "strike": {
@@ -3547,7 +3547,7 @@
    "dir": "E",
    "ret": "ok",
    "P": 0.5,
-   "relDevMs": 0,
+   "relDevMs": 16.5,
    "path": "drawAtk4",
    "mode": "sword",
    "strike": {
@@ -3580,7 +3580,7 @@
    "dir": "E",
    "ret": "ok",
    "P": 0.45,
-   "relDevMs": 13.4,
+   "relDevMs": 13.3,
    "path": "drawAtk4",
    "mode": "sword",
    "strike": {
@@ -3603,7 +3603,7 @@
    "dir": "E",
    "ret": "ok",
    "P": 0.3,
-   "relDevMs": 3.4,
+   "relDevMs": 3.3,
    "path": "drawAtk4",
    "mode": "sword",
    "strike": {
@@ -3626,7 +3626,7 @@
    "dir": "E",
    "ret": "ok",
    "P": 0.35,
-   "relDevMs": 6.7,
+   "relDevMs": 6.6,
    "path": "drawAtk4",
    "mode": "sword",
    "strike": {
@@ -3649,7 +3649,7 @@
    "dir": "E",
    "ret": "ok",
    "P": 0.55,
-   "relDevMs": 3.4,
+   "relDevMs": 3.3,
    "path": "drawAtk4",
    "mode": "sword",
    "strike": {
@@ -3676,7 +3676,7 @@
    "dir": "E",
    "ret": true,
    "P": 0.25,
-   "relDevMs": 16.6,
+   "relDevMs": 0,
    "path": "drawAtk4",
    "mode": "sword",
    "strike": {
@@ -3745,7 +3745,7 @@
    "dir": "E",
    "ret": "ok",
    "P": 0.4,
-   "relDevMs": 10.1,
+   "relDevMs": 10,
    "path": "drawAtk4",
    "mode": "sword",
    "strike": {
@@ -3782,7 +3782,7 @@
    "dir": "E",
    "ret": "ok",
    "P": 0.45,
-   "relDevMs": 13.4,
+   "relDevMs": 13.2,
    "path": "drawAtk4",
    "mode": "sword",
    "strike": {
@@ -3805,7 +3805,7 @@
    "dir": "E",
    "ret": "ok",
    "P": 0.5,
-   "relDevMs": 0.1,
+   "relDevMs": 0,
    "path": "drawAtk4",
    "mode": "sword",
    "strike": {
@@ -3832,7 +3832,7 @@
    "dir": "E",
    "ret": "ok",
    "P": 0.45,
-   "relDevMs": 13.2,
+   "relDevMs": 13.4,
    "path": "drawAtk4",
    "mode": "sword",
    "strike": {
@@ -3855,7 +3855,7 @@
    "dir": "E",
    "ret": "ok",
    "P": 0.3,
-   "relDevMs": 3.3,
+   "relDevMs": 3.4,
    "path": "drawAtk4",
    "mode": "sword",
    "strike": {
@@ -3878,7 +3878,7 @@
    "dir": "E",
    "ret": "ok",
    "P": 0.35,
-   "relDevMs": 6.5,
+   "relDevMs": 6.7,
    "path": "drawAtk4",
    "mode": "sword",
    "strike": {
@@ -3905,7 +3905,7 @@
    "dir": "E",
    "ret": "ok",
    "P": 0.55,
-   "relDevMs": 3.4,
+   "relDevMs": 3.3,
    "path": "drawAtk4",
    "mode": "sword",
    "strike": {
