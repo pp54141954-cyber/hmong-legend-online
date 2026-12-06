@@ -67,10 +67,10 @@ function createSim({ rand = Math.random } = {}) {
   // ค่าสถานะ = ฐานตามเลเวล + อุปกรณ์ที่ใส่
   function stats(p) {
     const P = CFG.player, eq = p.c.eq || {};
-    let atk = 0, def = 0, hp = 0;
-    for (const [sl, id] of Object.entries(eq)) { const it = id && CFG.items[id]; if (it) { const up = sl === 'weapon' ? 1 + CFG.enhance.powerPerLv * eqEnh(p, 'weapon') : 1; atk += (it.atk || 0) * up; def += it.def || 0; hp += it.hp || 0; } } // อาวุธตีบวกได้ ATK เพิ่มตามระดับ (V2-R78)
+    let atk = 0, def = 0, hp = 0, spd = 0;
+    for (const [sl, id] of Object.entries(eq)) { const it = id && CFG.items[id]; if (it) { const up = sl === 'weapon' ? 1 + CFG.enhance.powerPerLv * eqEnh(p, 'weapon') : 1; atk += (it.atk || 0) * up; def += it.def || 0; hp += it.hp || 0; spd += it.spd || 0; } } // อาวุธตีบวกได้ ATK เพิ่มตามระดับ (V2-R78)
     const B = p.bon = skillBonus(p), S = CFG.stats.bonus(p.c.st); // แต้มสเตตัส: ATK/HP/DEF บวกก่อนคูณโบนัส %, AGI/LUK รวมในโบนัส
-    B.spd += S.spd; B.cdr += S.cdr; B.crit += S.crit; B.critDmg = S.critDmg;
+    B.spd += S.spd + spd; B.cdr += S.cdr; B.crit += S.crit; B.critDmg = S.critDmg; // spd จากอุปกรณ์ (ปีก V2-R113)
     p.maxHp = Math.round((P.baseHP + (p.c.lv - 1) * P.hpPerLv + hp + S.hp) * (1 + B.hpPct)); p.atk = Math.round((P.baseAtk + (p.c.lv - 1) * P.atkPerLv + atk + S.atk) * (1 + B.atkPct)); p.matk = Math.round(S.matk * (1 + B.matkPct)); p.def = def + S.def;
     if (p.hp > p.maxHp) p.hp = p.maxHp;
     p.maxMp = CFG.mp.maxFor(clsOf(p), p.c.lv, B.mpPct); if (p.maxMp) p.maxMp += S.mp; if (p.mp > p.maxMp) p.mp = p.maxMp; // พลังเวท (MP) V2-R86: อาชีพที่ไม่มี MP ได้ 0
@@ -164,7 +164,7 @@ function createSim({ rand = Math.random } = {}) {
   }
   function addPlayer(p) {
     p.c.bag = Array.isArray(p.c.bag) ? p.c.bag.filter(s => s && CFG.items[s.id] && s.n > 0) : [];
-    p.c.eq = Object.assign({ weapon: null, armor: null, acc: null }, p.c.eq || {});
+    p.c.eq = Object.assign(Object.fromEntries(CFG.eqSlots.map(sl => [sl, null])), p.c.eq || {}); // ช่องแต่งกาย (V2-R113) เพิ่มให้ตัวละครเดิมอัตโนมัติ
     p.c.enh = Object.assign({}, p.c.enh || {}); for (const k of Object.keys(p.c.enh)) p.c.enh[k] = clampEnh(p.c.enh[k]); // ค่าตีบวกของอาวุธที่ใส่อยู่ (V2-R78)
     for (const s of p.c.bag) { s.enh = clampEnh(s.enh); if (!s.enh) delete s.enh; } // ค่าตีบวกของอาวุธในกระเป๋า
     p.c.sk = Object.assign({}, p.c.sk || {});
@@ -219,6 +219,7 @@ function createSim({ rand = Math.random } = {}) {
         qAdd(p, 'potion');
       } else {
         if (it.type !== 'eq') return 'not-equip';
+        if (!CFG.eqSlots.includes(it.slot)) return 'bad-slot';
         if (it.cls && it.cls !== clsOf(p)) return 'wrong-class';
         const old = p.c.eq[it.slot], oldEnh = eqEnh(p, it.slot);
         p.c.eq[it.slot] = s.id; setEnh(p, it.slot, s.enh);
@@ -230,7 +231,7 @@ function createSim({ rand = Math.random } = {}) {
       if (bag.length >= B.slots) return 'bag-full';
       bag.push(entry(p.c.eq[arg], eqEnh(p, arg))); p.c.eq[arg] = null; setEnh(p, arg, 0); stats(p);
     } else return 'invalid';
-    p.bagDirty = true; p.dirty = true;
+    p.bagDirty = true; p.dirty = true; if (op !== 'use') p.skDirty = true; // ใส่/ถอด → ส่งโบนัส (bon) ใหม่ เช่นความเร็วจากปีก
     return 'ok';
   }
   // ร้านค้า NPC (V2-R73): ซื้อได้เมื่ออยู่ใกล้ NPC ในโซนเดียวกัน เงินพอ และกระเป๋ามีที่ทั้งหมด — ราคาคิดที่เซิร์ฟเวอร์เท่านั้น
@@ -682,6 +683,8 @@ function createSim({ rand = Math.random } = {}) {
     }
   }
 
-  return { party, partyView, parties, get WT() { return WT; }, setTimeOffset(s) { timeOff = s; }, zones, players, addPlayer, removePlayer, statOp, statFree, setLook, cleanLook, cleanCname, setClass, admin, CLASSES, clsOf, act, dash, step, pathClear, stats, gain, addItem, inv, buy, giveGold, questClaim, questDue, questView, qState, qAdd, bountyAct, bntView, bState, rollDrops, enhance, learn, freePoints, skLv, skillBonus, SKROWS, setRand(f) { rand = f; } };
+  // ลักษณะแต่งกายที่ส่งให้ผู้เล่นอื่น (V2-R113): ช่อง → รหัสลักษณะ cos ของไอเทม (ไม่มี = null)
+  const cosOf = p => { const o = {}; for (const sl of CFG.cosSlots) { const it = p.c.eq && p.c.eq[sl] && CFG.items[p.c.eq[sl]]; o[sl] = (it && it.cos) || null; } return o; };
+  return { cosOf, party, partyView, parties, get WT() { return WT; }, setTimeOffset(s) { timeOff = s; }, zones, players, addPlayer, removePlayer, statOp, statFree, setLook, cleanLook, cleanCname, setClass, admin, CLASSES, clsOf, act, dash, step, pathClear, stats, gain, addItem, inv, buy, giveGold, questClaim, questDue, questView, qState, qAdd, bountyAct, bntView, bState, rollDrops, enhance, learn, freePoints, skLv, skillBonus, SKROWS, setRand(f) { rand = f; } };
 }
 module.exports = { createSim };
