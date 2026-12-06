@@ -503,6 +503,24 @@ const killFirst = (sim, p, type) => {
   rec('ไม่มีแต้มที่ลงไว้ → ไม่หักเงิน', none.r === 'invalid' && none.gold === 10000, none.r);
 }
 
+// V2-R110: ราคาแต้มตามค่าที่ลงแล้ว — ทุก 10 ค่า ราคาต่อ 1 แต้มเพิ่มอีก 1 (0–9 = 1 · 10–19 = 2 · … · 90–99 = 10)
+{
+  const S = W.CFG.stats;
+  rec('ราคาต่อขั้น: ค่า 0–9 = 1 · 10–19 = 2 · 99 = 10', S.stepCost(0) === 1 && S.stepCost(9) === 1 && S.stepCost(10) === 2 && S.stepCost(99) === 10, [S.stepCost(9), S.stepCost(10), S.stepCost(99)].join(' / '));
+  rec('ราคารวมของค่า: 10 = 10 · 11 = 12 · 20 = 30 · 100 = 550', S.spent(10) === 10 && S.spent(11) === 12 && S.spent(20) === 30 && S.spent(100) === 550, [S.spent(10), S.spent(11), S.spent(20), S.spent(100)].join(' / '));
+  rec('ราคาเพิ่มจากค่าที่มี: 10→11 = 2 · 0→10 = 10 · 8→13 = 8', S.costUp(10, 1) === 2 && S.costUp(0, 10) === 10 && S.costUp(8, 5) === 8, [S.costUp(10, 1), S.costUp(0, 10), S.costUp(8, 5)].join(' / '));
+  rec('ซื้อได้เท่าที่แต้มพอ: ค่า 8 ขอ +5 เหลือ 5 แต้ม → ได้ 3 · แต้ม 0 → ได้ 0 · ค่า 98 ขอ +5 (เพดาน 100) → ได้ 2', S.affordable(8, 5, 5) === 3 && S.affordable(8, 5, 0) === 0 && S.affordable(98, 5, 100) === 2, [S.affordable(8, 5, 5), S.affordable(8, 5, 0), S.affordable(98, 5, 100)].join(' / '));
+  rec('แต้มที่ใช้รวมทุกค่า: STR 11 + AGI 10 = 12 + 10 = 22', S.used({ str: 11, vit: 0, agi: 10 }) === 22, S.used({ str: 11, vit: 0, agi: 10 }));
+  const s2 = createSim({ rand: () => .5 }), p2 = mkP(s2, { cls: 'นักดาบ', clsset: 1, lv: 2 });
+  rec('เลเวล 2 (5 แต้ม): ขอ +6 ถูกปฏิเสธ (ราคา 6) · ขอ +5 ได้ → เหลือ 0', s2.statOp(p2, 'up', 'str', 6) === 'no-points' && s2.statOp(p2, 'up', 'str', 5) === 'ok' && s2.statFree(p2) === 0, s2.statFree(p2));
+  const s12 = createSim({ rand: () => .5 }), p12 = mkP(s12, { cls: 'นักดาบ', clsset: 1, lv: 12 });
+  const a12 = s12.statOp(p12, 'up', 'str', 10) === 'ok' && s12.statOp(p12, 'up', 'str', 10) === 'ok';
+  rec('เลเวล 12 (55 แต้ม): STR 0→10 ใช้ 10 และ 10→20 ใช้ 20 เหลือ 25 → +10 อีก (ราคา 30) ถูกปฏิเสธ', a12 && s12.statOp(p12, 'up', 'str', 10) === 'no-points' && p12.c.st.str === 20 && s12.statFree(p12) === 25, s12.statFree(p12));
+  const s100 = createSim({ rand: () => .5 }), p100 = mkP(s100, { cls: 'นักดาบ', clsset: 1, lv: 100 });
+  const r100 = []; for (let i = 0; i < 10; i++) r100.push(s100.statOp(p100, 'up', 'str', 10));
+  rec('เลเวล 100 (745 แต้ม): STR 0→100 ใช้ 550 เหลือ 195', r100.every(x => x === 'ok') && p100.c.st.str === 100 && s100.statFree(p100) === 195 && S.free(100, p100.c.st) === 195, s100.statFree(p100));
+}
+
 const fail = results.filter(r => !r.pass).length;
 console.log('\nสรุป: ' + (results.length - fail) + '/' + results.length + ' ผ่าน');
 process.exit(fail ? 1 : 0);

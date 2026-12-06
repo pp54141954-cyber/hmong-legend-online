@@ -104,9 +104,10 @@ function createSim({ rand = Math.random } = {}) {
     }
     if (op !== 'up' || !CFG.stats.keys.includes(k)) return 'invalid';
     n = Math.max(1, Math.min(10, Math.floor(+n || 1)));
-    if (statFree(p) < n) return 'no-points';
-    if (p.c.st[k] + n > CFG.stats.max) return 'max';
-    p.c.st[k] += n; stats(p); p.skDirty = true; p.dirty = true; return 'ok';
+    const v0 = p.c.st[k] || 0; // V2-R110: ราคาแต้มขึ้นตามค่าที่ลงแล้ว (ดู CFG.stats.costUp)
+    if (CFG.stats.costUp(v0, n) > statFree(p)) return 'no-points';
+    if (v0 + n > CFG.stats.max) return 'max';
+    p.c.st[k] = v0 + n; stats(p); p.skDirty = true; p.dirty = true; return 'ok';
   }
   // เปลี่ยนอาชีพ: เฉพาะในเขตปลอดภัย ไม่ตาย — ระดับสกิลของอาชีพเดิมเก็บไว้ (กลับมาแล้วได้คืน)
   // เลือกครั้งแรก (V2-R29): ตัวละครที่ยังไม่เคยเลือก (clsset=0) เลือกได้ทุกที่ครั้งเดียว — หลังจากนั้นเปลี่ยนได้เฉพาะในเขตปลอดภัย
