@@ -1,0 +1,1 @@
+{"spawns": [{"type": "เสือ", "tx": 10, "ty": 19, "count": 2}, {"type": "กวางภูเขา", "tx": 14, "ty": 8, "count": 2}, {"type": "นักรบเผ่าป่า", "tx": 29, "ty": 10, "count": 2}, {"type": "หมีเขา", "tx": 33, "ty": 18, "count": 2}, {"type": "กระทิงผี", "tx": 34, "ty": 23, "count": 1}], "land": {"bamboo": [2, 9], "mine_camp": [45, 11], "_start": [2, 9]}}

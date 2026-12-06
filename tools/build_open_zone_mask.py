@@ -36,6 +36,14 @@ CONF = {
         land={'field2': (2, 10), 'rainforest': (45, 10), '_start': (2, 10)},
         despeckle=True,
     ),
+    'rainforest': dict(   # ฤดูร้อน (V2-R106)
+        obst=.22,
+        exits=[(0, 9, 1, 1), (0, 19, 1, 1), (47, 11, 1, 1), (47, 22, 1, 1)],   # bamboo ×2 · mine_camp ×2
+        open=[(0, 9, 2, 9), (0, 19, 2, 19), (45, 11, 47, 11), (45, 22, 47, 22)],
+        box=[],
+        land={'bamboo': (2, 9), 'mine_camp': (45, 11), '_start': (2, 9)},
+        despeckle=True,
+    ),
 }
 
 
