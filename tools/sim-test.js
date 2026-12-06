@@ -66,9 +66,9 @@ for (const [i, name, expectDx] of [[1, 'ท่าเคลื่อนที่'
   const q = { id: 2, c: { zone: 'village', x: PX, y: PY, dir: 'E', lv: 2, exp: 0, job: 1, jexp: 0, starter: 1, st: { str: 50, vit: -3 } } };
   sim.addPlayer(q);
   const h = { id: 3, c: { zone: 'village', x: PX, y: PY, dir: 'E', lv: 100, exp: 0, job: 1, jexp: 0, starter: 1 } }; sim.addPlayer(h);
-  for (let i = 0; i < 10; i++) sim.statOp(h, 'up', 'str', 10);
-  rec('เพดาน 99 ต่อค่า: ลง 10×10 ได้แค่ 90 (ครั้งที่ 10 เกิน 99 ถูกปฏิเสธ)', h.c.st.str === 90, h.c.st.str);
-  sim.statOp(h, 'up', 'str', 9); rec('ลงครบ 99 แล้วกดอีก → max', h.c.st.str === 99 && sim.statOp(h, 'up', 'str', 1) === 'max', h.c.st.str);
+  for (let i = 0; i < 9; i++) sim.statOp(h, 'up', 'str', 10);
+  rec('ลง 9×10 ได้ 90 แต้ม', h.c.st.str === 90, h.c.st.str);
+  rec('เพดาน 100 ต่อค่า: ลงถึง 100 ได้ แล้วกดอีกถูกปฏิเสธ (max)', sim.statOp(h, 'up', 'str', 10) === 'ok' && h.c.st.str === 100 && sim.statOp(h, 'up', 'str', 1) === 'max', h.c.st.str);
   rec('ข้อมูลแต้มเกินที่มี (แก้ฐานข้อมูล) → รีเซ็ตเป็น 0', q.c.st.str === 0 && sim.statFree(q) === 3, JSON.stringify(q.c.st));
 }
 
@@ -452,6 +452,53 @@ const killFirst = (sim, p, type) => {
 { const se = createSim({ rand: () => .5 }), pe = mkP(se, { cls: 'นักดาบ', clsset: 1 });
   pe.c.sk['ลมหายใจว่องไว'] = 5; se.stats(pe);
   rec('พาสซีฟ "พลังงานสูงสุด" ระดับ 5 ทำมานาเต็มเป็น 66 และไม่ถูกนับว่าไม่มีผล', pe.maxMp === 66 && !(pe.bon.other && pe.bon.other['พลังงานสูงสุด']), 'maxMp ' + pe.maxMp); }
+
+// V2-R106: พลังโจมตีเวทขึ้นกับสติปัญญา (INT 1 แต้ม = พลังเวท 1) · แต้มสูงสุด 100 ต่อค่า · รีเซ็ตฟรีถึงเลเวล 50 เลเวลสูงกว่านั้นหักเงิน
+{
+  const S = W.CFG.stats;
+  rec('แต้มสูงสุดต่อค่า = 100 · INT 10 แต้ม ให้พลังเวท 10', S.max === 100 && S.bonus({ int: 10 }).matk === 10 && S.bonus({}).matk === 0, S.max);
+  rec('รีเซ็ตตั้งค่า: เลเวล 50 ลงไปฟรี · สูงกว่านั้นหัก 10000', S.reset.freeLv === 50 && S.reset.gold === 10000);
+  const sm = createSim({ rand: () => .5 }), pm = mkP(sm, { cls: 'นักดาบ', clsset: 1, lv: 8 });
+  sm.statOp(pm, 'up', 'int', 10); sm.stats(pm);
+  rec('INT 10 แต้ม → พลังเวทฝั่งเซิร์ฟเวอร์ = 10 (ยังไม่มีพาสซีฟ)', pm.matk === 10, pm.matk);
+  pm.c.sk['สายเลือดอาคม'] = 5; sm.stats(pm);
+  rec('พาสซีฟ "พลังโจมตีเวท" ระดับ 5 = +10% → พลังเวท 11', Math.abs(pm.bon.matkPct - .1) < 1e-9 && pm.matk === 11, pm.matk);
+  // ความเสียหาย: พลังเวทบวกเข้าดาเมจสกิล (ท่าที่ 3) แต่ไม่เข้าการโจมตีปกติ (key 'b')
+  const DMG_SHAPE = ['buff', 'heal', 'guard', 'move', 'counter'];
+  const slot = [3, 4, 5, 6, 7, 8, 9, 10, 11].find(i => { const k = W.CFG.skillFor('นักดาบ', i); return k && k.mult && !DMG_SHAPE.includes(k.shape); });
+  const hit = (withInt, key) => {
+    const s = createSim({ rand: () => .5 }), z = s.zones.field2, s0 = W.ZONES.field2.start;
+    const p = { id: 1, c: { zone: 'field2', x: s0[0], y: s0[1], dir: 'E', lv: 40, exp: 0, job: 30, jexp: 0, starter: 1, cls: 'นักดาบ', clsset: 1 } };
+    s.addPlayer(p); if (withInt) s.statOp(p, 'up', 'int', 10);
+    const names = W.SKILL_TABLE.filter(r => r[0] === 'นักดาบ' && r[3] === 'a' && r[2] !== 'ท่าพื้นฐาน').map(r => r[2]);
+    p.c.sk[names[(slot || 3) - 1]] = 1; s.stats(p); p.hp = p.maxHp;
+    for (const m of z.mons) { m.state = 'dead'; m.respT = 1e9; }
+    const sk = key === 'b' ? W.CFG.basicFor('นักดาบ') : W.CFG.skillFor('นักดาบ', slot), far = sk.dist ? sk.dist : sk.shape === 'shot' || sk.shape === 'wave' ? 120 : 30;
+    const m = z.mons.find(m => !m.c.boss);
+    Object.assign(m, { state: 'idle', hp: 1e6, x: p.c.x + far, y: p.c.y + (sk.dist ? 14 : 0), hx: p.c.x + far, hy: p.c.y, respT: 0, target: null, atkT: 99 });
+    m.y = p.c.y + (sk.dist ? 14 : 0);
+    const r = s.act(p, key, 100); run(s, 2, 100);
+    return { r, dmg: 1e6 - m.hp, atk: p.atk };
+  };
+  const base = hit(false, slot), boost = hit(true, slot), b0 = hit(false, 'b'), b1 = hit(true, 'b');
+  rec('มีท่าทำดาเมจของนักดาบ และท่านั้นทำดาเมจได้ทั้งสองกรณี', slot !== undefined && base.r === 'ok' && base.dmg > 0 && boost.r === 'ok', slot + ' ' + base.r + ' ' + boost.r);
+  rec('พลังเวท 10 เพิ่มดาเมจสกิลตามสัดส่วน (ATK+10)/ATK', boost.dmg > base.dmg && Math.abs(boost.dmg - base.dmg * (base.atk + 10) / base.atk) <= 2, [base.dmg, boost.dmg, base.atk].join('/'));
+  rec('การโจมตีปกติ (key b) ไม่รับพลังเวท', b0.dmg > 0 && b0.dmg === b1.dmg, [b0.dmg, b1.dmg].join('/'));
+  // รีเซ็ต: เลเวล 50 ลงไปฟรี · 51 ขึ้นไปหัก 10000 · เงินไม่พอ หรือไม่มีแต้มที่ลงไว้ ไม่หักเงิน
+  const resetCase = (lv, gold, withPts) => {
+    const s = createSim({ rand: () => .5 }), p = mkP(s, { cls: 'นักดาบ', clsset: 1, lv });
+    if (withPts) s.statOp(p, 'up', 'str', 5);
+    p.c.gold = gold;
+    const r = s.statOp(p, 'reset');
+    return { r, gold: p.c.gold, usedAfter: W.CFG.stats.used(p.c.st) };
+  };
+  const lo = resetCase(8, 500, true), edge = resetCase(50, 0, true), hi = resetCase(51, 10000, true), poor = resetCase(51, 9999, true), none = resetCase(51, 10000, false);
+  rec('รีเซ็ตเลเวล 8 ฟรี (เงินไม่ลด แต้มกลับครบ)', lo.r === 'ok' && lo.gold === 500 && lo.usedAfter === 0, lo.r);
+  rec('รีเซ็ตเลเวล 50 ยังฟรี (ขอบเขต)', edge.r === 'ok' && edge.gold === 0 && edge.usedAfter === 0, edge.r);
+  rec('รีเซ็ตเลเวล 51 หัก 10000 เงิน แต้มกลับครบ', hi.r === 'ok' && hi.gold === 0 && hi.usedAfter === 0, hi.r + ' ' + hi.gold);
+  rec('รีเซ็ตเลเวล 51 เงินไม่พอ → ปฏิเสธ เงินและแต้มไม่เปลี่ยน', poor.r === 'no-gold' && poor.gold === 9999 && poor.usedAfter === 5, poor.r + ' ' + poor.usedAfter);
+  rec('ไม่มีแต้มที่ลงไว้ → ไม่หักเงิน', none.r === 'invalid' && none.gold === 10000, none.r);
+}
 
 const fail = results.filter(r => !r.pass).length;
 console.log('\nสรุป: ' + (results.length - fail) + '/' + results.length + ' ผ่าน');

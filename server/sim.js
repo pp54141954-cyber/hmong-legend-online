@@ -21,7 +21,7 @@ const skName = (p, i) => ACTIVE[clsOf(p)][i - 1];
 const parseBonus = b => { const m = /^(.*?)\s+([\d.]+)\s*(%|จุดเปอร์เซ็นต์)$/.exec(b); return m ? { key: m[1].trim(), per: +m[2] / 100 } : null; };
 // โบนัสที่เกมมีระบบรองรับแล้ว → ชื่อภายใน; ที่เหลือบันทึกระดับไว้แต่ยังไม่มีผล
 const BONUS_KEYS = { 'พลังโจมตีกายภาพ': 'atkPct', 'พลังชีวิตสูงสุด': 'hpPct', 'โอกาสคริติคอล': 'crit', 'ความเสียหายสกิล': 'skillDmg',
-  'ระยะเวลาบัฟและสถานะที่สร้าง': 'dur', 'รัศมีสกิลพื้นที่': 'radius', 'ความเร็วเคลื่อนที่': 'spd', 'ความเร็วฟื้นคูลดาวน์': 'cdr', 'มานาสูงสุด': 'mpPct', 'พลังงานสูงสุด': 'mpPct' };
+  'ระยะเวลาบัฟและสถานะที่สร้าง': 'dur', 'รัศมีสกิลพื้นที่': 'radius', 'ความเร็วเคลื่อนที่': 'spd', 'ความเร็วฟื้นคูลดาวน์': 'cdr', 'มานาสูงสุด': 'mpPct', 'พลังงานสูงสุด': 'mpPct', 'พลังโจมตีเวท': 'matkPct' };
 const SKILL_POINTS = job => Math.min(50, job); // 1 แต้มเริ่มต้น + 1 แต้มต่อ Job เลเวลอัป (สูงสุด 50)
 const DV = { E: [1, 0], W: [-1, 0], N: [0, -1], S: [0, 1] };
 const HW = 8, HH = 5;
@@ -71,7 +71,7 @@ function createSim({ rand = Math.random } = {}) {
     for (const [sl, id] of Object.entries(eq)) { const it = id && CFG.items[id]; if (it) { const up = sl === 'weapon' ? 1 + CFG.enhance.powerPerLv * eqEnh(p, 'weapon') : 1; atk += (it.atk || 0) * up; def += it.def || 0; hp += it.hp || 0; } } // อาวุธตีบวกได้ ATK เพิ่มตามระดับ (V2-R78)
     const B = p.bon = skillBonus(p), S = CFG.stats.bonus(p.c.st); // แต้มสเตตัส: ATK/HP/DEF บวกก่อนคูณโบนัส %, AGI/LUK รวมในโบนัส
     B.spd += S.spd; B.cdr += S.cdr; B.crit += S.crit; B.critDmg = S.critDmg;
-    p.maxHp = Math.round((P.baseHP + (p.c.lv - 1) * P.hpPerLv + hp + S.hp) * (1 + B.hpPct)); p.atk = Math.round((P.baseAtk + (p.c.lv - 1) * P.atkPerLv + atk + S.atk) * (1 + B.atkPct)); p.def = def + S.def;
+    p.maxHp = Math.round((P.baseHP + (p.c.lv - 1) * P.hpPerLv + hp + S.hp) * (1 + B.hpPct)); p.atk = Math.round((P.baseAtk + (p.c.lv - 1) * P.atkPerLv + atk + S.atk) * (1 + B.atkPct)); p.matk = Math.round(S.matk * (1 + B.matkPct)); p.def = def + S.def;
     if (p.hp > p.maxHp) p.hp = p.maxHp;
     p.maxMp = CFG.mp.maxFor(clsOf(p), p.c.lv, B.mpPct); if (p.maxMp) p.maxMp += S.mp; if (p.mp > p.maxMp) p.mp = p.maxMp; // พลังเวท (MP) V2-R86: อาชีพที่ไม่มี MP ได้ 0
   }
@@ -83,7 +83,7 @@ function createSim({ rand = Math.random } = {}) {
   const freePoints = p => SKILL_POINTS(p.c.job) - spentPoints(p);
   // สกิลติดตัว: โบนัสชื่อเดียวกันบวกกันข้ามสาย (ตามคำอธิบายใน CSV)
   function skillBonus(p) {
-    const B = { atkPct: 0, hpPct: 0, crit: 0, skillDmg: 0, dur: 0, radius: 0, spd: 0, cdr: 0, mpPct: 0, other: {} };
+    const B = { atkPct: 0, hpPct: 0, crit: 0, skillDmg: 0, dur: 0, radius: 0, spd: 0, cdr: 0, mpPct: 0, matkPct: 0, other: {} };
     for (const r of ROWS[clsOf(p)]) {
       const lv = skLv(p, r.name); if (r.type !== 'p' || !lv) continue;
       const b = parseBonus(r.bonus); if (!b) continue;
@@ -95,7 +95,13 @@ function createSim({ rand = Math.random } = {}) {
   // แต้มสเตตัส: เซิร์ฟเวอร์ตรวจแต้มคงเหลือทุกครั้ง
   const statFree = p => CFG.stats.free(p.c.lv, p.c.st);
   function statOp(p, op, k, n) {
-    if (op === 'reset') { p.c.st = CFG.stats.clean({}); stats(p); p.skDirty = true; p.dirty = true; return 'ok'; }
+    if (op === 'reset') {
+      if (!CFG.stats.used(p.c.st)) return 'invalid'; // ไม่มีแต้มที่ลงไว้: ไม่รีเซ็ตและไม่หักเงิน
+      const cost = p.c.lv > CFG.stats.reset.freeLv ? CFG.stats.reset.gold : 0; // ถึงเลเวล 50 รีเซ็ตฟรี สูงกว่านั้นหักเงิน (V2-R106)
+      if ((p.c.gold || 0) < cost) return 'no-gold';
+      if (cost) { p.c.gold -= cost; p.bagDirty = true; }
+      p.c.st = CFG.stats.clean({}); stats(p); p.skDirty = true; p.dirty = true; return 'ok';
+    }
     if (op !== 'up' || !CFG.stats.keys.includes(k)) return 'invalid';
     n = Math.max(1, Math.min(10, Math.floor(+n || 1)));
     if (statFree(p) < n) return 'no-points';
@@ -579,7 +585,7 @@ function createSim({ rand = Math.random } = {}) {
     p.cd[key] = now + sk.cd * Math.max(.5, 1 - B.cdr); p.castUntil = now + sk.poseT;
     // ค่าที่ใช้จริงของท่านี้ = ค่าใน CFG ปรับด้วยโบนัสสกิลติดตัว
     const eff = Object.assign({}, sk);
-    if (key !== 'b' && eff.mult) eff.mult = sk.mult * (1 + B.skillDmg);
+    if (key !== 'b' && eff.mult) eff.mult = sk.mult * (1 + B.skillDmg) * (1 + (p.matk || 0) / Math.max(1, p.atk)); // พลังเวทบวกเข้าดาเมจสกิล: ดาเมจเป็นเชิงเส้นกับ ATK จึงเท่ากับ (ATK+พลังเวท)×ค่าท่า (V2-R106)
     for (const k of ['dur', 'markDur']) if (eff[k]) eff[k] = sk[k] * (1 + B.dur);
     if (eff.radius) eff.radius = sk.radius * (1 + B.radius);
     if (sk.shape === 'circle') eff.range = sk.range * (1 + B.radius);

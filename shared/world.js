@@ -278,8 +278,8 @@ const CFG={
  bossActive(when,wt){return !when||when==='always'||(when==='bloodmoon'&&wt.blood)||(when==='world'&&wt.world)},
  bag:{slots:30,stack:99,potionCd:1},
  /* แต้มสเตตัส (V2-R25, เจ้าของเลือกแบบ 4 ค่า): ได้ 3 แต้มต่อเลเวล (Lv 1 = 0) — สูตรใช้ร่วมกับเซิร์ฟเวอร์ */
- stats:{perLv:3,max:99,keys:['str','vit','agi','int','dex','luk'],
-  info:{str:['STR','พลัง','ATK +1 ต่อแต้ม'],vit:['VIT','อึด','HP +4 ต่อแต้ม · DEF +1 ทุก 4 แต้ม'],agi:['AGI','ว่องไว','ความเร็วเดิน +0.4% · ลดคูลดาวน์ +0.2% ต่อแต้ม'],int:['INT','ปัญญา','MP สูงสุด +2 ต่อแต้ม'],dex:['DEX','แม่นยำ','ดาเมจคริติคอล +0.5% ต่อแต้ม'],luk:['LUK','โชค','คริติคอล +0.25% ต่อแต้ม']}},
+ stats:{perLv:3,max:100,reset:{freeLv:50,gold:10000},keys:['str','vit','agi','int','dex','luk'],
+  info:{str:['STR','พลัง','ATK +1 ต่อแต้ม'],vit:['VIT','อึด','HP +4 ต่อแต้ม · DEF +1 ทุก 4 แต้ม'],agi:['AGI','ว่องไว','ความเร็วเดิน +0.4% · ลดคูลดาวน์ +0.2% ต่อแต้ม'],int:['INT','ปัญญา','MP สูงสุด +2 · พลังเวท +1 ต่อแต้ม'],dex:['DEX','แม่นยำ','ดาเมจคริติคอล +0.5% ต่อแต้ม'],luk:['LUK','โชค','คริติคอล +0.25% ต่อแต้ม']}},
  /* หน้าตาตัวละคร (V2-R30): จำนวนตัวเลือก — เซิร์ฟเวอร์ใช้ตรวจค่า */
  look:{hair:6,outfit:6,hs:16,of:16},
  /* ชุดไอเทมเริ่มต้น (V2-R24): ให้ครั้งเดียวต่อตัวละคร ใส่อุปกรณ์ให้ทันที */
@@ -376,7 +376,7 @@ CFG.stats.clean=st=>{const o={};for(const k of CFG.stats.keys)o[k]=Math.max(0,Ma
 CFG.stats.total=lv=>Math.max(0,(lv-1)*CFG.stats.perLv);
 CFG.stats.used=st=>CFG.stats.keys.reduce((a,k)=>a+((st||{})[k]||0),0);
 CFG.stats.free=(lv,st)=>CFG.stats.total(lv)-CFG.stats.used(st);
-CFG.stats.bonus=st=>{st=st||{};const v=k=>st[k]||0;return{atk:v('str'),hp:v('vit')*4,def:Math.floor(v('vit')/4),spd:Math.min(.25,v('agi')*.004),cdr:Math.min(.2,v('agi')*.002),crit:Math.min(.25,v('luk')*.0025),mp:v('int')*2,critDmg:v('dex')*.005}};
+CFG.stats.bonus=st=>{st=st||{};const v=k=>st[k]||0;return{atk:v('str'),hp:v('vit')*4,def:Math.floor(v('vit')/4),spd:Math.min(.25,v('agi')*.004),cdr:Math.min(.2,v('agi')*.002),crit:Math.min(.25,v('luk')*.0025),mp:v('int')*2,matk:v('int'),critDmg:v('dex')*.005}};
 /* สกิลที่ใช้จริงของอาชีพ: ช่อง 1–2 (เคลื่อนที่/ป้องกัน) และนักดาบใช้ตารางเดิม, อาชีพอื่นช่อง 3–11 ทับด้วย classSkills */
 CFG.skillFor=(cls,i)=>{const b=CFG.skills[i-1];if(!b)return null;const o=i>=3&&CFG.classSkills[cls]&&CFG.classSkills[cls][i-3];return o?Object.assign({},b,{mult:undefined,range:undefined,width:undefined,speed:undefined,radius:undefined,dist:undefined,fxk:undefined,color:undefined},o):b};
 /* สกิลพื้นที่ (rain/trap/pillar): ตกที่มอนสเตอร์ใกล้สุดในระยะ (เดิมตกตามทิศที่หันเสมอ จึงพลาดตัวที่อยู่ข้าง ๆ) — ใช้ร่วมเกม/เซิร์ฟเวอร์ */
