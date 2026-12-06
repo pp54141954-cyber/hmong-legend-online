@@ -52,24 +52,27 @@ for (const [i, name, expectDx] of [[1, 'ท่าเคลื่อนที่'
   const sim = createSim({ rand: () => .5 }), P = W.CFG.player;
   const p = { id: 1, c: { zone: 'village', x: PX, y: PY, dir: 'E', lv: 5, exp: 0, job: 1, jexp: 0, starter: 1 } };
   sim.addPlayer(p);
-  rec('Lv 5 มีแต้มสเตตัส 12 (3 ต่อเลเวล)', sim.statFree(p) === 12, sim.statFree(p));
+  rec('Lv 5 มีแต้มสเตตัส 20 (5 ต่อเลเวลช่วง 2–50)', sim.statFree(p) === 20, sim.statFree(p));
+  // V2-R109: เลเวล 2–50 ได้ 5 แต้มต่อเลเวล, 51–100 ได้ 10 แต้มต่อเลเวล
+  rec('แต้มรวมตามช่วงเลเวล: Lv1=0, Lv2=5, Lv50=245, Lv51=255, Lv100=745', W.CFG.stats.total(1) === 0 && W.CFG.stats.total(2) === 5 && W.CFG.stats.total(50) === 245 && W.CFG.stats.total(51) === 255 && W.CFG.stats.total(100) === 745, [W.CFG.stats.total(50), W.CFG.stats.total(51), W.CFG.stats.total(100)].join(' / '));
   const a0 = p.atk, h0 = p.maxHp, sp0 = p.bon.spd, cr0 = p.bon.crit;
   rec('เพิ่ม STR 4 → ATK +4', sim.statOp(p, 'up', 'str', 4) === 'ok' && p.atk === a0 + 4, p.atk);
   rec('เพิ่ม VIT 4 → HP สูงสุด +16, DEF +1', sim.statOp(p, 'up', 'vit', 4) === 'ok' && p.maxHp === h0 + 16 && p.def === 1, p.maxHp + ' DEF ' + p.def);
   sim.statOp(p, 'up', 'agi', 2); sim.statOp(p, 'up', 'luk', 2);
   rec('AGI 2 / LUK 2 → ความเร็ว +0.8% คริ +0.5% (รวมในโบนัสที่เซิร์ฟเวอร์ใช้)', Math.abs(p.bon.spd - sp0 - .008) < 1e-9 && Math.abs(p.bon.crit - cr0 - .005) < 1e-9);
+  sim.statOp(p, 'up', 'dex', 8); // ใช้แต้มที่เหลือทั้งหมด (20 − 12)
   rec('แต้มหมด → ปฏิเสธ', sim.statFree(p) === 0 && sim.statOp(p, 'up', 'str', 1) === 'no-points' && p.c.st.str === 4);
   rec('ค่าสเตตัสปลอม (ไม่มีในรายการ) → ปฏิเสธ', sim.statOp(p, 'up', 'hack', 1) === 'invalid' && sim.statOp(p, 'up', '__proto__', 1) === 'invalid');
-  rec('รีเซ็ต → แต้มคืนครบ ค่ากลับเท่าเดิม', sim.statOp(p, 'reset') === 'ok' && sim.statFree(p) === 12 && p.atk === a0 && p.maxHp === h0);
+  rec('รีเซ็ต → แต้มคืนครบ ค่ากลับเท่าเดิม', sim.statOp(p, 'reset') === 'ok' && sim.statFree(p) === 20 && p.atk === a0 && p.maxHp === h0);
   sim.gain(p, W.CFG.expCurve(5), 0);
-  rec('เลเวลอัป → แต้ม +3', p.c.lv === 6 && sim.statFree(p) === 15, sim.statFree(p));
+  rec('เลเวลอัป → แต้ม +5 (เลเวล 2–50)', p.c.lv === 6 && sim.statFree(p) === 25, sim.statFree(p));
   const q = { id: 2, c: { zone: 'village', x: PX, y: PY, dir: 'E', lv: 2, exp: 0, job: 1, jexp: 0, starter: 1, st: { str: 50, vit: -3 } } };
   sim.addPlayer(q);
   const h = { id: 3, c: { zone: 'village', x: PX, y: PY, dir: 'E', lv: 100, exp: 0, job: 1, jexp: 0, starter: 1 } }; sim.addPlayer(h);
   for (let i = 0; i < 9; i++) sim.statOp(h, 'up', 'str', 10);
   rec('ลง 9×10 ได้ 90 แต้ม', h.c.st.str === 90, h.c.st.str);
   rec('เพดาน 100 ต่อค่า: ลงถึง 100 ได้ แล้วกดอีกถูกปฏิเสธ (max)', sim.statOp(h, 'up', 'str', 10) === 'ok' && h.c.st.str === 100 && sim.statOp(h, 'up', 'str', 1) === 'max', h.c.st.str);
-  rec('ข้อมูลแต้มเกินที่มี (แก้ฐานข้อมูล) → รีเซ็ตเป็น 0', q.c.st.str === 0 && sim.statFree(q) === 3, JSON.stringify(q.c.st));
+  rec('ข้อมูลแต้มเกินที่มี (แก้ฐานข้อมูล) → รีเซ็ตเป็น 0', q.c.st.str === 0 && sim.statFree(q) === 5, JSON.stringify(q.c.st));
 }
 
 // V2-R27 อาชีพ + แอดมิน
@@ -100,7 +103,7 @@ for (const [i, name, expectDx] of [[1, 'ท่าเคลื่อนที่'
   sim.setClass(p, 'นักดาบ');
   rec('อาชีพ: กลับเป็นนักดาบ → ระดับสกิลเดิมยังอยู่', sim.clsOf(p) === 'นักดาบ' && sim.skLv(p, 'ลงอาคมคมดาบ') === 1 && sim.skLv(p, 'ศรเจาะจุดอ่อน') === 1);
   // แอดมิน
-  rec('แอดมิน: ตั้งเลเวล 50 → แต้มสเตตัสคำนวณใหม่, HP เต็ม', sim.admin(p, 'lv', { n: 50 }) === 'ok' && p.c.lv === 50 && p.hp === p.maxHp && sim.statFree(p) === 147);
+  rec('แอดมิน: ตั้งเลเวล 50 → แต้มสเตตัสคำนวณใหม่, HP เต็ม', sim.admin(p, 'lv', { n: 50 }) === 'ok' && p.c.lv === 50 && p.hp === p.maxHp && sim.statFree(p) === 245);
   rec('แอดมิน: ค่าเลเวลเกิน → ปฏิเสธ', sim.admin(p, 'lv', { n: 999 }) === 'invalid' && p.c.lv === 50);
   rec('แอดมิน: ให้ไอเทม', sim.admin(p, 'item', { id: 'sword_iron', n: 2 }) === 'ok' && p.c.bag.filter(s => s.id === 'sword_iron').length === 2);
   rec('แอดมิน: ไอเทมปลอม → ปฏิเสธ', sim.admin(p, 'item', { id: 'gold_bar', n: 1 }) === 'invalid');
