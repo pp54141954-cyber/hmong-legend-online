@@ -180,7 +180,9 @@ const rec = (name, pass, detail) => { results.push({ name, pass, detail }); cons
   const bossBlood = await page.evaluate(() => HL.mons.filter(m => m.c.boss && m.state !== 'dead').map(m => m.type));
   rec('กลางวัน: ป่าดิบชื้นมีบอสประจำพื้นที่ตัวเดียว', bossDay.length === 1 && bossDay[0] === 'เทพหมาป่าภูเขา', bossDay.join(','));
   rec('คืนพระจันทร์สีเลือด: บอสคืนเลือดปรากฏ + HUD แสดง 🩸', bossBlood.includes('วิญญาณหมาป่าศักดิ์สิทธิ์') && wt.st.startsWith('🩸'), wt.n + ' · ' + bossBlood.join(','));
-  rec('คืนพระจันทร์สีเลือด: จอมีโทนแดงเข้มกว่ากลางวัน', cBlood[0] - cBlood[2] > cDay[0] - cDay[2] && cBlood[1] < cDay[1], JSON.stringify({ cDay, cBlood }));
+  // V2-R107: วัดสัดส่วนสีแดง (R / (R+G+B)) แทน R−B — หญ้าเหลืองเขียวสดของแผนที่ทุ่งกว้างแทบไม่มีสีฟ้า R−B จึงวัดโทนแดงไม่ได้
+  const rShare = c => c[0] / Math.max(1, c[0] + c[1] + c[2]);
+  rec('คืนพระจันทร์สีเลือด: จอมีโทนแดงเข้มกว่ากลางวัน', rShare(cBlood) > rShare(cDay) + .03 && cBlood[1] < cDay[1], JSON.stringify({ cDay, cBlood, rDay: +rShare(cDay).toFixed(3), rBlood: +rShare(cBlood).toFixed(3) }));
   await page.screenshot({ path: 'tools/last-bloodmoon.png' });
   await page.evaluate(() => { const s = HL.ZONES.peak.start; HL.enterZone('peak', s[0], s[1]); });
   await setT(C.worldEvery * 2 + 30);

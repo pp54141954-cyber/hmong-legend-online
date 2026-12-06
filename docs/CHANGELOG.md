@@ -1,5 +1,12 @@
 # ประวัติเวอร์ชัน
 
+## V2-R107 — 2026-12-06 (ใส่ป่าดิบชื้นฤดูร้อนแบบทุ่งกว้างลงเกม)
+
+- เจ้าของอนุมัติ → สำรอง `game/versions/r106-before-rainforest-open.html` → `python3 tools/install_open_zone.py rainforest && node tools/extract-shared.js`
+- ทดสอบเกมจริง 22 ชุด ผ่านทั้งหมด: open-zone rainforest 9/9 · bamboo 8/8 · field2 14/14 · sim 133/133 · mp 31/31 · bounty 21/21 · bounty-layout 12/12 · quest 24/24 · dash 26/26 · shop 16/16 · enh 60/60 · class-weapon 12/12 · smoke 154/154 · online 104/104 · idle 6/6 · splash-login 7/7 · attack-timing 6/6 · attack-sync-browser 10/10 · fullmap 9/9 · minimap 13/13 · chat 29/29 · occlusion 9/9
+- smoke รอบแรก 153/154: ข้อ "คืนพระจันทร์สีเลือด จอแดงขึ้น" วัดด้วย R−B แต่หญ้าใหม่สีเหลืองเขียวสดแทบไม่มีสีฟ้า → ตรวจด้วยภาพจริงว่าจอแดงขึ้นจริง (`docs/evidence/rainforest_bloodmoon_r107.png` ซ้าย = กลางวัน ขวา = คืนเลือด) → เปลี่ยนเป็นวัดสัดส่วนสีแดง R/(R+G+B): กลางวัน 0.417 → คืนเลือด 0.476 · รันใหม่ 154/154
+- ยอดเขาฤดูหนาว: Canva สร้างภาพไม่ได้ — "เครดิตหมด" (ทั้งสร้างภาพและสร้างดีไซน์) · รอเจ้าของเลือกทางต่อ
+
 ## V2-R106 — 2026-12-06 (ใส่ป่าไผ่แบบทุ่งกว้างลงเกม + แผนธีม 4 ฤดู/4 ธาตุ)
 
 - เจ้าของอนุมัติป่าไผ่ → สำรอง `game/versions/r105-before-bamboo-open.html` → `python3 tools/install_open_zone.py bamboo && node tools/extract-shared.js`
