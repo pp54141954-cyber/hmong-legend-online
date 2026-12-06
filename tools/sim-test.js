@@ -52,24 +52,27 @@ for (const [i, name, expectDx] of [[1, 'ท่าเคลื่อนที่'
   const sim = createSim({ rand: () => .5 }), P = W.CFG.player;
   const p = { id: 1, c: { zone: 'village', x: PX, y: PY, dir: 'E', lv: 5, exp: 0, job: 1, jexp: 0, starter: 1 } };
   sim.addPlayer(p);
-  rec('Lv 5 มีแต้มสเตตัส 12 (3 ต่อเลเวล)', sim.statFree(p) === 12, sim.statFree(p));
+  rec('Lv 5 มีแต้มสเตตัส 20 (5 ต่อเลเวลช่วง 2–50)', sim.statFree(p) === 20, sim.statFree(p));
+  // V2-R109: เลเวล 2–50 ได้ 5 แต้มต่อเลเวล, 51–100 ได้ 10 แต้มต่อเลเวล
+  rec('แต้มรวมตามช่วงเลเวล: Lv1=0, Lv2=5, Lv50=245, Lv51=255, Lv100=745', W.CFG.stats.total(1) === 0 && W.CFG.stats.total(2) === 5 && W.CFG.stats.total(50) === 245 && W.CFG.stats.total(51) === 255 && W.CFG.stats.total(100) === 745, [W.CFG.stats.total(50), W.CFG.stats.total(51), W.CFG.stats.total(100)].join(' / '));
   const a0 = p.atk, h0 = p.maxHp, sp0 = p.bon.spd, cr0 = p.bon.crit;
   rec('เพิ่ม STR 4 → ATK +4', sim.statOp(p, 'up', 'str', 4) === 'ok' && p.atk === a0 + 4, p.atk);
   rec('เพิ่ม VIT 4 → HP สูงสุด +16, DEF +1', sim.statOp(p, 'up', 'vit', 4) === 'ok' && p.maxHp === h0 + 16 && p.def === 1, p.maxHp + ' DEF ' + p.def);
   sim.statOp(p, 'up', 'agi', 2); sim.statOp(p, 'up', 'luk', 2);
   rec('AGI 2 / LUK 2 → ความเร็ว +0.8% คริ +0.5% (รวมในโบนัสที่เซิร์ฟเวอร์ใช้)', Math.abs(p.bon.spd - sp0 - .008) < 1e-9 && Math.abs(p.bon.crit - cr0 - .005) < 1e-9);
+  sim.statOp(p, 'up', 'dex', 8); // ใช้แต้มที่เหลือทั้งหมด (20 − 12)
   rec('แต้มหมด → ปฏิเสธ', sim.statFree(p) === 0 && sim.statOp(p, 'up', 'str', 1) === 'no-points' && p.c.st.str === 4);
   rec('ค่าสเตตัสปลอม (ไม่มีในรายการ) → ปฏิเสธ', sim.statOp(p, 'up', 'hack', 1) === 'invalid' && sim.statOp(p, 'up', '__proto__', 1) === 'invalid');
-  rec('รีเซ็ต → แต้มคืนครบ ค่ากลับเท่าเดิม', sim.statOp(p, 'reset') === 'ok' && sim.statFree(p) === 12 && p.atk === a0 && p.maxHp === h0);
+  rec('รีเซ็ต → แต้มคืนครบ ค่ากลับเท่าเดิม', sim.statOp(p, 'reset') === 'ok' && sim.statFree(p) === 20 && p.atk === a0 && p.maxHp === h0);
   sim.gain(p, W.CFG.expCurve(5), 0);
-  rec('เลเวลอัป → แต้ม +3', p.c.lv === 6 && sim.statFree(p) === 15, sim.statFree(p));
+  rec('เลเวลอัป → แต้ม +5 (เลเวล 2–50)', p.c.lv === 6 && sim.statFree(p) === 25, sim.statFree(p));
   const q = { id: 2, c: { zone: 'village', x: PX, y: PY, dir: 'E', lv: 2, exp: 0, job: 1, jexp: 0, starter: 1, st: { str: 50, vit: -3 } } };
   sim.addPlayer(q);
   const h = { id: 3, c: { zone: 'village', x: PX, y: PY, dir: 'E', lv: 100, exp: 0, job: 1, jexp: 0, starter: 1 } }; sim.addPlayer(h);
-  for (let i = 0; i < 10; i++) sim.statOp(h, 'up', 'str', 10);
-  rec('เพดาน 99 ต่อค่า: ลง 10×10 ได้แค่ 90 (ครั้งที่ 10 เกิน 99 ถูกปฏิเสธ)', h.c.st.str === 90, h.c.st.str);
-  sim.statOp(h, 'up', 'str', 9); rec('ลงครบ 99 แล้วกดอีก → max', h.c.st.str === 99 && sim.statOp(h, 'up', 'str', 1) === 'max', h.c.st.str);
-  rec('ข้อมูลแต้มเกินที่มี (แก้ฐานข้อมูล) → รีเซ็ตเป็น 0', q.c.st.str === 0 && sim.statFree(q) === 3, JSON.stringify(q.c.st));
+  for (let i = 0; i < 9; i++) sim.statOp(h, 'up', 'str', 10);
+  rec('ลง 9×10 ได้ 90 แต้ม', h.c.st.str === 90, h.c.st.str);
+  rec('เพดาน 100 ต่อค่า: ลงถึง 100 ได้ แล้วกดอีกถูกปฏิเสธ (max)', sim.statOp(h, 'up', 'str', 10) === 'ok' && h.c.st.str === 100 && sim.statOp(h, 'up', 'str', 1) === 'max', h.c.st.str);
+  rec('ข้อมูลแต้มเกินที่มี (แก้ฐานข้อมูล) → รีเซ็ตเป็น 0', q.c.st.str === 0 && sim.statFree(q) === 5, JSON.stringify(q.c.st));
 }
 
 // V2-R27 อาชีพ + แอดมิน
@@ -100,7 +103,7 @@ for (const [i, name, expectDx] of [[1, 'ท่าเคลื่อนที่'
   sim.setClass(p, 'นักดาบ');
   rec('อาชีพ: กลับเป็นนักดาบ → ระดับสกิลเดิมยังอยู่', sim.clsOf(p) === 'นักดาบ' && sim.skLv(p, 'ลงอาคมคมดาบ') === 1 && sim.skLv(p, 'ศรเจาะจุดอ่อน') === 1);
   // แอดมิน
-  rec('แอดมิน: ตั้งเลเวล 50 → แต้มสเตตัสคำนวณใหม่, HP เต็ม', sim.admin(p, 'lv', { n: 50 }) === 'ok' && p.c.lv === 50 && p.hp === p.maxHp && sim.statFree(p) === 147);
+  rec('แอดมิน: ตั้งเลเวล 50 → แต้มสเตตัสคำนวณใหม่, HP เต็ม', sim.admin(p, 'lv', { n: 50 }) === 'ok' && p.c.lv === 50 && p.hp === p.maxHp && sim.statFree(p) === 245);
   rec('แอดมิน: ค่าเลเวลเกิน → ปฏิเสธ', sim.admin(p, 'lv', { n: 999 }) === 'invalid' && p.c.lv === 50);
   rec('แอดมิน: ให้ไอเทม', sim.admin(p, 'item', { id: 'sword_iron', n: 2 }) === 'ok' && p.c.bag.filter(s => s.id === 'sword_iron').length === 2);
   rec('แอดมิน: ไอเทมปลอม → ปฏิเสธ', sim.admin(p, 'item', { id: 'gold_bar', n: 1 }) === 'invalid');
@@ -452,6 +455,71 @@ const killFirst = (sim, p, type) => {
 { const se = createSim({ rand: () => .5 }), pe = mkP(se, { cls: 'นักดาบ', clsset: 1 });
   pe.c.sk['ลมหายใจว่องไว'] = 5; se.stats(pe);
   rec('พาสซีฟ "พลังงานสูงสุด" ระดับ 5 ทำมานาเต็มเป็น 66 และไม่ถูกนับว่าไม่มีผล', pe.maxMp === 66 && !(pe.bon.other && pe.bon.other['พลังงานสูงสุด']), 'maxMp ' + pe.maxMp); }
+
+// V2-R108: พลังโจมตีเวทขึ้นกับสติปัญญา (INT 1 แต้ม = พลังเวท 1) · แต้มสูงสุด 100 ต่อค่า · รีเซ็ตฟรีถึงเลเวล 50 เลเวลสูงกว่านั้นหักเงิน
+{
+  const S = W.CFG.stats;
+  rec('แต้มสูงสุดต่อค่า = 100 · INT 10 แต้ม ให้พลังเวท 10', S.max === 100 && S.bonus({ int: 10 }).matk === 10 && S.bonus({}).matk === 0, S.max);
+  rec('รีเซ็ตตั้งค่า: เลเวล 50 ลงไปฟรี · สูงกว่านั้นหัก 10000', S.reset.freeLv === 50 && S.reset.gold === 10000);
+  const sm = createSim({ rand: () => .5 }), pm = mkP(sm, { cls: 'นักดาบ', clsset: 1, lv: 8 });
+  sm.statOp(pm, 'up', 'int', 10); sm.stats(pm);
+  rec('INT 10 แต้ม → พลังเวทฝั่งเซิร์ฟเวอร์ = 10 (ยังไม่มีพาสซีฟ)', pm.matk === 10, pm.matk);
+  pm.c.sk['สายเลือดอาคม'] = 5; sm.stats(pm);
+  rec('พาสซีฟ "พลังโจมตีเวท" ระดับ 5 = +10% → พลังเวท 11', Math.abs(pm.bon.matkPct - .1) < 1e-9 && pm.matk === 11, pm.matk);
+  // ความเสียหาย: พลังเวทบวกเข้าดาเมจสกิล (ท่าที่ 3) แต่ไม่เข้าการโจมตีปกติ (key 'b')
+  const DMG_SHAPE = ['buff', 'heal', 'guard', 'move', 'counter'];
+  const slot = [3, 4, 5, 6, 7, 8, 9, 10, 11].find(i => { const k = W.CFG.skillFor('นักดาบ', i); return k && k.mult && !DMG_SHAPE.includes(k.shape); });
+  const hit = (withInt, key) => {
+    const s = createSim({ rand: () => .5 }), z = s.zones.field2, s0 = W.ZONES.field2.start;
+    const p = { id: 1, c: { zone: 'field2', x: s0[0], y: s0[1], dir: 'E', lv: 40, exp: 0, job: 30, jexp: 0, starter: 1, cls: 'นักดาบ', clsset: 1 } };
+    s.addPlayer(p); if (withInt) s.statOp(p, 'up', 'int', 10);
+    const names = W.SKILL_TABLE.filter(r => r[0] === 'นักดาบ' && r[3] === 'a' && r[2] !== 'ท่าพื้นฐาน').map(r => r[2]);
+    p.c.sk[names[(slot || 3) - 1]] = 1; s.stats(p); p.hp = p.maxHp;
+    for (const m of z.mons) { m.state = 'dead'; m.respT = 1e9; }
+    const sk = key === 'b' ? W.CFG.basicFor('นักดาบ') : W.CFG.skillFor('นักดาบ', slot), far = sk.dist ? sk.dist : sk.shape === 'shot' || sk.shape === 'wave' ? 120 : 30;
+    const m = z.mons.find(m => !m.c.boss);
+    Object.assign(m, { state: 'idle', hp: 1e6, x: p.c.x + far, y: p.c.y + (sk.dist ? 14 : 0), hx: p.c.x + far, hy: p.c.y, respT: 0, target: null, atkT: 99 });
+    m.y = p.c.y + (sk.dist ? 14 : 0);
+    const r = s.act(p, key, 100); run(s, 2, 100);
+    return { r, dmg: 1e6 - m.hp, atk: p.atk };
+  };
+  const base = hit(false, slot), boost = hit(true, slot), b0 = hit(false, 'b'), b1 = hit(true, 'b');
+  rec('มีท่าทำดาเมจของนักดาบ และท่านั้นทำดาเมจได้ทั้งสองกรณี', slot !== undefined && base.r === 'ok' && base.dmg > 0 && boost.r === 'ok', slot + ' ' + base.r + ' ' + boost.r);
+  rec('พลังเวท 10 เพิ่มดาเมจสกิลตามสัดส่วน (ATK+10)/ATK', boost.dmg > base.dmg && Math.abs(boost.dmg - base.dmg * (base.atk + 10) / base.atk) <= 2, [base.dmg, boost.dmg, base.atk].join('/'));
+  rec('การโจมตีปกติ (key b) ไม่รับพลังเวท', b0.dmg > 0 && b0.dmg === b1.dmg, [b0.dmg, b1.dmg].join('/'));
+  // รีเซ็ต: เลเวล 50 ลงไปฟรี · 51 ขึ้นไปหัก 10000 · เงินไม่พอ หรือไม่มีแต้มที่ลงไว้ ไม่หักเงิน
+  const resetCase = (lv, gold, withPts) => {
+    const s = createSim({ rand: () => .5 }), p = mkP(s, { cls: 'นักดาบ', clsset: 1, lv });
+    if (withPts) s.statOp(p, 'up', 'str', 5);
+    p.c.gold = gold;
+    const r = s.statOp(p, 'reset');
+    return { r, gold: p.c.gold, usedAfter: W.CFG.stats.used(p.c.st) };
+  };
+  const lo = resetCase(8, 500, true), edge = resetCase(50, 0, true), hi = resetCase(51, 10000, true), poor = resetCase(51, 9999, true), none = resetCase(51, 10000, false);
+  rec('รีเซ็ตเลเวล 8 ฟรี (เงินไม่ลด แต้มกลับครบ)', lo.r === 'ok' && lo.gold === 500 && lo.usedAfter === 0, lo.r);
+  rec('รีเซ็ตเลเวล 50 ยังฟรี (ขอบเขต)', edge.r === 'ok' && edge.gold === 0 && edge.usedAfter === 0, edge.r);
+  rec('รีเซ็ตเลเวล 51 หัก 10000 เงิน แต้มกลับครบ', hi.r === 'ok' && hi.gold === 0 && hi.usedAfter === 0, hi.r + ' ' + hi.gold);
+  rec('รีเซ็ตเลเวล 51 เงินไม่พอ → ปฏิเสธ เงินและแต้มไม่เปลี่ยน', poor.r === 'no-gold' && poor.gold === 9999 && poor.usedAfter === 5, poor.r + ' ' + poor.usedAfter);
+  rec('ไม่มีแต้มที่ลงไว้ → ไม่หักเงิน', none.r === 'invalid' && none.gold === 10000, none.r);
+}
+
+// V2-R110: ราคาแต้มตามค่าที่ลงแล้ว — ทุก 10 ค่า ราคาต่อ 1 แต้มเพิ่มอีก 1 (0–9 = 1 · 10–19 = 2 · … · 90–99 = 10)
+{
+  const S = W.CFG.stats;
+  rec('ราคาต่อขั้น: ค่า 0–9 = 1 · 10–19 = 2 · 99 = 10', S.stepCost(0) === 1 && S.stepCost(9) === 1 && S.stepCost(10) === 2 && S.stepCost(99) === 10, [S.stepCost(9), S.stepCost(10), S.stepCost(99)].join(' / '));
+  rec('ราคารวมของค่า: 10 = 10 · 11 = 12 · 20 = 30 · 100 = 550', S.spent(10) === 10 && S.spent(11) === 12 && S.spent(20) === 30 && S.spent(100) === 550, [S.spent(10), S.spent(11), S.spent(20), S.spent(100)].join(' / '));
+  rec('ราคาเพิ่มจากค่าที่มี: 10→11 = 2 · 0→10 = 10 · 8→13 = 8', S.costUp(10, 1) === 2 && S.costUp(0, 10) === 10 && S.costUp(8, 5) === 8, [S.costUp(10, 1), S.costUp(0, 10), S.costUp(8, 5)].join(' / '));
+  rec('ซื้อได้เท่าที่แต้มพอ: ค่า 8 ขอ +5 เหลือ 5 แต้ม → ได้ 3 · แต้ม 0 → ได้ 0 · ค่า 98 ขอ +5 (เพดาน 100) → ได้ 2', S.affordable(8, 5, 5) === 3 && S.affordable(8, 5, 0) === 0 && S.affordable(98, 5, 100) === 2, [S.affordable(8, 5, 5), S.affordable(8, 5, 0), S.affordable(98, 5, 100)].join(' / '));
+  rec('แต้มที่ใช้รวมทุกค่า: STR 11 + AGI 10 = 12 + 10 = 22', S.used({ str: 11, vit: 0, agi: 10 }) === 22, S.used({ str: 11, vit: 0, agi: 10 }));
+  const s2 = createSim({ rand: () => .5 }), p2 = mkP(s2, { cls: 'นักดาบ', clsset: 1, lv: 2 });
+  rec('เลเวล 2 (5 แต้ม): ขอ +6 ถูกปฏิเสธ (ราคา 6) · ขอ +5 ได้ → เหลือ 0', s2.statOp(p2, 'up', 'str', 6) === 'no-points' && s2.statOp(p2, 'up', 'str', 5) === 'ok' && s2.statFree(p2) === 0, s2.statFree(p2));
+  const s12 = createSim({ rand: () => .5 }), p12 = mkP(s12, { cls: 'นักดาบ', clsset: 1, lv: 12 });
+  const a12 = s12.statOp(p12, 'up', 'str', 10) === 'ok' && s12.statOp(p12, 'up', 'str', 10) === 'ok';
+  rec('เลเวล 12 (55 แต้ม): STR 0→10 ใช้ 10 และ 10→20 ใช้ 20 เหลือ 25 → +10 อีก (ราคา 30) ถูกปฏิเสธ', a12 && s12.statOp(p12, 'up', 'str', 10) === 'no-points' && p12.c.st.str === 20 && s12.statFree(p12) === 25, s12.statFree(p12));
+  const s100 = createSim({ rand: () => .5 }), p100 = mkP(s100, { cls: 'นักดาบ', clsset: 1, lv: 100 });
+  const r100 = []; for (let i = 0; i < 10; i++) r100.push(s100.statOp(p100, 'up', 'str', 10));
+  rec('เลเวล 100 (745 แต้ม): STR 0→100 ใช้ 550 เหลือ 195', r100.every(x => x === 'ok') && p100.c.st.str === 100 && s100.statFree(p100) === 195 && S.free(100, p100.c.st) === 195, s100.statFree(p100));
+}
 
 const fail = results.filter(r => !r.pass).length;
 console.log('\nสรุป: ' + (results.length - fail) + '/' + results.length + ' ผ่าน');
