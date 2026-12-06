@@ -278,7 +278,7 @@ const CFG={
  bossActive(when,wt){return !when||when==='always'||(when==='bloodmoon'&&wt.blood)||(when==='world'&&wt.world)},
  bag:{slots:30,stack:99,potionCd:1},
  /* แต้มสเตตัส (V2-R25, เจ้าของเลือกแบบ 4 ค่า; V2-R109 ตามช่วงเลเวล): Lv 1 = 0 — สูตรใช้ร่วมกับเซิร์ฟเวอร์ */
- stats:{perLvLo:5,perLvHi:10,hiFrom:51,max:100,costEvery:10,reset:{freeLv:50,gold:10000},keys:['str','vit','agi','int','dex','luk'],
+ stats:{perLvLo:5,perLvHi:10,hiFrom:51,max:100,costEvery:20,reset:{freeLv:50,gold:10000},keys:['str','vit','agi','int','dex','luk'],
   info:{str:['STR','พลัง','ATK +1 ต่อแต้ม'],vit:['VIT','อึด','HP +4 ต่อแต้ม · DEF +1 ทุก 4 แต้ม'],agi:['AGI','ว่องไว','ความเร็วเดิน +0.4% · ลดคูลดาวน์ +0.2% ต่อแต้ม'],int:['INT','ปัญญา','MP สูงสุด +2 · พลังเวท +1 ต่อแต้ม'],dex:['DEX','แม่นยำ','ดาเมจคริติคอล +0.5% ต่อแต้ม'],luk:['LUK','โชค','คริติคอล +0.25% ต่อแต้ม']}},
  /* หน้าตาตัวละคร (V2-R30): จำนวนตัวเลือก — เซิร์ฟเวอร์ใช้ตรวจค่า */
  look:{hair:6,outfit:6,hs:16,of:16},
@@ -375,7 +375,7 @@ CFG.balance={hits:5,survive:12,killsBase:14,killsPerLv:1/3,jobKillsBase:10,
 CFG.stats.clean=st=>{const o={};for(const k of CFG.stats.keys)o[k]=Math.max(0,Math.floor(+((st||{})[k])||0));return o};
 CFG.stats.gain=lv=>lv>=CFG.stats.hiFrom?CFG.stats.perLvHi:CFG.stats.perLvLo;
 CFG.stats.total=lv=>{let t=0;for(let L=2;L<=lv;L++)t+=CFG.stats.gain(L);return t};
-/* V2-R110: ราคาแต้มตามค่าที่ลงแล้ว — ทุก costEvery ค่า ราคาต่อ 1 แต้มเพิ่มอีก 1 (0–9 = 1 · 10–19 = 2 · … · 90–99 = 10) ใช้ร่วมกับเซิร์ฟเวอร์
+/* V2-R110: ราคาแต้มตามค่าที่ลงแล้ว — ทุก costEvery ค่า ราคาต่อ 1 แต้มเพิ่มอีก 1 (0–19 = 1 · 20–39 = 2 · … · 80–99 = 5; V2-R112 ปรับจาก 10 เป็น 20) ใช้ร่วมกับเซิร์ฟเวอร์
    spent(n) = แต้มรวมที่ต้องจ่ายให้ค่าหนึ่งถึง n · used = แต้มที่จ่ายไปแล้วทุกค่า · costUp = ราคาเพิ่ม n แต้มจากค่า v · affordable = จำนวนแต้มที่ซื้อได้ (ไม่เกิน n) */
 CFG.stats.stepCost=v=>Math.floor(v/CFG.stats.costEvery)+1;
 CFG.stats.spent=n=>{let c=0;for(let v=0;v<n;v++)c+=CFG.stats.stepCost(v);return c};
