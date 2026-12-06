@@ -339,6 +339,8 @@ const rec = (name, pass, detail) => { results.push({ name, pass, detail }); cons
     const r = await page.evaluate(() => ({ atk: HL.PS.atk, st: HL.PS.st, left: document.getElementById('sptsv').textContent, dis: [...document.querySelectorAll('#stp .sup')].every(b => b.disabled), cell: [...document.querySelectorAll('#stp .cell')].find(c => c.textContent.startsWith('ATK')).querySelector('b').firstChild.textContent }));
     rec('หน้าต่างสถานะ: กด + STR 3 ครั้ง → ATK +3 และจอแสดงตาม', r.atk === a0 + 3 && +r.cell === r.atk && r.st.str === 3, JSON.stringify(r));
     for (let i = 0; i < 10; i++) await page.click('#stp button[aria-label="เพิ่ม VIT"]'); // VIT 0–9 ราคาแต้มละ 1 → ใช้ 10
+    const hint = await page.evaluate(() => [...document.querySelectorAll('#stp .srow')].find(r => r.querySelector('.bd').textContent === 'VIT').querySelector('.sv small').textContent);
+    rec('ป้ายราคาแต้มถัดไป: VIT 10 → "+1 ใช้ 2 แต้ม"', hint === '+1 ใช้ 2 แต้ม', hint);
     for (let i = 0; i < 2; i++) await page.click('#stp button[aria-label="เพิ่ม AGI"]'); // ใช้แต้มที่เหลือทั้งหมด: STR 3 + VIT 10 + AGI 2 = 15
     const r2 = await page.evaluate(() => ({ left: document.getElementById('sptsv').textContent, dis: [...document.querySelectorAll('#stp .sup')].every(b => b.disabled), dot: document.getElementById('lvb').classList.contains('dot') }));
     rec('แต้มหมด (Lv 4 = 15 แต้ม) → ปุ่ม + ปิด, จุดแดงหาย', r2.left === 'คงเหลือ 0' && r2.dis && !r2.dot, JSON.stringify(r2));
