@@ -1,0 +1,8 @@
+<!doctype html><meta charset=utf-8><body style="margin:0;background:#5a8c5a"><canvas id=c></canvas><script src="cosmetics.js"></script><script>
+const L=n=>new Promise(r=>{const i=new Image();i.onload=()=>r(i);i.src=n});
+(async()=>{const sh=[await L('../../game/sprites/pcl_fighter_m.webp'),await L('../../game/sprites/pcl_healer_f.webp'),await L('../../game/sprites/pcl_mage_m.webp'),await L('../../game/sprites/pcl_archer_f.webp')];
+const rows=[[null,null],['cos_knight','wing_angel'],['cos_sage','wing_fire'],['cos_dragon','wing_bat']],sc=2,cw=96,chh=124,DIR='SNWE';
+const c=document.getElementById('c');c.width=4*4*cw*sc*0.62+40;c.height=rows.length*chh*sc*.72+20;const K=c.getContext('2d');K.imageSmoothingEnabled=false;
+rows.forEach(([cos,w],ri)=>sh.forEach((im,si)=>{const s=cos?costumeSheet(im,cos):im;for(let d=0;d<4;d++){const x=(si*4+d)*cw*sc*.62+60,y=ri*chh*sc*.72+chh*sc*.66;const dir=DIR[d];
+  drawWings(K,w,x,y,dir,sc,.2,'before');K.drawImage(s,0,d*chh,cw,chh,x-48*sc,y-118*sc,cw*sc,chh*sc);drawWings(K,w,x,y,dir,sc,.2,'after')}}));
+document.title='done'})();</script>
