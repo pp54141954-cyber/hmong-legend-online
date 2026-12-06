@@ -181,3 +181,14 @@
 - `assets/maps_src/field2_open.png` — สร้างด้วย Canva AI (บัญชีเจ้าของ เชื่อมผ่าน Canva connector) จากคำบรรยายข้อความที่เราเขียนเอง ไม่ได้ใช้ภาพจากเกมอื่นเป็นต้นแบบ · ดีไซน์ Canva `DAHc3YYRuTQ` · สถานะ: เจ้าของอนุมัติ 2026-12-05 ใส่เกมแล้ว (V2-R105)
 - `assets/maps_src/bamboo_open.png` — Canva AI จากคำบรรยายของเรา + ภาพทุ่งน้ำตกของเราเป็นต้นแบบสไตล์ · ดีไซน์ `DAHc3tR6ljg` · สถานะ: เจ้าของอนุมัติ 2026-12-06 ใส่เกมแล้ว (V2-R106)
 - `assets/maps_src/rainforest_open.png` (ฤดูร้อน) — Canva AI จากคำบรรยายของเรา + ภาพทุ่งน้ำตกของเราเป็นต้นแบบสไตล์ · ดีไซน์ `DAHc6t1gSiM` · สถานะ: เจ้าของอนุมัติ 2026-12-06 ใส่เกมแล้ว (V2-R107)
+
+## ชิ้นแต่งกาย Modular จากเว็บฟรี (V2-R112) — CC0 ทั้งหมด · สถานะ: รอเจ้าของอนุมัติ ยังไม่ใส่เกม
+
+| ชุด | ที่มา | ผู้สร้าง | ใช้เป็น |
+| --- | --- | --- | --- |
+| `assets/third_party/oga_white_wing/` | https://opengameart.org/content/white-wing-32x32 | twiswist | ปีกนกขาวพิกเซล 2 เฟรม (กลับด้านเป็นปีกซ้าย) |
+| `assets/third_party/oga_angel_wings_effect/` | https://opengameart.org/content/angel-wings-effect | Cethiel | ปีกแสง 8 สี × 5 เฟรม |
+| `assets/third_party/oga_crown/` | https://opengameart.org/content/crown | Flowly | มงกุฎ (เปลี่ยนสีเบาะ: ทอง/ทับทิม/ม่วง) |
+
+ตรวจแล้วไม่ใช้: Crowns (kutejnikov — ภาพวาดไม่ใช่พิกเซล JPG) · Hand-Drawn Hat Pack (สไตล์วาดมือไม่เข้ากับตัวละคร) · Artifacts (ไอคอนอาวุธ ไม่ใช่เครื่องประดับ)
+สีผม: ไม่ต้องใช้ภาพจากเว็บ — เพิ่ม 8 สีในโค้ด (ทอง ชมพู แดงเลือดนก มรกต ฟ้าน้ำแข็ง ส้ม เงิน ม่วง)
