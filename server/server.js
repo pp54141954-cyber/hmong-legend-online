@@ -183,6 +183,12 @@ function createServer(opts = {}) {
         if (r !== 'ok') { p.denied = (p.denied || 0) + 1; send(ws, { t: 'deny', k: 'shop', r }); }
         return;
       }
+      if (m.t === 'cosvis') { // แสดง/ซ่อนปีก/เครื่องประดับหัว (V2-R115)
+        const r = sim.cosVis(p, String(m.slot), !!m.hide);
+        if (r !== 'ok') { p.denied = (p.denied || 0) + 1; return send(ws, { t: 'deny', k: 'cosvis', r }); }
+        for (const q of online.values()) if (q.seenP) q.seenP.delete(p.id);
+        return;
+      }
       if (m.t === 'inv') {
         const r = sim.inv(p, String(m.op), m.op === 'unequip' ? String(m.slot) : m.slot, now / 1000);
         if (r !== 'ok') { p.denied = (p.denied || 0) + 1; send(ws, { t: 'deny', k: 'inv', op: m.op, r }); }
@@ -306,7 +312,7 @@ function createServer(opts = {}) {
       const ev = (ez[c.zone] || []).filter(e => cur.has(e.id) || e.by === p.id); if (ev.length) out.ev = ev;
       out.me = { zone: c.zone, x: R(c.x), y: R(c.y), hp: Math.ceil(p.hp), maxHp: p.maxHp, mp: Math.floor(p.mp), maxMp: p.maxMp, atk: p.atk, def: p.def, lv: c.lv, exp: c.exp, job: c.job, jexp: c.jexp, gold: c.gold || 0, dead: p.dead,
         buffT: +p.buffT.toFixed(1), guardT: +p.guardT.toFixed(1), ...(p.personal.length ? { ev: p.personal } : {}),
-        ...(p.bagDirty ? { bag: c.bag, eq: c.eq, enh: c.enh || {} } : {}),
+        ...(p.bagDirty ? { bag: c.bag, eq: c.eq, enh: c.enh || {}, cosHide: (c.extra && c.extra.cosHide) || {} } : {}),
         ...(p.skDirty ? { sk: c.sk, pts: sim.freePoints(p), bon: p.bon, st: c.st, spts: sim.statFree(p), cls: sim.clsOf(p) } : {}),
         ...(p.partyDirty || (p.party && tickN % 10 === 0) ? { party: sim.partyView(p) } : {}),
         ...(sim.questDue(p) ? { qs: sim.questView(p) } : {}) };

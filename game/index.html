@@ -578,6 +578,8 @@ const CFG={
  look:{hair:6,outfit:6,hs:16,of:16},
  /* ชุดไอเทมเริ่มต้น (V2-R24): ให้ครั้งเดียวต่อตัวละคร ใส่อุปกรณ์ให้ทันที */
  starter:{eq:{weapon:'sword_wood',armor:'coat_cloth'},bag:[['potion_s',10],['potion_m',3]]},
+ /* กิจกรรมแจกของ (V2-R115): ให้ครั้งเดียวต่อตัวละคร (ทั้งตัวละครใหม่และเดิม) · ของสวมใส่ที่ช่องว่าง = ใส่ให้เลย ไม่งั้นเข้ากระเป๋า · กระเป๋าเต็ม = ให้ตอนเข้าเกมครั้งถัดไป */
+ events:[{id:'open1',name:'กิจกรรมเปิดเซิร์ฟเวอร์',items:[['wing_white',1]]}],
  /* เศรษฐกิจ (V2-R73): เงินเริ่มต้น · เงินต่อค่าประสบการณ์ของมอนสเตอร์ · เงินบอส · ระยะซื้อของ (ช่อง) — ค่าทดลอง */
  economy:{startGold:100,goldPerExp:.12,bossGold:150,shopRange:3.5},
  bounties:[{id:'b_boar',monster:'หมูป่า',count:10,minutes:15,name:'ค่าหัวหมูป่า',reward:{gold:50,item:'potion_s',n:1}},{id:'b_wolf',monster:'หมาป่า',count:10,minutes:15,name:'ค่าหัวหมาป่า',reward:{gold:70}},{id:'b_gob',monster:'ก็อบลิน',count:12,minutes:20,name:'ค่าหัวก็อบลิน',reward:{gold:90,item:'potion_s',n:2}},{id:'b_warrior',monster:'นักรบเผ่าป่า',count:8,minutes:20,name:'ค่าหัวนักรบเผ่าป่า',reward:{gold:150,item:'potion_m',n:1}}],bountyRules:{cooldownMin:60,failCooldownMin:5},quests:[{id:'hunt',kind:'kill',target:15,name:'ปราบมอนสเตอร์',desc:'ปราบมอนสเตอร์ทั่วไป {n} ตัว',reward:{gold:60,item:'potion_s',n:2}},{id:'potion',kind:'potion',target:3,name:'ใช้ยาฟื้น HP',desc:'ใช้ยาฟื้น HP {n} ครั้ง',reward:{gold:40}},{id:'boss',kind:'boss',target:1,name:'ปราบบอส',desc:'ปราบบอส {n} ตัว',reward:{gold:100,item:'potion_m',n:1}}],
@@ -632,7 +634,18 @@ const CFG={
   shield_hmong:{name:'โล่แดงม้ง',type:'eq',slot:'weapon',cls:'ผู้พิทักษ์',atk:24},
   coat_cloth:{name:'เสื้อผ้าฝ้ายปัก',type:'eq',slot:'armor',def:2,hp:20},
   coat_leather:{name:'เสื้อหนังสัตว์',type:'eq',slot:'armor',def:5,hp:45},
-  charm_silver:{name:'กำไลเงิน',type:'eq',slot:'acc',hp:30,atk:2}},
+  charm_silver:{name:'กำไลเงิน',type:'eq',slot:'acc',hp:30,atk:2},
+  /* ของแต่งกาย (V2-R115 เจ้าของอนุมัติ) — premium:1 = ได้จากการเติมเงินภายหลัง (ยังไม่มีระบบเติมเงิน จึงยังไม่มีทางได้) · ปีกนกขาวแจกในกิจกรรมเปิดเซิร์ฟเวอร์ */
+  wing_white:{name:'ปีกนกขาว',type:'eq',slot:'wings',spd:.03,cos:'white'},
+  wing_glow_gold:{name:'ปีกแสงทอง',type:'eq',slot:'wings',atk:2,spd:.03,cos:'glow_gold',premium:1},
+  wing_glow_cyan:{name:'ปีกแสงฟ้า',type:'eq',slot:'wings',def:2,spd:.03,cos:'glow_cyan',premium:1},
+  wing_glow_rose:{name:'ปีกแสงชมพู',type:'eq',slot:'wings',hp:30,spd:.03,cos:'glow_rose',premium:1},
+  crown_gold:{name:'มงกุฎทอง',type:'eq',slot:'head',hp:20,cos:'crown_gold',premium:1},
+  crown_ruby:{name:'มงกุฎทับทิม',type:'eq',slot:'head',atk:2,cos:'crown_ruby',premium:1},
+  crown_violet:{name:'มงกุฎม่วงราตรี',type:'eq',slot:'head',def:2,cos:'crown_violet',premium:1},
+  cos_knight:{name:'ชุดเกราะเงินนักรบ',type:'eq',slot:'costume',def:3,hp:30,cos:'knight',premium:1},
+  cos_sage:{name:'ชุดขาวผู้วิเศษ',type:'eq',slot:'costume',hp:50,cos:'sage',premium:1},
+  cos_dragon:{name:'ชุดเพลิงมังกร',type:'eq',slot:'costume',atk:3,cos:'dragon',premium:1}},
  /* ตารางดรอป: [ไอเทม, โอกาส 0–1, จำนวน] ทอยแยกทีละแถว */
  drops:{
   'ไก่ฟ้า':[['feather',.6,1],['potion_s',.15,1]],
@@ -970,10 +983,15 @@ const atkMode=(A,basic,cls)=>A.n>=5?(basic?'b5':'s5'):cls==='นักธนู'
    COS.costume[id] = {cloth,clothHi,acc,metal,light}  ทาสีผ้า/ลาย/เครื่องเงินใหม่บนภาพตัวละครทุกท่า (คงผิว ผม ตา อาวุธ เส้นขอบ)
    COS.wings[id]   = {kind:'wing1',src,cs,nf} ปีกข้างเดียว (กลับด้านเป็นอีกข้าง) | {kind:'pair',src:[เฟรม...],w,h} ภาพสองข้างทั้งแผ่น
    COS.head[id]    = {src,w,tint}  วางบนจุดสูงสุดของหัว (หาจากภาพ) */
-const COS={costume:{},wings:{},head:{}};/*COS*/
+const COS={costume:{knight:{cloth:[96,108,132],clothHi:[176,188,210],acc:[232,182,64],metal:[250,214,110],light:0},sage:{cloth:[226,220,204],clothHi:[255,252,240],acc:[64,138,222],metal:[180,220,255],light:1},dragon:{cloth:[104,18,22],clothHi:[176,44,30],acc:[255,156,40],metal:[255,214,90],light:0}},
+  wings:{white:{kind:'wing1',src:'sprites/cos_wing_white.webp',cs:32,nf:2},glow_gold:{kind:'pair',src:['sprites/cos_glow_1_3.webp','sprites/cos_glow_1_4.webp','sprites/cos_glow_1_5.webp']},glow_cyan:{kind:'pair',src:['sprites/cos_glow_3_3.webp','sprites/cos_glow_3_4.webp','sprites/cos_glow_3_5.webp']},glow_rose:{kind:'pair',src:['sprites/cos_glow_6_3.webp','sprites/cos_glow_6_4.webp','sprites/cos_glow_6_5.webp']}},
+  head:{crown_gold:{src:'sprites/cos_crown.webp',w:30},crown_ruby:{src:'sprites/cos_crown.webp',w:30,tint:[170,30,40]},crown_violet:{src:'sprites/cos_crown.webp',w:30,tint:[96,50,150]}}};/*COS*/
+/* ภาพ: ปีก/มงกุฎจาก OpenGameArt CC0 (assets/third_party/oga_*) · ชุดวาดด้วยโค้ด — เจ้าของอนุมัติ V2-R115 (จะทำใหม่ให้เข้ากับตัวละครภายหลัง) */
 const cosOf=eq=>{const I=CFG.items,o={};for(const s of CFG.cosSlots){const it=eq&&eq[s]&&I[eq[s]];o[s]=it&&it.cos||null}return o};
-const myCos=()=>{const N=window.HLNET;return N&&N.auth&&N.eq?cosOf(N.eq):{}};
-const cosCostume=look=>{const c=look===PS.look?myCos():(look&&look.cos)||{};return c.costume&&COS.costume[c.costume]?c.costume:null};
+const myCos=()=>{const N=window.HLNET;if(!(N&&N.auth&&N.eq))return{};const o=cosOf(N.eq),h=N.cosHide||{};for(const k in h)if(h[k])o[k]=null;return o};
+/* แสดงของแต่งกายของผู้เล่นอื่น (ตั้งในเครื่องนี้) */
+const cosOthersOn=()=>{try{return localStorage.getItem('hl_cosOthers')!=='0'}catch(e){return true}};
+const cosCostume=look=>{const c=look===PS.look?myCos():(cosOthersOn()&&look&&look.cos)||{};return c.costume&&COS.costume[c.costume]?c.costume:null};
 const CIMG={};const cosImg=u=>{if(!CIMG[u]){const im=new Image();im.src=u;CIMG[u]=im}return CIMG[u]};
 const COSC=new WeakMap();function cosSheet(img,id,cw,ch){let m=COSC.get(img);if(!m){m={};COSC.set(img,m)}return m[id]||(m[id]=costumeSheet(img,COS.costume[id],cw,ch))}
 function costumeSheet(img,C,cw,ch){if(!C)return img;
@@ -1131,7 +1149,7 @@ function drawNpc(n){const x=n.tx*T,y=n.ty*T,CB=classBody('ผู้รักษ�
 /* ผู้เล่นออนไลน์คนอื่น: ใช้ภาพเดิน 4 ทิศชุดเดียวกับตัวหลัก (ไม่ออกแบบใหม่) + ชื่อบนหัว */
 function drawOther(o){const row={S:0,N:1,W:2,E:3}[o.dir]??0,dw=CWc*SCALE,dh=CHc*SCALE,px=o.x-dw/2,py=o.y-(CHc-4)*SCALE;
   ctx.fillStyle='rgba(0,0,0,.3)';ctx.beginPath();ctx.ellipse(o.x,o.y+1,11,4,0,0,7);ctx.fill();
-  ctx.imageSmoothingEnabled=true;const L=cleanLook(o.look),SS=sheetsFor(L),CBo=o.look&&classBody(o.look.cls,o.look),OC=o.look&&o.look.cos;drawCos(ctx,OC,o.x,o.y,o.dir||'S','before',CBo);ctx.drawImage(CBo||SS.SPR,(o.moving?Math.floor(o.anim/0.14)%4:idleFrame(o.look&&o.look.cls,L,o.dir))*CWc,row*CHc,CWc,CHc,px,py+idleBob(o.moving),dw,dh);drawCos(ctx,OC,o.x,o.y,o.dir||'S','after',CBo);if(!CBo&&L.g==='f'&&!SS.fem&&!SS.tmp)femHair(o.x,o.y,o.dir||'S',L,SCALE);
+  ctx.imageSmoothingEnabled=true;const L=cleanLook(o.look),SS=sheetsFor(L),CBo=o.look&&classBody(o.look.cls,o.look),OC=o.look&&cosOthersOn()?o.look.cos:null;drawCos(ctx,OC,o.x,o.y,o.dir||'S','before',CBo);ctx.drawImage(CBo||SS.SPR,(o.moving?Math.floor(o.anim/0.14)%4:idleFrame(o.look&&o.look.cls,L,o.dir))*CWc,row*CHc,CWc,CHc,px,py+idleBob(o.moving),dw,dh);drawCos(ctx,OC,o.x,o.y,o.dir||'S','after',CBo);if(!CBo&&L.g==='f'&&!SS.fem&&!SS.tmp)femHair(o.x,o.y,o.dir||'S',L,SCALE);
   ctx.textAlign='center';ctx.font='bold 11px sans-serif';ctx.lineWidth=3;ctx.strokeStyle='#000';const s=o.name+' Lv'+o.lv;ctx.strokeText(s,o.x,py-2);ctx.fillStyle=window.HLNET&&HLNET.partyIds&&HLNET.partyIds.has(o.id)?'#8fe38f':'#bfe8ff';ctx.fillText(s,o.x,py-2)}
 /* ภาพมอนสเตอร์ในฉาก: วาดด้วยโค้ดตามแบบออกแบบ V7 (สี เขา งา ลาย ดวงตา) */
 /* ภาพมอนสเตอร์จากเจ้าของ (ChatGPT) — สร้างโดย tools/build_monster_sprites.py ฝังโดย tools/embed_monster_sprites.py
@@ -1601,7 +1619,7 @@ for(const c of Object.keys(ATK4.body)){classAtk(c,{g:'m'});classAtk(c,{g:'f'})}
 for(const c of Object.keys(SKILL_FX.cls)){skfxImg(c);skfxudImg(c)}
 try{atk4For(PS.look)}catch(e){}
 requestAnimationFrame(loop);
-window.HL={COS,cosOf,myCos,costumeSheet,drawCos,headTop,classBody:(c,l)=>classBody(c,l),idleFrame,idleBob,sprUrl:f=>sprUrl(f),classAtk:(c,l)=>classAtk(c,l),atkMode:(a,b,c)=>atkMode(a,b,c),atk4For:l=>atk4For(l),drawAtk4:(...a)=>drawAtk4(...a),drawAtkPose:(...a)=>drawAtkPose(...a),skfxImg:c=>skfxImg(c),classBody:(c,l)=>classBody(c,l||PS.look),CLASS_BODY,SKILL_FXUD,skfxudReady:c=>!!skfxudImg(c),SKILL_FX4,skfx4Ready:c=>!!skfx4Img(c),DV,SKILL_FX,skfxReady:c=>!!skfxImg(c),get fxList(){return fx},CLASS_WEAPON,get castDraw(){return[drawClassCast.n||0,drawClassCast.w]},poseFor:(c,l)=>poseFor(c,l||PS.look),get CLASS_POSE(){return CLASS_POSE},skillFor:i=>CFG.skillFor(curCls(),i),basicNow:()=>CFG.basicFor(curCls()),get shotsN(){return shots.length},CHAR_CAT,lookSets,femReady,get femDraws(){return femHair.n||0},HAIRS,OUTFITS,cleanLook,setLook,sheetsFor,femHair,get SPRcur(){return SPR},preloadList(){const out=[],h=CFG.player.home;for(const z of[h,'field2'])if(MAP_ART[z])out.push({src:MAP_ART[z],label:'ภาพแผนที่ '+ZONES[z].name});
+window.HL={COS,cosOf,myCos,cosOthersOn:()=>cosOthersOn(),costumeSheet,drawCos,headTop,classBody:(c,l)=>classBody(c,l),idleFrame,idleBob,sprUrl:f=>sprUrl(f),classAtk:(c,l)=>classAtk(c,l),atkMode:(a,b,c)=>atkMode(a,b,c),atk4For:l=>atk4For(l),drawAtk4:(...a)=>drawAtk4(...a),drawAtkPose:(...a)=>drawAtkPose(...a),skfxImg:c=>skfxImg(c),classBody:(c,l)=>classBody(c,l||PS.look),CLASS_BODY,SKILL_FXUD,skfxudReady:c=>!!skfxudImg(c),SKILL_FX4,skfx4Ready:c=>!!skfx4Img(c),DV,SKILL_FX,skfxReady:c=>!!skfxImg(c),get fxList(){return fx},CLASS_WEAPON,get castDraw(){return[drawClassCast.n||0,drawClassCast.w]},poseFor:(c,l)=>poseFor(c,l||PS.look),get CLASS_POSE(){return CLASS_POSE},skillFor:i=>CFG.skillFor(curCls(),i),basicNow:()=>CFG.basicFor(curCls()),get shotsN(){return shots.length},CHAR_CAT,lookSets,femReady,get femDraws(){return femHair.n||0},HAIRS,OUTFITS,cleanLook,setLook,sheetsFor,femHair,get SPRcur(){return SPR},preloadList(){const out=[],h=CFG.player.home;for(const z of[h,'field2'])if(MAP_ART[z])out.push({src:MAP_ART[z],label:'ภาพแผนที่ '+ZONES[z].name});
   for(let i=0;i<=11;i++)out.push({src:'icons/sk_'+i+'.png',label:'ไอคอนสกิล'});for(const c of Object.values(CLASS_BODY))for(const e of Object.values(c))if(!out.some(o=>o.src===sprUrl('pcl_'+e.id+'.webp')))out.push({src:sprUrl('pcl_'+e.id+'.webp'),label:'ตัวละครอาชีพ'});for(const n of Object.values(SKILL_FXUD.cls||{}))out.push({src:sprUrl('skfxud_'+n+'.webp'),label:'เอฟเฟกต์สกิล'});for(const n of Object.values(SKILL_FX4.cls||{}))out.push({src:sprUrl('skfx4_'+n+'.webp'),label:'เอฟเฟกต์สกิล'});for(const n of Object.values(SKILL_FX.cls||{}))out.push({src:sprUrl('skfx_'+n+'.webp'),label:'เอฟเฟกต์สกิล'});for(const g of['m','f']){const ls=lookSets({g,hs:0,of:0});if(ls)for(const f of['walk','idle','attack'])for(const[id,pt]of[[ls.h,'h'],[ls.b,'b']])out.push({src:sprUrl('pc_'+id+'_'+pt+'_'+f+'.webp'),label:'ภาพตัวละคร'})}out.push({src:'icons/sk_p.png',label:'ไอคอนสกิล'});
   for(const t of new Set((ZONES.field2.spawns||[]).map(s=>s.type))){const d=MON_SPR[t];if(!d)continue;if(d.walk)out.push({src:d.walk,label:'ภาพ'+t});if(d.act)out.push({src:d.act,label:'ภาพ'+t})}return out},CLASSES,CLS_ACTIVE,CLS_PATHS,curCls,skName,setClassLocal(c){if(!CLS_ACTIVE[c])return'invalid';if(!inSafe(player.x,player.y))return'not-safe';PS.cls=c;buildSkills();hudT=0;return'ok'},get inSafeNow(){return inSafe(player.x,player.y)},buildSkills,adminLocal,clearWarpCd(){warpCd=0},monShown,warp,openWorld,openAutoCfg,statUpLocal,statResetLocal,AUTO,AUTOSK,setAutoSk,lvUp,lvEl,monLvCol,gain,get SLOTS(){return SLOTS},setSlot,bfsPath,get joy(){return joy},inputDir,MON_SCALE,get WT(){return WT},setClock(off){clockOff=off;wtT=0},mapImg,MAP_MASKS,monSpr,get tNow(){return tNow},monArt,SKILL_TABLE_REF:()=>SKILL_TABLE,say,recalc,addNum,setMons(a){mons=a},setTarget(m){lastTarget=m},get moving(){return moving},set freeMode(v){freeMode=v},parts,get shakeT(){return shakeT},get lastTarget(){return lastTarget},PORTRAIT,ATL,SKILL_TABLE,get Z(){return Z},get mons(){return mons},ZONES,getZone,enterZone,PS,dash,clearInput,drawMinimap,get MM(){return MM},walkTo,fullMapOpen,fullMapClose,get WALK(){return WALK},get MAP_OCC(){return MAP_OCC},CFG,Combat,update,attack,useSkill,player,step,tileBlocked,boxBlocked,inSafe,shots,T,COLS,ROWS,TYPES:{GR,PA,WA,BR,ST,CR,BD,CV,CF,EX}};
 })();
@@ -1699,6 +1717,7 @@ window.HL={COS,cosOf,myCos,costumeSheet,drawCos,headTop,classBody:(c,l)=>classBo
 #bag .stt,#enh .stt,#shop .stt{font-size:12px;color:var(--wn-mut)}
 #bag .stt{color:#3a4a73}
 #bag .eqs,#bag .items{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+#bag .cosv{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}#bag .cosv .tg{flex:1 1 auto;min-height:36px;font-size:12px;border-radius:8px;border:1px solid #6b5a3a;background:#2a2218;color:#cdbb92}#bag .cosv .tg.on{background:#3d5a2a;color:#eaf7d8;border-color:#7fb35a}
 #shop .items{display:grid;grid-template-columns:repeat(2,1fr);gap:6px}
 #enh .items{display:grid;grid-template-columns:repeat(2,1fr);gap:6px}
 #bag .it,#enh .it,#shop .it{min-height:52px;display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:2px;text-align:left;font-size:12px;line-height:1.25;padding:6px 8px;color:var(--wn-ink);background:var(--wn-card);border:1.5px solid var(--wn-line);border-radius:14px;box-shadow:0 1px 2px rgba(20,30,75,.06)}
@@ -2084,6 +2103,13 @@ function renderBag(){if(bagEl.hidden)return;const I=HL.CFG.items,me=NET.me;bagEl
     b.innerHTML='<small>'+SLOTN[k]+'</small>';const t=document.createElement('span');t.textContent=it?it.name+(NET.enh&&NET.enh[k]?' +'+NET.enh[k]:''):'— ว่าง —';if(it){const im=iconImg(id);if(im)b.appendChild(im)}b.appendChild(t);
     if(it){b.setAttribute('aria-label','ถอด '+it.name);b.onclick=()=>send({t:'inv',op:'unequip',slot:k})}else b.disabled=true;eqs.appendChild(b)}
   bagEl.appendChild(eqs);
+  /* แสดง/ซ่อนของแต่งกาย (V2-R115): ของเรา = บันทึกที่เซิร์ฟเวอร์ ผู้เล่นอื่นก็ไม่เห็น (ค่าพลังยังได้) · ของผู้เล่นอื่น = ตั้งในเครื่องนี้ */
+  const cv=document.createElement('div');cv.className='cosv';const H=NET.cosHide||{};
+  const tg=(lab,on,fn)=>{const b=document.createElement('button');b.className='tg'+(on?' on':'');b.setAttribute('aria-pressed',on?'true':'false');b.textContent=(on?'👁 ':'🚫 ')+lab;b.onclick=fn;cv.appendChild(b)};
+  tg('ปีกของเรา',!H.wings,()=>send({t:'cosvis',slot:'wings',hide:!H.wings}));
+  tg('เครื่องประดับหัวของเรา',!H.head,()=>send({t:'cosvis',slot:'head',hide:!H.head}));
+  tg('ปีก/ชุด/เครื่องประดับของผู้เล่นอื่น',HL.cosOthersOn(),()=>{try{localStorage.setItem('hl_cosOthers',HL.cosOthersOn()?'0':'1')}catch(e){}renderBag()});
+  bagEl.appendChild(cv);
   const items=document.createElement('div');items.className='items';
   NET.bag.forEach((s,i)=>{const it=I[s.id];if(!it)return;const b=document.createElement('button');b.className='it '+it.type;b.dataset.slot=i;
     const t=document.createElement('span');t.textContent=it.name+(s.enh?' +'+s.enh:'')+(s.n>1?' ×'+s.n:'');const sm=document.createElement('small');sm.textContent=itemInfo(it);const im=iconImg(s.id);if(im)b.append(im);b.append(t,sm);
@@ -2320,7 +2346,7 @@ function applyWorld(m){const CFG=HL.CFG,P=HL.PS;if(m.mf)monById.clear();for(cons
   HL.setMons([...monById.values()]);
   for(const e of m.ev||[]){const o=monById.get(e.id);if(!o)continue;
     if(e.k==='dmg'){NET.stats.dmgEv++;if(e.by===NET.id&&window.SND)SND.play('hit',{crit:e.crit});o.hurt=.25;HL.addNum(o.x,o.y-o.c.size*.6-18,e.dmg,e.crit?'#ffd34a':'#ffffff');if(e.by===NET.id)HL.setTarget(o)}}
-  const me=m.me;if(me){NET.me=me;let bagCh=false,skCh=false;if(me.gold!==undefined&&me.gold!==NET.gold){NET.gold=me.gold;bagCh=true;if(!shp.hidden)renderShop();if(!enhP.hidden)renderEnh()}if(me.bag){NET.bag=me.bag;NET.eq=me.eq;NET.enh=me.enh||{};bagCh=true;if(!enhP.hidden)renderEnh()}if(me.sk){NET.sk=me.sk;NET.pts=me.pts;NET.bon=me.bon||{};skCh=true}if(me.st){NET.st=me.st;NET.spts=me.spts;updStatDot()}if(me.cls&&me.cls!==NET.cls){NET.cls=me.cls;onClassChanged()}if(me.party){NET.party=me.party;NET.partyIds=new Set(me.party.m.map(r=>r[0]));renderParty()}if(me.qs){NET.qs=me.qs;NET.qsAt=Date.now();renderQuest()}const lv0=P.lv;P.lv=me.lv;P.exp=me.exp;P.job=me.job;P.jexp=me.jexp;if(P.lv!==lv0)HL.recalc();P.maxHp=me.maxHp;P.hp=me.hp;if(me.maxMp!==undefined){P.maxMp=me.maxMp;P.mp=me.mp}P.buffT=me.buffT;P.guardT=me.guardT;
+  const me=m.me;if(me){NET.me=me;let bagCh=false,skCh=false;if(me.gold!==undefined&&me.gold!==NET.gold){NET.gold=me.gold;bagCh=true;if(!shp.hidden)renderShop();if(!enhP.hidden)renderEnh()}if(me.bag){NET.bag=me.bag;NET.eq=me.eq;NET.enh=me.enh||{};NET.cosHide=me.cosHide||{};bagCh=true;if(!enhP.hidden)renderEnh()}if(me.sk){NET.sk=me.sk;NET.pts=me.pts;NET.bon=me.bon||{};skCh=true}if(me.st){NET.st=me.st;NET.spts=me.spts;updStatDot()}if(me.cls&&me.cls!==NET.cls){NET.cls=me.cls;onClassChanged()}if(me.party){NET.party=me.party;NET.partyIds=new Set(me.party.m.map(r=>r[0]));renderParty()}if(me.qs){NET.qs=me.qs;NET.qsAt=Date.now();renderQuest()}const lv0=P.lv;P.lv=me.lv;P.exp=me.exp;P.job=me.job;P.jexp=me.jexp;if(P.lv!==lv0)HL.recalc();P.maxHp=me.maxHp;P.hp=me.hp;if(me.maxMp!==undefined){P.maxMp=me.maxMp;P.mp=me.mp}P.buffT=me.buffT;P.guardT=me.guardT;
     for(const e of me.ev||[]){const pl=HL.player;
       if(e.k==='reward'){const o=monById.get(e.id);HL.addNum(o?o.x:pl.x,(o?o.y:pl.y)-40,'+'+e.exp+' EXP','#8fe38f')}
       else if(e.k==='dodge'){HL.addNum(pl.x,pl.y-60,'หลบ!','#bff3ff')}
@@ -2330,6 +2356,7 @@ function applyWorld(m){const CFG=HL.CFG,P=HL.PS;if(m.mf)monById.clear();for(cons
       else if(e.k==='look'){HL.setLook(e.look);HL.say('บันทึกหน้าตาแล้ว')}
       else if(e.k==='cls'){if(e.first){closeClassStart();HL.say('เริ่มผจญภัยเป็น '+e.cls)}else HL.say('เปลี่ยนอาชีพเป็น '+e.cls)}
       else if(e.k==='starter'){HL.say('ได้รับชุดเริ่มต้น: '+e.items.map(i=>(HL.CFG.items[i[0]]||{}).name+(i[1]>1?' ×'+i[1]:'')).join(', '))}
+      else if(e.k==='event'){HL.say('🎁 '+e.name+': ได้รับ '+e.items.map(i=>(HL.CFG.items[i[0]]||{}).name+(i[1]>1?' ×'+i[1]:'')).join(', ')+' (ใส่ให้แล้ว/ดูในกระเป๋า)')}
       else if(e.k==='job')HL.lvUp('job',e.job);
       else if(e.k==='dead'){window.SND&&SND.play('dead');P.dead=true;P.deadT=HL.CFG.player.respawnSec;P.cast=null;HL.say('พ่ายแพ้ · กลับหมู่บ้านใน '+HL.CFG.player.respawnSec+' วินาที')}
       else if(e.k==='respawn'){P.dead=false;HL.enterZone(e.zone,e.x,e.y);lastSent=''}

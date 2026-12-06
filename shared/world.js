@@ -286,6 +286,8 @@ const CFG={
  look:{hair:6,outfit:6,hs:16,of:16},
  /* ชุดไอเทมเริ่มต้น (V2-R24): ให้ครั้งเดียวต่อตัวละคร ใส่อุปกรณ์ให้ทันที */
  starter:{eq:{weapon:'sword_wood',armor:'coat_cloth'},bag:[['potion_s',10],['potion_m',3]]},
+ /* กิจกรรมแจกของ (V2-R115): ให้ครั้งเดียวต่อตัวละคร (ทั้งตัวละครใหม่และเดิม) · ของสวมใส่ที่ช่องว่าง = ใส่ให้เลย ไม่งั้นเข้ากระเป๋า · กระเป๋าเต็ม = ให้ตอนเข้าเกมครั้งถัดไป */
+ events:[{id:'open1',name:'กิจกรรมเปิดเซิร์ฟเวอร์',items:[['wing_white',1]]}],
  /* เศรษฐกิจ (V2-R73): เงินเริ่มต้น · เงินต่อค่าประสบการณ์ของมอนสเตอร์ · เงินบอส · ระยะซื้อของ (ช่อง) — ค่าทดลอง */
  economy:{startGold:100,goldPerExp:.12,bossGold:150,shopRange:3.5},
  bounties:[{id:'b_boar',monster:'หมูป่า',count:10,minutes:15,name:'ค่าหัวหมูป่า',reward:{gold:50,item:'potion_s',n:1}},{id:'b_wolf',monster:'หมาป่า',count:10,minutes:15,name:'ค่าหัวหมาป่า',reward:{gold:70}},{id:'b_gob',monster:'ก็อบลิน',count:12,minutes:20,name:'ค่าหัวก็อบลิน',reward:{gold:90,item:'potion_s',n:2}},{id:'b_warrior',monster:'นักรบเผ่าป่า',count:8,minutes:20,name:'ค่าหัวนักรบเผ่าป่า',reward:{gold:150,item:'potion_m',n:1}}],bountyRules:{cooldownMin:60,failCooldownMin:5},quests:[{id:'hunt',kind:'kill',target:15,name:'ปราบมอนสเตอร์',desc:'ปราบมอนสเตอร์ทั่วไป {n} ตัว',reward:{gold:60,item:'potion_s',n:2}},{id:'potion',kind:'potion',target:3,name:'ใช้ยาฟื้น HP',desc:'ใช้ยาฟื้น HP {n} ครั้ง',reward:{gold:40}},{id:'boss',kind:'boss',target:1,name:'ปราบบอส',desc:'ปราบบอส {n} ตัว',reward:{gold:100,item:'potion_m',n:1}}],
@@ -340,7 +342,18 @@ const CFG={
   shield_hmong:{name:'โล่แดงม้ง',type:'eq',slot:'weapon',cls:'ผู้พิทักษ์',atk:24},
   coat_cloth:{name:'เสื้อผ้าฝ้ายปัก',type:'eq',slot:'armor',def:2,hp:20},
   coat_leather:{name:'เสื้อหนังสัตว์',type:'eq',slot:'armor',def:5,hp:45},
-  charm_silver:{name:'กำไลเงิน',type:'eq',slot:'acc',hp:30,atk:2}},
+  charm_silver:{name:'กำไลเงิน',type:'eq',slot:'acc',hp:30,atk:2},
+  /* ของแต่งกาย (V2-R115 เจ้าของอนุมัติ) — premium:1 = ได้จากการเติมเงินภายหลัง (ยังไม่มีระบบเติมเงิน จึงยังไม่มีทางได้) · ปีกนกขาวแจกในกิจกรรมเปิดเซิร์ฟเวอร์ */
+  wing_white:{name:'ปีกนกขาว',type:'eq',slot:'wings',spd:.03,cos:'white'},
+  wing_glow_gold:{name:'ปีกแสงทอง',type:'eq',slot:'wings',atk:2,spd:.03,cos:'glow_gold',premium:1},
+  wing_glow_cyan:{name:'ปีกแสงฟ้า',type:'eq',slot:'wings',def:2,spd:.03,cos:'glow_cyan',premium:1},
+  wing_glow_rose:{name:'ปีกแสงชมพู',type:'eq',slot:'wings',hp:30,spd:.03,cos:'glow_rose',premium:1},
+  crown_gold:{name:'มงกุฎทอง',type:'eq',slot:'head',hp:20,cos:'crown_gold',premium:1},
+  crown_ruby:{name:'มงกุฎทับทิม',type:'eq',slot:'head',atk:2,cos:'crown_ruby',premium:1},
+  crown_violet:{name:'มงกุฎม่วงราตรี',type:'eq',slot:'head',def:2,cos:'crown_violet',premium:1},
+  cos_knight:{name:'ชุดเกราะเงินนักรบ',type:'eq',slot:'costume',def:3,hp:30,cos:'knight',premium:1},
+  cos_sage:{name:'ชุดขาวผู้วิเศษ',type:'eq',slot:'costume',hp:50,cos:'sage',premium:1},
+  cos_dragon:{name:'ชุดเพลิงมังกร',type:'eq',slot:'costume',atk:3,cos:'dragon',premium:1}},
  /* ตารางดรอป: [ไอเทม, โอกาส 0–1, จำนวน] ทอยแยกทีละแถว */
  drops:{
   'ไก่ฟ้า':[['feather',.6,1],['potion_s',.15,1]],
