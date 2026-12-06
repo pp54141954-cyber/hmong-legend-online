@@ -186,6 +186,7 @@ function createServer(opts = {}) {
       if (m.t === 'inv') {
         const r = sim.inv(p, String(m.op), m.op === 'unequip' ? String(m.slot) : m.slot, now / 1000);
         if (r !== 'ok') { p.denied = (p.denied || 0) + 1; send(ws, { t: 'deny', k: 'inv', op: m.op, r }); }
+        else if (m.op !== 'use') for (const q of online.values()) if (q.seenP) q.seenP.delete(p.id); // ใส่/ถอด → คนที่เห็นอยู่ได้หน้าตาใหม่ (ชุด/ปีก/เครื่องประดับหัว V2-R113)
         return;
       }
       if (m.t === 'enh') { // ตีบวกอาวุธ (V2-R78): เซิร์ฟเวอร์สุ่มและหักเงิน/หินป้องกันเอง บันทึกประวัติ และบันทึกลงฐานข้อมูลทันที
@@ -291,7 +292,7 @@ function createServer(opts = {}) {
       if (p.full || tickN % 10 === 0) out.tm = tm;
       // ผู้เล่นอื่นในระยะ + ชื่อเฉพาะคนที่เครื่องนี้ยังไม่รู้จัก
       const ps = (pz[c.zone] || []).filter(r => r[0] !== p.id && near(r[1], r[2]));
-      const pn = {}, pl = {}; for (const r of ps) if (!p.seenP.has(r[0])) { p.seenP.add(r[0]); const q = online.get(r[0]); pn[r[0]] = q ? q.c.name : '?'; if (q && q.c.look) pl[r[0]] = Object.assign({}, q.c.look, { cls: sim.clsOf(q) }); }
+      const pn = {}, pl = {}; for (const r of ps) if (!p.seenP.has(r[0])) { p.seenP.add(r[0]); const q = online.get(r[0]); pn[r[0]] = q ? q.c.name : '?'; if (q && q.c.look) pl[r[0]] = Object.assign({}, q.c.look, { cls: sim.clsOf(q), cos: sim.cosOf(q) }); }
       out.ps = ps; if (Object.keys(pn).length) out.pn = pn; if (Object.keys(pl).length) out.pl = pl;
       // มอนสเตอร์ในระยะ (หรือกำลังไล่เรา): ส่งเฉพาะแถวที่เปลี่ยน, ส่งรายการที่ออกนอกระยะ
       const md = [], cur = new Set();
