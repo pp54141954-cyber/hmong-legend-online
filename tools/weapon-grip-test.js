@@ -1,4 +1,4 @@
-// ทดสอบการจับอาวุธของตัวละครทุกอาชีพ × ชาย/หญิง ในเกมจริง (V2-R119)
+// ทดสอบการจับอาวุธของตัวละครทุกอาชีพ × ชาย/หญิง ในเกมจริง (V2-R120)
 // รัน: NODE_PATH=<โฟลเดอร์ที่มี playwright> node tools/weapon-grip-test.js                 (เปิด game/index.html ผ่าน HTTP ชั่วคราว)
 //      GRIP_ONLY=archer,mage ทดสอบเฉพาะบางอาชีพ · GRIP_OUT=<โฟลเดอร์> ตั้งที่เก็บภาพ (ค่าเริ่มต้น docs/evidence)
 // วิธี: แทนที่ requestAnimationFrame ด้วยตัวควบคุมเอง แล้วสั่งเวลาเดินทีละขั้นด้วย window.__tickStep
@@ -6,7 +6,7 @@
 //   คุมเวลาและการสุ่มให้คงที่ เพราะฉากกลางคืนและอนุภาคขึ้นกับเวลาจริงหรือการสุ่ม:
 //   นาฬิกาเกมเป็นกลางวัน (CLOCK_STUB) · performance.now เป็นเวลาเสมือน (RAF_STUB) · Math.random ตั้ง seed (RAND_STUB)
 //   ต่อทิศ S N W E จับ 11 ภาพ: ยืนนิ่ง 1 · เดิน 4 · ท่าโจมตีพื้นฐาน 6 จังหวะ
-// ผลลัพธ์: docs/evidence/grip_r119_<อาชีพ>_<m|f>.png แถวละทิศ คอลัมน์ ยืน/เดิน 0–3/โจมตี 40 และ 70
+// ผลลัพธ์: docs/evidence/grip_r120_<อาชีพ>_<m|f>.png แถวละทิศ คอลัมน์ ยืน/เดิน 0–3/โจมตี 40 และ 70
 // หมายเหตุ: ว่า "จับอาวุธถูกมือ ถูกทิศ ไม่หลุดตอนเดินหรือโจมตี" ต้องดูภาพด้วยสายตา
 //   โค้ดตรวจเพียงว่าภาพถูกโหลด วาดครบ และตัวละครอยู่ในกรอบภาพ
 
@@ -222,7 +222,7 @@ const compose = (page, rowLabels, colLabels, images, cw, ch) => page.evaluate(as
       rec(`${name}: จับภาพครบ ${4 * FRAMES.length} ภาพ`, count === 4 * FRAMES.length, 'ได้ ' + count);
 
       const sheet = await compose(page, rowLabels, SHEET, images, cw, ch);
-      const outFile = path.join(outDir, 'grip_r119_' + tag + '_' + g + '.png');
+      const outFile = path.join(outDir, 'grip_r120_' + tag + '_' + g + '.png');
       fs.writeFileSync(outFile, Buffer.from(sheet.split(',')[1], 'base64'));
       console.log('   แผ่นภาพ: ' + outFile);
     }
