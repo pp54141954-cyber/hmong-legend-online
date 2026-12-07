@@ -1621,7 +1621,7 @@ for(const c of Object.keys(ATK4.body)){classAtk(c,{g:'m'});classAtk(c,{g:'f'})}
 for(const c of Object.keys(SKILL_FX.cls)){skfxImg(c);skfxudImg(c)}
 try{atk4For(PS.look)}catch(e){}
 requestAnimationFrame(loop);
-window.HL={COS,cosOf,myCos,cosOthersOn:()=>cosOthersOn(),costumeSheet,drawCos,headTop,classBody:(c,l)=>classBody(c,l),idleFrame,idleBob,sprUrl:f=>sprUrl(f),classAtk:(c,l)=>classAtk(c,l),atkMode:(a,b,c)=>atkMode(a,b,c),atk4For:l=>atk4For(l),drawAtk4:(...a)=>drawAtk4(...a),drawAtkPose:(...a)=>drawAtkPose(...a),skfxImg:c=>skfxImg(c),classBody:(c,l)=>classBody(c,l||PS.look),CLASS_BODY,SKILL_FXUD,skfxudReady:c=>!!skfxudImg(c),SKILL_FX4,skfx4Ready:c=>!!skfx4Img(c),DV,SKILL_FX,skfxReady:c=>!!skfxImg(c),get fxList(){return fx},CLASS_WEAPON,get castDraw(){return[drawClassCast.n||0,drawClassCast.w]},poseFor:(c,l)=>poseFor(c,l||PS.look),get CLASS_POSE(){return CLASS_POSE},skillFor:i=>CFG.skillFor(curCls(),i),basicNow:()=>CFG.basicFor(curCls()),get shotsN(){return shots.length},CHAR_CAT,lookSets,femReady,get femDraws(){return femHair.n||0},HAIRS,OUTFITS,cleanLook,setLook,sheetsFor,femHair,get SPRcur(){return SPR},preloadList(){const out=[],h=CFG.player.home;for(const z of[h,'field2'])if(MAP_ART[z])out.push({src:MAP_ART[z],label:'ภาพแผนที่ '+ZONES[z].name});
+window.HL={curCls:()=>curCls(),SCALE,CWc,CHc,idleFrameOf:(c,l,d)=>idleFrame(c,l,d),COS,cosOf,myCos,cosOthersOn:()=>cosOthersOn(),costumeSheet,drawCos,headTop,classBody:(c,l)=>classBody(c,l),idleFrame,idleBob,sprUrl:f=>sprUrl(f),classAtk:(c,l)=>classAtk(c,l),atkMode:(a,b,c)=>atkMode(a,b,c),atk4For:l=>atk4For(l),drawAtk4:(...a)=>drawAtk4(...a),drawAtkPose:(...a)=>drawAtkPose(...a),skfxImg:c=>skfxImg(c),classBody:(c,l)=>classBody(c,l||PS.look),CLASS_BODY,SKILL_FXUD,skfxudReady:c=>!!skfxudImg(c),SKILL_FX4,skfx4Ready:c=>!!skfx4Img(c),DV,SKILL_FX,skfxReady:c=>!!skfxImg(c),get fxList(){return fx},CLASS_WEAPON,get castDraw(){return[drawClassCast.n||0,drawClassCast.w]},poseFor:(c,l)=>poseFor(c,l||PS.look),get CLASS_POSE(){return CLASS_POSE},skillFor:i=>CFG.skillFor(curCls(),i),basicNow:()=>CFG.basicFor(curCls()),get shotsN(){return shots.length},CHAR_CAT,lookSets,femReady,get femDraws(){return femHair.n||0},HAIRS,OUTFITS,cleanLook,setLook,sheetsFor,femHair,get SPRcur(){return SPR},preloadList(){const out=[],h=CFG.player.home;for(const z of[h,'field2'])if(MAP_ART[z])out.push({src:MAP_ART[z],label:'ภาพแผนที่ '+ZONES[z].name});
   for(let i=0;i<=11;i++)out.push({src:'icons/sk_'+i+'.png',label:'ไอคอนสกิล'});for(const c of Object.values(CLASS_BODY))for(const e of Object.values(c))if(!out.some(o=>o.src===sprUrl('pcl_'+e.id+'.webp')))out.push({src:sprUrl('pcl_'+e.id+'.webp'),label:'ตัวละครอาชีพ'});for(const n of Object.values(SKILL_FXUD.cls||{}))out.push({src:sprUrl('skfxud_'+n+'.webp'),label:'เอฟเฟกต์สกิล'});for(const n of Object.values(SKILL_FX4.cls||{}))out.push({src:sprUrl('skfx4_'+n+'.webp'),label:'เอฟเฟกต์สกิล'});for(const n of Object.values(SKILL_FX.cls||{}))out.push({src:sprUrl('skfx_'+n+'.webp'),label:'เอฟเฟกต์สกิล'});for(const g of['m','f']){const ls=lookSets({g,hs:0,of:0});if(ls)for(const f of['walk','idle','attack'])for(const[id,pt]of[[ls.h,'h'],[ls.b,'b']])out.push({src:sprUrl('pc_'+id+'_'+pt+'_'+f+'.webp'),label:'ภาพตัวละคร'})}out.push({src:'icons/sk_p.png',label:'ไอคอนสกิล'});
   for(const t of new Set((ZONES.field2.spawns||[]).map(s=>s.type))){const d=MON_SPR[t];if(!d)continue;if(d.walk)out.push({src:d.walk,label:'ภาพ'+t});if(d.act)out.push({src:d.act,label:'ภาพ'+t})}return out},CLASSES,CLS_ACTIVE,CLS_PATHS,curCls,skName,setClassLocal(c){if(!CLS_ACTIVE[c])return'invalid';if(!inSafe(player.x,player.y))return'not-safe';PS.cls=c;buildSkills();hudT=0;return'ok'},get inSafeNow(){return inSafe(player.x,player.y)},buildSkills,adminLocal,clearWarpCd(){warpCd=0},monShown,warp,openWorld,openAutoCfg,statUpLocal,statResetLocal,AUTO,AUTOSK,setAutoSk,lvUp,lvEl,monLvCol,gain,get SLOTS(){return SLOTS},setSlot,bfsPath,get joy(){return joy},inputDir,MON_SCALE,get WT(){return WT},setClock(off){clockOff=off;wtT=0},mapImg,MAP_MASKS,monSpr,get tNow(){return tNow},monArt,SKILL_TABLE_REF:()=>SKILL_TABLE,say,recalc,addNum,setMons(a){mons=a},setTarget(m){lastTarget=m},get moving(){return moving},set freeMode(v){freeMode=v},parts,get shakeT(){return shakeT},get lastTarget(){return lastTarget},PORTRAIT,ATL,SKILL_TABLE,get Z(){return Z},get mons(){return mons},ZONES,getZone,enterZone,PS,dash,clearInput,drawMinimap,get MM(){return MM},walkTo,fullMapOpen,fullMapClose,get WALK(){return WALK},get MAP_OCC(){return MAP_OCC},CFG,Combat,update,attack,useSkill,player,step,tileBlocked,boxBlocked,inSafe,shots,T,COLS,ROWS,TYPES:{GR,PA,WA,BR,ST,CR,BD,CV,CF,EX}};
 })();
@@ -1719,6 +1719,28 @@ window.HL={COS,cosOf,myCos,cosOthersOn:()=>cosOthersOn(),costumeSheet,drawCos,he
 #bag .stt,#enh .stt,#shop .stt{font-size:12px;color:var(--wn-mut)}
 #bag .stt{color:#3a4a73}
 #bag .eqs,#bag .items{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+/* กระเป๋าแบบใหม่ (V2-R119): โทนครามเข้ม ขอบลายปักม้งแดง/เงิน */
+#bag.v2{background:linear-gradient(180deg,#232a5c,#171c40);border:3px solid transparent;border-image:repeating-linear-gradient(45deg,#c8302c 0 6px,#e9e4d8 6px 9px,#1c2350 9px 15px,#e9e4d8 15px 18px) 6;color:#e9e4d8}
+#bag.v2>*{flex-shrink:0} /* ไม่ให้ส่วนต่าง ๆ หด — ทั้งหน้าต่างเลื่อนแทน */
+#bag.v2 .dol{display:grid;grid-template-columns:54px minmax(0,1fr) 54px;gap:6px;align-items:stretch}
+#bag.v2 .col{display:flex;flex-direction:column;gap:6px}
+#bag.v2 .bot{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:5px}
+#bag.v2 .sl{position:relative;height:50px;min-width:0;overflow:hidden;border-radius:10px;border:2px solid #59618f;background:radial-gradient(circle at 50% 40%,#2e3670,#1a2048);color:#e9e4d8;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:2px;font-size:10px}
+#bag.v2 .sl i{font-style:normal;font-size:19px;opacity:.35;line-height:1;filter:grayscale(.6)}#bag.v2 .sl i.full{opacity:1;filter:none}
+#bag.v2 .sl.on{border-color:#e8b64a;box-shadow:0 0 0 1px #7a5a14 inset,0 0 8px rgba(232,182,74,.55)}#bag.v2 .sl.sel,#bag.v2 .cell.sel{outline:3px solid #ff6b5e;outline-offset:1px}
+#bag.v2 .sl small{font-size:9px;line-height:1.1;opacity:.85;margin-top:2px;white-space:nowrap;max-width:100%;overflow:hidden;text-overflow:ellipsis}#bag.v2 .sl img{width:26px;height:26px}
+#bag.v2 .enh{position:absolute;top:1px;right:3px;font-size:10px;color:#7fe3ff}#bag.v2 .n{position:absolute;bottom:1px;right:3px;font-size:10px;color:#fff;text-shadow:0 1px 0 #000}
+#bag.v2 .mid{display:flex;flex-direction:column;align-items:center;justify-content:flex-end;min-height:100%;border-radius:12px;background:radial-gradient(ellipse at 50% 85%,rgba(232,182,74,.25),transparent 60%),repeating-linear-gradient(90deg,rgba(200,48,44,.08) 0 8px,transparent 8px 16px)}
+#bag.v2 .mid canvas{width:170px;height:250px;max-width:100%;object-fit:contain}#bag.v2 .mid .nm{font-size:12px;font-weight:700;color:#ffe9a8;text-align:center}
+#bag.v2 .stt{display:flex;flex-wrap:wrap;gap:4px 10px;justify-content:center;font-size:12px;color:#cfd3ea;background:#11163a;border-radius:8px;padding:6px}#bag.v2 .stt b{color:#fff}
+#bag.v2 .cosv .tg{min-height:32px;font-size:11px}
+#bag.v2 .flt{display:flex;gap:4px;align-items:center}#bag.v2 .flt button{min-height:32px;padding:0 10px;font-size:12px;border-radius:16px;border:1px solid #59618f;background:#1a2048;color:#cfd3ea}#bag.v2 .flt button.on{background:#c8302c;border-color:#c8302c;color:#fff}#bag.v2 .flt .cnt{margin-left:auto;font-size:11px;color:#aab0d4}
+#bag.v2 .grid{display:grid;grid-template-columns:repeat(6,1fr);gap:5px;max-height:232px;overflow:auto;padding:2px}
+#bag.v2 .cell{position:relative;aspect-ratio:1;border-radius:8px;border:1px solid #4a5285;background:#1a2048;display:flex;align-items:center;justify-content:center;padding:0}
+#bag.v2 .cell.eq{border-color:#8a7bd6}#bag.v2 .cell.use{border-color:#4fb37a}#bag.v2 .cell.empty{opacity:.35}#bag.v2 .cell img{width:30px;height:30px}#bag.v2 .cell i.gl{font-size:22px}#bag.v2 .cell i{font-style:normal;font-size:11px;font-weight:700;color:#ffe9a8}
+#bag.v2 .dtl{position:sticky;bottom:-12px;display:flex;align-items:center;gap:8px;background:#0f1433;border-top:2px solid #c8302c;margin:0 -12px -12px;padding:8px 12px}
+#bag.v2 .dtl .t{flex:1;display:flex;flex-direction:column}#bag.v2 .dtl .t b{color:#ffe9a8;font-size:13px}#bag.v2 .dtl .t small{color:#cfd3ea;font-size:11px}
+#bag.v2 .dtl button{min-height:38px;min-width:56px;border-radius:10px;border:0;font-weight:700;background:#59618f;color:#fff}#bag.v2 .dtl button.go{background:#c8302c}#bag.v2 .dtl button.x{min-width:38px;background:transparent;border:1px solid #59618f}
 #bag .eqt{display:flex;gap:4px}#bag .eqt button{flex:1;min-height:34px;font-size:12px;font-weight:700;border-radius:8px 8px 0 0;border:1px solid #b9a77f;background:#efe3c4;color:#5a4a2a}#bag .eqt button.on{background:#c8302c;color:#fff;border-color:#c8302c}
 #bag .cosv{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}#bag .cosv .tg{flex:1 1 auto;min-height:36px;font-size:12px;border-radius:8px;border:1px solid #6b5a3a;background:#2a2218;color:#cdbb92}#bag .cosv .tg.on{background:#3d5a2a;color:#eaf7d8;border-color:#7fb35a}
 #shop .items{display:grid;grid-template-columns:repeat(2,1fr);gap:6px}
@@ -2097,7 +2119,57 @@ function itemIcon(id){if(ITEM_ART[id])return ITEM_ART[id];if(ICON[id])return ICO
 NET.itemIcon=itemIcon;
 const iconImg=id=>{const u=itemIcon(id);if(!u)return null;const im=document.createElement('img');im.src=u;im.alt='';im.width=im.height=30;im.className='ic';return im};
 const itemInfo=it=>it.type==='use'?'ฟื้น HP '+it.heal:it.type==='eq'?[it.atk?'ATK +'+it.atk:'',it.def?'DEF +'+it.def:'',it.hp?'HP +'+it.hp:'',it.spd?'ความเร็ว +'+Math.round(it.spd*100)+'%':''].filter(Boolean).join(' '):'วัตถุดิบ';
-function renderBag(){if(bagEl.hidden)return;const I=HL.CFG.items,me=NET.me;bagEl.innerHTML='';
+/* หน้าต่างกระเป๋าแบบใหม่ (V2-R119 ร่าง รอเจ้าของอนุมัติ): ปิดไว้ก่อน — เปิดดูได้ด้วย localStorage hl_bagv2=1 (ใช้ในสำเนาเกม/ชุดทดสอบ) */
+const BAG_V2_DEFAULT=false;const bagV2=()=>{try{const v=localStorage.getItem('hl_bagv2');return v===null?BAG_V2_DEFAULT:v==='1'}catch(e){return BAG_V2_DEFAULT}};
+const SLOT_GLYPH={weapon:'⚔️',offhand:'🛡️',helm:'⛑️',armor:'👕',pants:'👖',gloves:'🧤',boots:'👢',acc:'⭕',necklace:'📿',earring:'✨',ring1:'💍',ring2:'💍',costume:'👘',wings:'🕊️',head:'👑',cape:'🧣',tail:'🦊',pet:'🐾'};
+const DOLL={L:['helm','armor','pants','gloves','boots','offhand'],R:['weapon','necklace','earring','ring1','ring2','acc'],B:['costume','wings','head','cape','tail','pet']};
+function bag2Stat(){const me=NET.me||{},sp=Math.round(((NET.bon||{}).spd||0)*1000)/10;return'<span>⚔ ATK <b>'+(me.atk??'-')+'</b></span><span>🛡 DEF <b>'+(me.def??'-')+'</b></span><span>❤ HP <b>'+(me.hp??'-')+'/'+(me.maxHp??'-')+'</b></span><span>💨 เร็ว <b>+'+sp+'%</b></span><span>🪙 <b>'+(NET.gold??0)+'</b></span>'}
+function renderBag2(){const I=HL.CFG.items,me=NET.me||{};bagEl.innerHTML='';bagEl.classList.add('v2');const sel=renderBag2.sel||null;
+  const h=document.createElement('h3');h.innerHTML='<span>กระเป๋า · อุปกรณ์</span>';const x=document.createElement('button');x.textContent='ปิด';x.onclick=toggleBag;h.appendChild(x);bagEl.appendChild(h);
+  if(!NET.auth){const n=document.createElement('div');n.className='note';n.textContent='กระเป๋าใช้ได้เมื่อเล่นออนไลน์ผ่านเซิร์ฟเวอร์';bagEl.appendChild(n);return}
+  const pick=(o)=>{renderBag2.sel=o;renderBag2()};
+  const tile=(k)=>{const id=NET.eq[k],it=id&&I[id],b=document.createElement('button');b.className='sl'+(it?' on':'')+(sel&&sel.eq===k?' sel':'');b.dataset.eq=k;
+    const ic=it&&iconImg(id);if(ic)b.appendChild(ic);else{const g=document.createElement('i');g.textContent=SLOT_GLYPH[k]||'·';if(it)g.className='full';b.appendChild(g)} /* ของที่ยังไม่มีไอคอน: ใช้สัญลักษณ์ช่องแบบเต็มสี */
+    const lb=document.createElement('small');lb.textContent=SLOTN[k];b.appendChild(lb);if(it&&NET.enh&&NET.enh[k]){const e=document.createElement('b');e.className='enh';e.textContent='+'+NET.enh[k];b.appendChild(e)}
+    b.setAttribute('aria-label',SLOTN[k]+': '+(it?it.name:'ว่าง'));b.onclick=()=>pick({eq:k});return b};
+  /* ตัวละครกลาง + ช่องรอบตัว */
+  const dol=document.createElement('div');dol.className='dol';const col=a=>{const c=document.createElement('div');c.className='col';for(const k of a)c.appendChild(tile(k));return c};
+  const mid=document.createElement('div');mid.className='mid';const cv=document.createElement('canvas');cv.width=170;cv.height=250;mid.appendChild(cv);
+  const nm=document.createElement('div');nm.className='nm';nm.textContent=(NET.cname||NET.name||'')+' · '+HL.curCls()+' Lv'+HL.PS.lv;mid.appendChild(nm);
+  dol.append(col(DOLL.L),mid,col(DOLL.R));bagEl.appendChild(dol);
+  const bot=document.createElement('div');bot.className='bot';for(const k of DOLL.B)bot.appendChild(tile(k));bagEl.appendChild(bot);
+  try{const K=cv.getContext('2d'),k=1.85/HL.SCALE,cx=85/k,fy=238/k,CB=HL.classBody(HL.curCls(),HL.PS.look),MC=HL.myCos();K.save();K.scale(k,k);K.imageSmoothingEnabled=true;
+    HL.drawCos(K,MC,cx,fy,'S','before',CB);if(CB){const f=HL.idleFrameOf(HL.curCls(),HL.PS.look,'S');K.drawImage(CB,f*HL.CWc,0,HL.CWc,HL.CHc,cx-HL.CWc*HL.SCALE/2,fy-(HL.CHc-4)*HL.SCALE,HL.CWc*HL.SCALE,HL.CHc*HL.SCALE)}HL.drawCos(K,MC,cx,fy,'S','after',CB);K.restore()}catch(e){}
+  /* ค่าพลัง */
+  const st=document.createElement('div');st.className='stt';st.id='bagstat';st.innerHTML=bag2Stat();bagEl.appendChild(st);
+  /* แสดง/ซ่อน (ย่อ) */
+  const cvz=document.createElement('div');cvz.className='cosv';const H=NET.cosHide||{};
+  const tg=(lab,on,fn)=>{const b=document.createElement('button');b.className='tg'+(on?' on':'');b.setAttribute('aria-pressed',on?'true':'false');b.textContent=(on?'👁 ':'🚫 ')+lab;b.onclick=fn;cvz.appendChild(b)};
+  tg('ปีก',!H.wings,()=>send({t:'cosvis',slot:'wings',hide:!H.wings}));tg('เครื่องประดับหัว',!H.head,()=>send({t:'cosvis',slot:'head',hide:!H.head}));
+  tg('ของผู้เล่นอื่น',HL.cosOthersOn(),()=>{try{localStorage.setItem('hl_cosOthers',HL.cosOthersOn()?'0':'1')}catch(e){}renderBag()});bagEl.appendChild(cvz);
+  /* กระเป๋า: ตัวกรอง + ช่องสี่เหลี่ยม */
+  const F=[['all','ทั้งหมด'],['eq','อุปกรณ์'],['use','ใช้ได้'],['mat','วัตถุดิบ']],fl=renderBag2.f||'all',ft=document.createElement('div');ft.className='flt';
+  F.forEach(([k,n])=>{const b=document.createElement('button');b.textContent=n;b.className=k===fl?'on':'';b.setAttribute('aria-pressed',k===fl?'true':'false');b.onclick=()=>{renderBag2.f=k;renderBag2()};ft.appendChild(b)});
+  const cnt=document.createElement('span');cnt.className='cnt';cnt.textContent='ช่อง '+NET.bag.length+'/'+HL.CFG.bag.slots;ft.appendChild(cnt);bagEl.appendChild(ft);
+  const grid=document.createElement('div');grid.className='grid';const typ=it=>it.type==='eq'?'eq':it.type==='use'?'use':'mat';
+  NET.bag.forEach((s,i)=>{const it=I[s.id];if(!it||(fl!=='all'&&typ(it)!==fl))return;const b=document.createElement('button');b.className='cell '+it.type+(sel&&sel.bag===i?' sel':'');b.dataset.slot=i;
+    const ic=iconImg(s.id);if(ic)b.appendChild(ic);else{const g=document.createElement('i');const gl=it.type==='eq'&&(SLOT_GLYPH[it.slot]||(it.slot==='ring'&&SLOT_GLYPH.ring1));g.className=gl?'gl':'tx';g.textContent=gl||it.name.slice(0,2);b.appendChild(g)}
+    if(s.n>1){const c=document.createElement('b');c.className='n';c.textContent=s.n;b.appendChild(c)}if(s.enh){const e=document.createElement('b');e.className='enh';e.textContent='+'+s.enh;b.appendChild(e)}
+    b.setAttribute('aria-label',it.name+(s.n>1?' ×'+s.n:''));b.onclick=()=>pick({bag:i});grid.appendChild(b)});
+  if(fl==='all')for(let i=NET.bag.length;i<HL.CFG.bag.slots;i++){const e=document.createElement('div');e.className='cell empty';grid.appendChild(e)}
+  bagEl.appendChild(grid);
+  /* รายละเอียดของที่เลือก (ติดด้านล่าง) */
+  const dt=document.createElement('div');dt.className='dtl';
+  if(sel){const id=sel.eq?NET.eq[sel.eq]:(NET.bag[sel.bag]||{}).id,it=id&&I[id],s=sel.bag!==undefined?NET.bag[sel.bag]:null;
+    if(it){const ic=iconImg(id);if(ic)dt.appendChild(ic);const t=document.createElement('div');t.className='t';t.innerHTML='<b></b><small></small>';t.querySelector('b').textContent=it.name+((s&&s.enh)||(sel.eq&&NET.enh&&NET.enh[sel.eq])?' +'+((s&&s.enh)||NET.enh[sel.eq]):'')+(s&&s.n>1?' ×'+s.n:'');
+      t.querySelector('small').textContent=(it.type==='eq'?'ช่อง '+(it.slot==='ring'?'แหวน':SLOTN[it.slot]||it.slot)+' · ':'')+itemInfo(it);dt.appendChild(t);
+      const act=(lab,fn,cls)=>{const b=document.createElement('button');b.textContent=lab;b.className=cls||'';b.onclick=()=>{fn();renderBag2.sel=null};dt.appendChild(b)};
+      if(sel.eq)act('ถอด',()=>send({t:'inv',op:'unequip',slot:sel.eq}));else if(it.type==='eq')act('ใส่',()=>send({t:'inv',op:'equip',slot:sel.bag}),'go');else if(it.type==='use')act('ใช้',()=>send({t:'inv',op:'use',slot:sel.bag}),'go');
+      act('×',()=>renderBag2(),'x')}
+    else{const t=document.createElement('div');t.className='t';t.innerHTML='<small></small>';t.querySelector('small').textContent=sel.eq?SLOTN[sel.eq]+': ว่าง — เลือกของในกระเป๋าแล้วกด "ใส่"':'';dt.appendChild(t)}}
+  else{const t=document.createElement('div');t.className='t';t.innerHTML='<small>แตะช่องหรือของในกระเป๋าเพื่อดูรายละเอียด</small>';dt.appendChild(t)}
+  bagEl.appendChild(dt)}
+function renderBag(){if(bagEl.hidden)return;if(bagV2())return renderBag2();bagEl.classList.remove('v2');const I=HL.CFG.items,me=NET.me;bagEl.innerHTML='';
   const h=document.createElement('h3');h.innerHTML='<span>กระเป๋า</span>';const x=document.createElement('button');x.textContent='ปิด';x.onclick=toggleBag;h.appendChild(x);bagEl.appendChild(h);
   if(!NET.auth){const n=document.createElement('div');n.className='note';n.textContent='กระเป๋าใช้ได้เมื่อเล่นออนไลน์ผ่านเซิร์ฟเวอร์';bagEl.appendChild(n);return}
   const st=document.createElement('div');st.className='stt';st.id='bagstat';st.textContent='ATK '+(me.atk??'-')+' · DEF '+(me.def??'-')+' · HP '+(me.hp??'-')+'/'+(me.maxHp??'-')+' · ช่อง '+NET.bag.length+'/'+HL.CFG.bag.slots+' · เงิน '+(NET.gold??0);bagEl.appendChild(st);
@@ -2376,7 +2448,7 @@ function applyWorld(m){const CFG=HL.CFG,P=HL.PS;if(m.mf)monById.clear();for(cons
     P.dead=me.dead;
     if(skCh)renderSkills();
     if(!stEl.hidden){const k=JSON.stringify([me.hp,me.maxHp,me.atk,me.def,NET.spts,NET.st,P.lv,P.exp|0,P.job,NET.eq]);if(k!==renderStat.k){renderStat.k=k;renderStat()}}
-    if(bagCh)renderBag();else{const sEl=$('bagstat');if(sEl&&!bagEl.hidden)sEl.textContent='ATK '+me.atk+' · DEF '+me.def+' · HP '+me.hp+'/'+me.maxHp+' · ช่อง '+NET.bag.length+'/'+HL.CFG.bag.slots}}}
+    if(bagCh)renderBag();else{const sEl=$('bagstat');if(sEl&&!bagEl.hidden&&bagEl.classList.contains('v2'))sEl.innerHTML=bag2Stat();else if(sEl&&!bagEl.hidden)sEl.textContent='ATK '+me.atk+' · DEF '+me.def+' · HP '+me.hp+'/'+me.maxHp+' · ช่อง '+NET.bag.length+'/'+HL.CFG.bag.slots}}}
 // ส่งตำแหน่ง 10 ครั้ง/วินาทีเมื่อมีการเปลี่ยน + ทุก 1 วินาทีเป็นสัญญาณยังอยู่, ส่งความคืบหน้าเมื่อเปลี่ยน
 let last=performance.now(),beat=0;
 function loop(n){const dt=Math.min(.1,(n-last)/1000);last=n;
