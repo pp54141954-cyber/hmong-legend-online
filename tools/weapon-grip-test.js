@@ -1,8 +1,10 @@
 // ทดสอบการจับอาวุธของตัวละครทุกอาชีพ × ชาย/หญิง ในเกมจริง (V2-R119)
-// รัน: node tools/weapon-grip-test.js                 (เปิด game/index.html ผ่าน HTTP ชั่วคราว)
+// รัน: NODE_PATH=<โฟลเดอร์ที่มี playwright> node tools/weapon-grip-test.js                 (เปิด game/index.html ผ่าน HTTP ชั่วคราว)
 //      GRIP_ONLY=archer,mage ทดสอบเฉพาะบางอาชีพ · GRIP_OUT=<โฟลเดอร์> ตั้งที่เก็บภาพ (ค่าเริ่มต้น docs/evidence)
 // วิธี: แทนที่ requestAnimationFrame ด้วยตัวควบคุมเอง แล้วสั่งเวลาเดินทีละขั้นด้วย window.__tickStep
 //   ภาพของแต่ละเฟรมจึงกำหนดได้แน่นอน ไม่ขึ้นกับความเร็วเครื่อง และกล้องคำนวณเหมือนในเกมทุกเฟรม
+//   คุมเวลาและการสุ่มให้คงที่ เพราะฉากกลางคืนและอนุภาคขึ้นกับเวลาจริงหรือการสุ่ม:
+//   นาฬิกาเกมเป็นกลางวัน (CLOCK_STUB) · performance.now เป็นเวลาเสมือน (RAF_STUB) · Math.random ตั้ง seed (RAND_STUB)
 //   ต่อทิศ S N W E จับ 11 ภาพ: ยืนนิ่ง 1 · เดิน 4 · ท่าโจมตีพื้นฐาน 6 จังหวะ
 // ผลลัพธ์: docs/evidence/grip_r119_<อาชีพ>_<m|f>.png แถวละทิศ คอลัมน์ ยืน/เดิน 0–3/โจมตี 40 และ 70
 // หมายเหตุ: ว่า "จับอาวุธถูกมือ ถูกทิศ ไม่หลุดตอนเดินหรือโจมตี" ต้องดูภาพด้วยสายตา
@@ -45,16 +47,23 @@ const serve = () => new Promise(resolve => {
 
 // ตัวควบคุมลูปเกม: เกมเรียก requestAnimationFrame(loop) เอง ตรงนี้เก็บ callback ไว้ แล้วรันเฉพาะเมื่อสั่ง
 const RAF_STUB = `(() => {
-  let t = 0; const queue = [];
+  let t = 1000; const queue = [];
+  performance.now = () => t; // เวลาเสมือน: เอฟเฟกต์ที่ใช้ performance.now (เช่น การจางของสิ่งบดบัง) ต้องไม่ขึ้นกับเวลาจริงของเครื่อง
   window.requestAnimationFrame = cb => { queue.push(cb); return queue.length; };
   window.__tickStep = ms => {
-    if (!t) t = performance.now();
     t += ms;
     const run = queue.splice(0, queue.length);
     for (const cb of run) cb(t);
     return run.length;
   };
 })();`;
+
+// นาฬิกาเกม: กลางวัน/กลางคืนและคืนพระจันทร์สีเลือดคิดจากเวลาจริง (clockNow = Date.now()/1000) ทำให้ภาพเปลี่ยนตามเวลาที่รัน
+// จึงตั้งเวลาเป็นกลางวันคงที่ 1800001800 วินาที: ตำแหน่งในรอบ 1200 วินาทีคือ 600 (ต่ำกว่า dayFrac 0.6) และไม่อยู่ช่วงบอสโลก
+const CLOCK_STUB = `(() => { Date.now = () => 1800001800000; })();`;
+
+// การสุ่มของเกม (อนุภาคการโจมตี การสั่นจอ) ใช้ค่าสุ่มที่ตั้ง seed ไว้ จึงภาพซ้ำได้ทุกไบต์ (mulberry32)
+const RAND_STUB = `(() => { let s = 20261207; Math.random = () => { s = (s + 0x6D2B79F5) | 0; let t = Math.imul(s ^ (s >>> 15), 1 | s); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; })();`;
 
 const results = [];
 const rec = (name, pass, detail) => {
@@ -118,6 +127,8 @@ const compose = (page, rowLabels, colLabels, images, cw, ch) => page.evaluate(as
   const srv = await serve();
   const browser = await chromium.launch();
   const context = await browser.newContext({ viewport: { width: 2100, height: 2100 }, deviceScaleFactor: 1 }); // ขนาดนี้ทำให้กล้องซูมสูงสุด (4 เท่า) ดูท่าทางมือได้ชัด
+  await context.addInitScript(CLOCK_STUB);
+  await context.addInitScript(RAND_STUB);
   await context.addInitScript(RAF_STUB);
   const page = await context.newPage();
   const errors = [];
