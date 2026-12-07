@@ -224,10 +224,12 @@ function createSim({ rand = Math.random } = {}) {
         qAdd(p, 'potion');
       } else {
         if (it.type !== 'eq') return 'not-equip';
-        if (!CFG.eqSlots.includes(it.slot)) return 'bad-slot';
+        const grp = (CFG.slotGroups && CFG.slotGroups[it.slot]) || [it.slot]; // แหวน: ring1/ring2 (V2-R118)
+        if (!grp.every(g => CFG.eqSlots.includes(g))) return 'bad-slot';
         if (it.cls && it.cls !== clsOf(p)) return 'wrong-class';
-        const old = p.c.eq[it.slot], oldEnh = eqEnh(p, it.slot);
-        p.c.eq[it.slot] = s.id; setEnh(p, it.slot, s.enh);
+        const sl = grp.find(g => !p.c.eq[g]) || grp[0];
+        const old = p.c.eq[sl], oldEnh = eqEnh(p, sl);
+        p.c.eq[sl] = s.id; setEnh(p, sl, s.enh);
         if (old) bag[i] = entry(old, oldEnh); else bag.splice(i, 1);
         stats(p);
       }

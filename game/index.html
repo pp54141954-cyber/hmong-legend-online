@@ -568,9 +568,11 @@ const CFG={
   mine_plaza:[{type:'มังกรภูเขาดำ',tx:29,ty:11,when:'always'}],
   peak:[{type:'ราชาปีศาจภูเขา',tx:13,ty:9,when:'always'},{type:'มังกรแห่งหุบเขาหมอก',tx:35,ty:20,when:'world'}]},
  bossActive(when,wt){return !when||when==='always'||(when==='bloodmoon'&&wt.blood)||(when==='world'&&wt.world)},
- bag:{slots:30,stack:99,potionCd:1},
+ bag:{slots:100,stack:99,potionCd:1}, /* V2-R118: 30 → 100 ช่อง (เลื่อนดู) */
  /* ช่องอุปกรณ์ (V2-R113): 3 ช่องเดิม + ช่องแต่งกาย Modular (ชุด · ปีก · เครื่องประดับหัว) — ไอเทมแต่งกายมี cos:<รหัสลักษณะใน COS> และค่าพลังเล็กน้อย (atk/def/hp/spd) */
- eqSlots:['weapon','armor','acc','costume','wings','head'],cosSlots:['costume','wings','head'],
+ eqSlots:['weapon','offhand','helm','armor','pants','gloves','boots','acc','necklace','earring','ring1','ring2','costume','wings','head','cape','tail','pet'],cosSlots:['costume','wings','head','cape','tail','pet'],
+ /* V2-R118: ช่องอุปกรณ์ 18 ช่อง · ไอเทม slot:'ring' ใส่ได้ทั้งแหวน 1 และ 2 (ช่องว่างก่อน ไม่ว่าง = แทนวงที่ 1) · แท็บในกระเป๋า */
+ slotGroups:{ring:['ring1','ring2']},eqTabs:[['อาวุธ/เกราะ',['weapon','offhand','helm','armor','pants','gloves','boots']],['เครื่องประดับ',['acc','necklace','earring','ring1','ring2']],['แต่งกาย',['costume','wings','head','cape','tail','pet']]],
  /* แต้มสเตตัส (V2-R25, เจ้าของเลือกแบบ 4 ค่า; V2-R109 ตามช่วงเลเวล): Lv 1 = 0 — สูตรใช้ร่วมกับเซิร์ฟเวอร์ */
  stats:{perLvLo:5,perLvHi:10,hiFrom:51,max:100,costEvery:20,reset:{freeLv:50,gold:10000},keys:['str','vit','agi','int','dex','luk'],
   info:{str:['STR','พลัง','ATK +1 ต่อแต้ม'],vit:['VIT','อึด','HP +4 ต่อแต้ม · DEF +1 ทุก 4 แต้ม'],agi:['AGI','ว่องไว','ความเร็วเดิน +0.4% · ลดคูลดาวน์ +0.2% ต่อแต้ม'],int:['INT','ปัญญา','MP สูงสุด +2 · พลังเวท +1 ต่อแต้ม'],dex:['DEX','แม่นยำ','ดาเมจคริติคอล +0.5% ต่อแต้ม'],luk:['LUK','โชค','คริติคอล +0.25% ต่อแต้ม']}},
@@ -983,7 +985,7 @@ const atkMode=(A,basic,cls)=>A.n>=5?(basic?'b5':'s5'):cls==='นักธนู'
    COS.costume[id] = {cloth,clothHi,acc,metal,light}  ทาสีผ้า/ลาย/เครื่องเงินใหม่บนภาพตัวละครทุกท่า (คงผิว ผม ตา อาวุธ เส้นขอบ)
    COS.wings[id]   = {kind:'wing1',src,cs,nf} ปีกข้างเดียว (กลับด้านเป็นอีกข้าง) | {kind:'pair',src:[เฟรม...],w,h} ภาพสองข้างทั้งแผ่น
    COS.head[id]    = {src,w,tint}  วางบนจุดสูงสุดของหัว (หาจากภาพ) */
-const COS={costume:{knight:{cloth:[96,108,132],clothHi:[176,188,210],acc:[232,182,64],metal:[250,214,110],light:0},sage:{cloth:[226,220,204],clothHi:[255,252,240],acc:[64,138,222],metal:[180,220,255],light:1},dragon:{cloth:[104,18,22],clothHi:[176,44,30],acc:[255,156,40],metal:[255,214,90],light:0}},
+const COS={cape:{},tail:{},pet:{},costume:{knight:{cloth:[96,108,132],clothHi:[176,188,210],acc:[232,182,64],metal:[250,214,110],light:0},sage:{cloth:[226,220,204],clothHi:[255,252,240],acc:[64,138,222],metal:[180,220,255],light:1},dragon:{cloth:[104,18,22],clothHi:[176,44,30],acc:[255,156,40],metal:[255,214,90],light:0}},
   wings:{white:{kind:'wing1',src:'sprites/cos_wing_white.webp',cs:32,nf:2},glow_gold:{kind:'pair',src:['sprites/cos_glow_1_3.webp','sprites/cos_glow_1_4.webp','sprites/cos_glow_1_5.webp']},glow_cyan:{kind:'pair',src:['sprites/cos_glow_3_3.webp','sprites/cos_glow_3_4.webp','sprites/cos_glow_3_5.webp']},glow_rose:{kind:'pair',src:['sprites/cos_glow_6_3.webp','sprites/cos_glow_6_4.webp','sprites/cos_glow_6_5.webp']}},
   head:{crown_gold:{src:'sprites/cos_crown.webp',w:30},crown_ruby:{src:'sprites/cos_crown.webp',w:30,tint:[170,30,40]},crown_violet:{src:'sprites/cos_crown.webp',w:30,tint:[96,50,150]}}};/*COS*/
 /* ภาพ: ปีก/มงกุฎจาก OpenGameArt CC0 (assets/third_party/oga_*) · ชุดวาดด้วยโค้ด — เจ้าของอนุมัติ V2-R115 (จะทำใหม่ให้เข้ากับตัวละครภายหลัง) */
@@ -1717,6 +1719,7 @@ window.HL={COS,cosOf,myCos,cosOthersOn:()=>cosOthersOn(),costumeSheet,drawCos,he
 #bag .stt,#enh .stt,#shop .stt{font-size:12px;color:var(--wn-mut)}
 #bag .stt{color:#3a4a73}
 #bag .eqs,#bag .items{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+#bag .eqt{display:flex;gap:4px}#bag .eqt button{flex:1;min-height:34px;font-size:12px;font-weight:700;border-radius:8px 8px 0 0;border:1px solid #b9a77f;background:#efe3c4;color:#5a4a2a}#bag .eqt button.on{background:#c8302c;color:#fff;border-color:#c8302c}
 #bag .cosv{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}#bag .cosv .tg{flex:1 1 auto;min-height:36px;font-size:12px;border-radius:8px;border:1px solid #6b5a3a;background:#2a2218;color:#cdbb92}#bag .cosv .tg.on{background:#3d5a2a;color:#eaf7d8;border-color:#7fb35a}
 #shop .items{display:grid;grid-template-columns:repeat(2,1fr);gap:6px}
 #enh .items{display:grid;grid-template-columns:repeat(2,1fr);gap:6px}
@@ -2069,7 +2072,7 @@ function renderAdmin(){if(adEl.hidden)return;const C=HL.CFG,P=HL.PS;
 const ADM_MSG={ok:'สำเร็จ',invalid:'ค่าไม่ถูกต้อง','bag-full':'กระเป๋าเต็ม','no-boss':'โซนนี้ไม่มีบอส'};
 function toggleSkills(){if(skEl2.hidden)clEl.hidden=true;skEl2.hidden=!skEl2.hidden;skBtn.setAttribute('aria-expanded',String(!skEl2.hidden));if(!skEl2.hidden&&!bagEl.hidden)toggleBag();renderSkills()}
 skBtn.onclick=toggleSkills;skEl2.addEventListener('keydown',e=>e.stopPropagation());
-const SLOTN={weapon:'อาวุธ',armor:'เสื้อ',acc:'เครื่องประดับ',costume:'ชุดแต่งกาย',wings:'ปีก',head:'เครื่องประดับหัว'};
+const SLOTN={weapon:'อาวุธ',offhand:'มือรอง',helm:'หมวก',armor:'เสื้อ',pants:'กางเกง',gloves:'ถุงมือ',boots:'รองเท้า',acc:'กำไล',necklace:'สร้อยคอ',earring:'ต่างหู',ring1:'แหวน 1',ring2:'แหวน 2',costume:'ชุดแต่งกาย',wings:'ปีก',head:'เครื่องประดับหัว',cape:'ผ้าคลุม',tail:'หาง',pet:'สัตว์เลี้ยง'};
 /* ---------- ไอคอนไอเทม (V2-R5): พิกเซลอาร์ต 16×16 วาดด้วยโค้ด ขยาย 2 เท่า สีตามโทนเกม ---------- */
 const ICON={};
 const ICONDRAW={
@@ -2098,8 +2101,12 @@ function renderBag(){if(bagEl.hidden)return;const I=HL.CFG.items,me=NET.me;bagEl
   const h=document.createElement('h3');h.innerHTML='<span>กระเป๋า</span>';const x=document.createElement('button');x.textContent='ปิด';x.onclick=toggleBag;h.appendChild(x);bagEl.appendChild(h);
   if(!NET.auth){const n=document.createElement('div');n.className='note';n.textContent='กระเป๋าใช้ได้เมื่อเล่นออนไลน์ผ่านเซิร์ฟเวอร์';bagEl.appendChild(n);return}
   const st=document.createElement('div');st.className='stt';st.id='bagstat';st.textContent='ATK '+(me.atk??'-')+' · DEF '+(me.def??'-')+' · HP '+(me.hp??'-')+'/'+(me.maxHp??'-')+' · ช่อง '+NET.bag.length+'/'+HL.CFG.bag.slots+' · เงิน '+(NET.gold??0);bagEl.appendChild(st);
+  /* แท็บช่องอุปกรณ์ (V2-R118): 18 ช่องแบ่ง 3 แท็บ — จำแท็บล่าสุดไว้ */
+  const TB=HL.CFG.eqTabs,cur=Math.min(TB.length-1,renderBag.tab|0),tabs=document.createElement('div');tabs.className='eqt';tabs.setAttribute('role','tablist');
+  TB.forEach(([n,sl],ti)=>{const b=document.createElement('button');const worn=sl.filter(k=>NET.eq[k]).length;b.textContent=n+' '+worn+'/'+sl.length;b.setAttribute('role','tab');b.setAttribute('aria-selected',ti===cur?'true':'false');b.className=ti===cur?'on':'';b.onclick=()=>{renderBag.tab=ti;renderBag()};tabs.appendChild(b)});
+  bagEl.appendChild(tabs);
   const eqs=document.createElement('div');eqs.className='eqs';
-  for(const k of HL.CFG.eqSlots){const id=NET.eq[k],it=id&&I[id],b=document.createElement('button');b.className='it'+(it?' eq':' none');b.dataset.eq=k;
+  for(const k of TB[cur][1]){const id=NET.eq[k],it=id&&I[id],b=document.createElement('button');b.className='it'+(it?' eq':' none');b.dataset.eq=k;
     b.innerHTML='<small>'+SLOTN[k]+'</small>';const t=document.createElement('span');t.textContent=it?it.name+(NET.enh&&NET.enh[k]?' +'+NET.enh[k]:''):'— ว่าง —';if(it){const im=iconImg(id);if(im)b.appendChild(im)}b.appendChild(t);
     if(it){b.setAttribute('aria-label','ถอด '+it.name);b.onclick=()=>send({t:'inv',op:'unequip',slot:k})}else b.disabled=true;eqs.appendChild(b)}
   bagEl.appendChild(eqs);

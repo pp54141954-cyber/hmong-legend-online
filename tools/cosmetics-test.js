@@ -10,7 +10,7 @@ const TEST_ITEMS = {
   test_cos: { name: 'ชุดทดสอบ', type: 'eq', slot: 'costume', def: 3, hp: 30, cos: 't_cos' },
   test_wing: { name: 'ปีกทดสอบ', type: 'eq', slot: 'wings', spd: .05, cos: 't_wing' },
   test_head: { name: 'มงกุฎทดสอบ', type: 'eq', slot: 'head', hp: 10, cos: 't_head' },
-  test_bad: { name: 'ช่องผิด', type: 'eq', slot: 'tail', hp: 999 },
+  test_bad: { name: 'ช่องผิด', type: 'eq', slot: 'no_such_slot', hp: 999 },
 };
 Object.assign(W.CFG.items, TEST_ITEMS); // เซิร์ฟเวอร์ใช้ CFG ชุดเดียวกัน (โหลดก่อน server.js)
 const { createServer } = require('../server/server.js');
@@ -20,7 +20,7 @@ const G = fs.readFileSync(path.join(__dirname, '..', 'game/index.html'), 'utf8')
 const REAL = Object.entries(W.CFG.items).filter(([k, it]) => !TEST_ITEMS[k] && it.cos);
 rec('ของแต่งกายที่อนุมัติแล้ว: ปีก 4 · มงกุฎ 3 · ชุด 3 (V2-R115)', REAL.filter(([, it]) => it.slot === 'wings').length === 4 && REAL.filter(([, it]) => it.slot === 'head').length === 3 && REAL.filter(([, it]) => it.slot === 'costume').length === 3, REAL.map(([k]) => k).join(','));
 rec('ไฟล์ภาพของแต่งกายมีครบในเกม (sprites/cos)', ['wing_white', 'crown', 'glow_1_3', 'glow_3_5', 'glow_6_4'].every(f => fs.existsSync(path.join(__dirname, '..', 'game/sprites/cos_' + f + '.webp'))));
-rec('ช่องอุปกรณ์ 6 ช่อง (เดิม 3 + ชุด ปีก เครื่องประดับหัว)', JSON.stringify(W.CFG.eqSlots) === JSON.stringify(['weapon', 'armor', 'acc', 'costume', 'wings', 'head']));
+rec('ช่องแต่งกาย ชุด/ปีก/เครื่องประดับหัว อยู่ในช่องอุปกรณ์', ['costume', 'wings', 'head'].every(k => W.CFG.eqSlots.includes(k)));
 { const prem = REAL.filter(([, it]) => it.premium).map(([k]) => k), J = JSON.stringify([W.CFG.drops, W.CFG.shops || null, W.CFG.npcs || null]);
   rec('ของเติมเงิน (premium) ไม่อยู่ในดรอป/ร้านค้า · ปีกนกขาวได้จากกิจกรรมเปิดเซิร์ฟเวอร์เท่านั้น', prem.length === 9 && prem.every(k => !J.includes("'" + k + "'") && !J.includes('"' + k + '"')) && !W.CFG.items.wing_white.premium && W.CFG.events[0].items[0][0] === 'wing_white', prem.join(',')); }
 
@@ -73,11 +73,12 @@ rec('ช่องอุปกรณ์ 6 ช่อง (เดิม 3 + ชุ�
   const deny = await A.evaluate(async () => { let r = null; const ws = HLNET.ws, f = e => { try { const m = JSON.parse(e.data); if (m.t === 'deny' && m.k === 'inv') r = m.r; } catch (x) {} }; ws.addEventListener('message', f);
     HLNET.send({ t: 'inv', op: 'equip', slot: HLNET.bag.findIndex(s => s.id === 'test_bad') }); await new Promise(r => setTimeout(r, 600)); ws.removeEventListener('message', f); return r; });
   const s4 = await me(A);
-  rec('ไอเทมช่องที่ไม่มีในระบบถูกปฏิเสธ (bad-slot) ค่าพลังไม่เปลี่ยน', deny === 'bad-slot' && s4.maxHp === s3.maxHp && !('tail' in s4.eq), deny);
+  rec('ไอเทมช่องที่ไม่มีในระบบถูกปฏิเสธ (bad-slot) ค่าพลังไม่เปลี่ยน', deny === 'bad-slot' && s4.maxHp === s3.maxHp && !('no_such_slot' in s4.eq), deny);
   // กระเป๋า: แสดง 6 ช่อง ชื่อไทย
   await A.click('#bagb'); await A.waitForSelector('#bag:not([hidden])', { timeout: 5000 });
+  await A.click('#bag .eqt button:nth-child(3)'); await sleep(200); // แท็บแต่งกาย (V2-R118)
   const ui = await A.evaluate(() => [...document.querySelectorAll('#bag .eqs [data-eq]')].map(b => b.dataset.eq + ':' + b.querySelector('small').textContent + ':' + b.textContent.replace(b.querySelector('small').textContent, '')));
-  rec('กระเป๋าแสดงช่องอุปกรณ์ 6 ช่อง รวม ชุดแต่งกาย/ปีก/เครื่องประดับหัว พร้อมของที่ใส่', ui.length === 6 && ui.some(t => t.startsWith('wings:ปีก:ปีกทดสอบ')) && ui.some(t => t.startsWith('costume:ชุดแต่งกาย:ชุดทดสอบ')), ui.join(' | '));
+  rec('แท็บแต่งกายแสดงช่อง ชุดแต่งกาย/ปีก/เครื่องประดับหัว พร้อมของที่ใส่', ui.length === 6 && ui.some(t => t.startsWith('wings:ปีก:ปีกทดสอบ')) && ui.some(t => t.startsWith('costume:ชุดแต่งกาย:ชุดทดสอบ')), ui.join(' | '));
   await A.screenshot({ path: path.join(__dirname, '..', 'docs/evidence/cosmetics_r112_bag.png') });
   await A.click('#bag h3 button');
   // ผู้เล่นอื่นเห็น
