@@ -180,6 +180,11 @@ function createSim({ rand = Math.random } = {}) {
       p.c.gold = (p.c.gold || 0) + CFG.economy.startGold; // เงินเริ่มต้น (V2-R73)
       p.c.starter = 1; p.dirty = true; p.bagDirty = true; p.personal.push({ k: 'starter', items: got });
     }
+    // กิจกรรมแจกของ (V2-R115): ครั้งเดียวต่อตัวละคร · กระเป๋าเต็ม = ยังไม่บันทึกว่ารับแล้ว (ได้ตอนเข้าเกมครั้งถัดไป)
+    p.c.extra = p.c.extra && typeof p.c.extra === 'object' ? p.c.extra : {}; const ev = p.c.extra.ev = p.c.extra.ev || {};
+    // ของสวมใส่ที่ช่องยังว่าง → ใส่ให้เลย ("แจกปีกในช่อง") · ช่องมีของแล้ว → เข้ากระเป๋า
+    const slotFree = id => { const it = CFG.items[id]; return it && it.type === 'eq' && CFG.eqSlots.includes(it.slot) && !p.c.eq[it.slot]; };
+    for (const E of CFG.events || []) { if (ev[E.id] || !E.items.every(([id, n]) => (n === 1 && slotFree(id)) || fits(p, id, n))) continue; for (const [id, n] of E.items) { if (n === 1 && slotFree(id)) p.c.eq[CFG.items[id].slot] = id; else addItem(p, id, n); } ev[E.id] = 1; p.dirty = true; p.bagDirty = true; p.personal.push({ k: 'event', name: E.name, items: E.items }); }
     stats(p); p.hp = p.maxHp; p.mp = p.maxMp; players.add(p);
   }
 
@@ -684,7 +689,9 @@ function createSim({ rand = Math.random } = {}) {
   }
 
   // ลักษณะแต่งกายที่ส่งให้ผู้เล่นอื่น (V2-R113): ช่อง → รหัสลักษณะ cos ของไอเทม (ไม่มี = null)
-  const cosOf = p => { const o = {}; for (const sl of CFG.cosSlots) { const it = p.c.eq && p.c.eq[sl] && CFG.items[p.c.eq[sl]]; o[sl] = (it && it.cos) || null; } return o; };
-  return { cosOf, party, partyView, parties, get WT() { return WT; }, setTimeOffset(s) { timeOff = s; }, zones, players, addPlayer, removePlayer, statOp, statFree, setLook, cleanLook, cleanCname, setClass, admin, CLASSES, clsOf, act, dash, step, pathClear, stats, gain, addItem, inv, buy, giveGold, questClaim, questDue, questView, qState, qAdd, bountyAct, bntView, bState, rollDrops, enhance, learn, freePoints, skLv, skillBonus, SKROWS, setRand(f) { rand = f; } };
+  const cosOf = p => { const o = {}, h = (p.c.extra && p.c.extra.cosHide) || {}; for (const sl of CFG.cosSlots) { const it = !h[sl] && p.c.eq && p.c.eq[sl] && CFG.items[p.c.eq[sl]]; o[sl] = (it && it.cos) || null; } return o; };
+  // แสดง/ซ่อนปีก/เครื่องประดับหัวของเรา (V2-R115): ซ่อนแล้วผู้เล่นอื่นไม่เห็น แต่ค่าพลังยังได้
+  function cosVis(p, slot, hide) { if (slot !== 'wings' && slot !== 'head') return 'invalid'; const x = p.c.extra = p.c.extra || {}; x.cosHide = Object.assign({}, x.cosHide); x.cosHide[slot] = !!hide; p.dirty = true; p.bagDirty = true; return 'ok'; }
+  return { cosOf, cosVis, party, partyView, parties, get WT() { return WT; }, setTimeOffset(s) { timeOff = s; }, zones, players, addPlayer, removePlayer, statOp, statFree, setLook, cleanLook, cleanCname, setClass, admin, CLASSES, clsOf, act, dash, step, pathClear, stats, gain, addItem, inv, buy, giveGold, questClaim, questDue, questView, qState, qAdd, bountyAct, bntView, bState, rollDrops, enhance, learn, freePoints, skLv, skillBonus, SKROWS, setRand(f) { rand = f; } };
 }
 module.exports = { createSim };

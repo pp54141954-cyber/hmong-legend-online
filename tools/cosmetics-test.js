@@ -1,5 +1,5 @@
 // ทดสอบระบบแต่งกาย Modular (V2-R113): ช่องชุด/ปีก/เครื่องประดับหัว · ค่าพลัง · ผู้เล่นอื่นเห็น · การวาด
-// ทะเบียนลักษณะในเกม (COS) ยังว่าง (รอเจ้าของอนุมัติภาพ) — ชุดทดสอบนี้ลงทะเบียนไอเทม/ลักษณะทดสอบเองตอนรัน (ภาพทดสอบวาดด้วยโค้ด ไม่ใช่ภาพจริง)
+// ของจริงที่อนุมัติ (V2-R115) + ไอเทม/ลักษณะทดสอบที่ลงทะเบียนเองตอนรัน (ภาพทดสอบวาดด้วยโค้ด ไม่ใช่ภาพจริง)
 // รัน: node tools/cosmetics-test.js
 const { chromium, devices } = require('playwright');
 const path = require('path'), fs = require('fs'), os = require('os');
@@ -17,9 +17,12 @@ const { createServer } = require('../server/server.js');
 
 // ---- ไฟล์เกม: ทะเบียนว่าง + ช่องครบ ----
 const G = fs.readFileSync(path.join(__dirname, '..', 'game/index.html'), 'utf8');
-rec('ทะเบียนลักษณะในเกมยังว่าง (ยังไม่ใส่ภาพที่ไม่ได้อนุมัติ)', G.includes('const COS={costume:{},wings:{},head:{}};/*COS*/'));
+const REAL = Object.entries(W.CFG.items).filter(([k, it]) => !TEST_ITEMS[k] && it.cos);
+rec('ของแต่งกายที่อนุมัติแล้ว: ปีก 4 · มงกุฎ 3 · ชุด 3 (V2-R115)', REAL.filter(([, it]) => it.slot === 'wings').length === 4 && REAL.filter(([, it]) => it.slot === 'head').length === 3 && REAL.filter(([, it]) => it.slot === 'costume').length === 3, REAL.map(([k]) => k).join(','));
+rec('ไฟล์ภาพของแต่งกายมีครบในเกม (sprites/cos)', ['wing_white', 'crown', 'glow_1_3', 'glow_3_5', 'glow_6_4'].every(f => fs.existsSync(path.join(__dirname, '..', 'game/sprites/cos_' + f + '.webp'))));
 rec('ช่องอุปกรณ์ 6 ช่อง (เดิม 3 + ชุด ปีก เครื่องประดับหัว)', JSON.stringify(W.CFG.eqSlots) === JSON.stringify(['weapon', 'armor', 'acc', 'costume', 'wings', 'head']));
-rec('ไม่มีไอเทมแต่งกายในเกม (ร้าน/ดรอป) จนกว่าภาพผ่าน', !Object.entries(require('../shared/world.js').CFG.items).some(([k, it]) => !TEST_ITEMS[k] && it.cos));
+{ const prem = REAL.filter(([, it]) => it.premium).map(([k]) => k), J = JSON.stringify([W.CFG.drops, W.CFG.shops || null, W.CFG.npcs || null]);
+  rec('ของเติมเงิน (premium) ไม่อยู่ในดรอป/ร้านค้า · ปีกนกขาวได้จากกิจกรรมเปิดเซิร์ฟเวอร์เท่านั้น', prem.length === 9 && prem.every(k => !J.includes("'" + k + "'") && !J.includes('"' + k + '"')) && !W.CFG.items.wing_white.premium && W.CFG.events[0].items[0][0] === 'wing_white', prem.join(',')); }
 
 (async () => {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'hl-cos-'));
@@ -48,9 +51,19 @@ rec('ไม่มีไอเทมแต่งกายในเกม (ร้�
   const me = p => p.evaluate(() => ({ atk: HLNET.me.atk, def: HLNET.me.def, maxHp: HLNET.me.maxHp, spd: (HLNET.bon || {}).spd || 0, eq: Object.assign({}, HLNET.eq), bag: HLNET.bag.map(s => s.id) }));
   const give = async id => { await A.evaluate(id => HLNET.send({ t: 'adm', op: 'item', id, n: 1 }), id); await A.waitForFunction(id => HLNET.bag.some(s => s.id === id), id, { timeout: 5000 }); };
   const equip = async id => { await A.evaluate(id => HLNET.send({ t: 'inv', op: 'equip', slot: HLNET.bag.findIndex(s => s.id === id) }), id); await sleep(600); };
+  const evBag = await A.evaluate(() => [HLNET.eq.wings, HLNET.bag.filter(s => s.id === 'wing_white').length]);
+  rec('กิจกรรมเปิดเซิร์ฟเวอร์: ตัวละครใหม่ได้ปีกนกขาวใส่ในช่องปีกเลย (กระเป๋าไม่เปลี่ยน)', evBag[0] === 'wing_white' && evBag[1] === 0, JSON.stringify(evBag));
+  await A.reload(); await A.waitForFunction(() => window.HLNET && HLNET.state === 'online' && HLNET.bag && HLNET.bag.length, null, { timeout: 20000 }); await sleep(800);
+  await A.evaluate(items => { Object.assign(HL.CFG.items, items); const mk = (w, h, f) => { const c = document.createElement('canvas'); c.width = w; c.height = h; f(c.getContext('2d')); return c.toDataURL(); };
+    HL.COS.costume.t_cos = { cloth: [96, 108, 132], clothHi: [176, 188, 210], acc: [232, 182, 64], metal: [250, 214, 110], light: 0 };
+    HL.COS.wings.t_wing = { kind: 'wing1', src: mk(32, 32, k => { k.fillStyle = '#ff00ff'; k.fillRect(2, 4, 28, 24); }), cs: 32, nf: 1 };
+    HL.COS.head.t_head = { src: mk(20, 12, k => { k.fillStyle = '#00ffff'; k.fillRect(0, 0, 20, 12); }), w: 30 }; }, TEST_ITEMS);
+  const evBag2 = await A.evaluate(() => [HLNET.eq.wings, HLNET.bag.filter(s => s.id === 'wing_white').length]);
+  rec('เข้าเกมใหม่ (โหลดหน้าใหม่) ไม่ได้ปีกซ้ำ', evBag2[0] === 'wing_white' && evBag2[1] === 0, JSON.stringify(evBag2));
+  await A.evaluate(() => HLNET.send({ t: 'inv', op: 'unequip', slot: 'wings' })); await sleep(700); // ถอดออกก่อน (ทดสอบค่าพลังจากศูนย์)
   for (const id of Object.keys(TEST_ITEMS)) await give(id);
   const s0 = await me(A);
-  rec('ตัวละครเดิม/ใหม่มีช่องแต่งกายว่างครบ', ['costume', 'wings', 'head'].every(k => k in s0.eq && s0.eq[k] === null), JSON.stringify(s0.eq));
+  rec('มีช่องแต่งกายครบ (ถอดปีกแล้ว ว่างทุกช่อง)', ['costume', 'wings', 'head'].every(k => k in s0.eq && s0.eq[k] === null), JSON.stringify(s0.eq));
   await equip('test_cos'); const s1 = await me(A);
   rec('ใส่ชุด → DEF +3 · HP สูงสุด +30 (คิดฝั่งเซิร์ฟเวอร์)', s1.eq.costume === 'test_cos' && s1.def - s0.def === 3 && s1.maxHp - s0.maxHp === 30, JSON.stringify([s0.def, s1.def, s0.maxHp, s1.maxHp]));
   await equip('test_wing'); const s2 = await me(A);
@@ -75,6 +88,29 @@ rec('ไม่มีไอเทมแต่งกายในเกม (ร้�
   let c2 = null; for (let i = 0; i < 20; i++) { await sleep(250); c2 = await seen(); if (c2 && c2.wings === null) break; }
   rec('ถอดปีก → ความเร็วกลับเท่าเดิม และผู้เล่นอื่นเห็นปีกหายไป', s5.eq.wings === null && Math.abs(s5.spd - s1.spd) < 1e-9 && c2 && c2.wings === null, JSON.stringify([s5.spd, c2]));
   await equip('test_wing');
+  // แสดง/ซ่อน (V2-R115)
+  let c3 = null; for (let i = 0; i < 20 && !(c3 && c3.wings); i++) { await sleep(250); c3 = await seen(); }
+  await A.click('#bagb'); await A.waitForSelector('#bag .cosv', { timeout: 5000 });
+  const btns = await A.evaluate(() => [...document.querySelectorAll('#bag .cosv button')].map(b => b.textContent + ':' + b.getAttribute('aria-pressed')));
+  rec('กระเป๋ามีสวิตช์แสดง/ซ่อน 3 ปุ่ม (ปีก · เครื่องประดับหัวของเรา · ของผู้เล่นอื่น) เปิดอยู่', btns.length === 3 && btns.every(t => t.endsWith(':true')), btns.join(' | '));
+  const sBefore = await me(A);
+  await A.click('#bag .cosv button:nth-child(1)'); await sleep(800);
+  let c4 = null; for (let i = 0; i < 20; i++) { await sleep(250); c4 = await seen(); if (c4 && c4.wings === null) break; }
+  const sHid = await me(A), myW = await A.evaluate(() => HL.myCos().wings), btn1 = await A.evaluate(() => document.querySelector('#bag .cosv button').getAttribute('aria-pressed'));
+  rec('ซ่อนปีกของเรา → ตัวเราและผู้เล่นอื่นไม่เห็นปีก · ยังใส่อยู่ · ความเร็วยังได้', c4 && c4.wings === null && c4.costume === 't_cos' && myW === null && sHid.eq.wings === 'test_wing' && Math.abs(sHid.spd - sBefore.spd) < 1e-9 && btn1 === 'false', JSON.stringify([c4, myW, sHid.spd, btn1]));
+  await A.click('#bag .cosv button:nth-child(1)'); await sleep(800);
+  let c5 = null; for (let i = 0; i < 20; i++) { await sleep(250); c5 = await seen(); if (c5 && c5.wings) break; }
+  rec('แสดงปีกอีกครั้ง → กลับมาเห็น', c5 && c5.wings === 't_wing' && (await A.evaluate(() => HL.myCos().wings)) === 't_wing');
+  await A.click('#bag h3 button');
+  await B.evaluate(() => { try { localStorage.setItem('hl_cosOthers', '0'); } catch (e) {} });
+  const offB = await B.evaluate(() => { const o = HLNET.others.find(o => o.name === 'Cos_A'); const b = o && HL.classBody(o.look.cls, o.look); return { on: HL.cosOthersOn(), tag: b && b.tagName }; });
+  await B.evaluate(() => { try { localStorage.removeItem('hl_cosOthers'); } catch (e) {} });
+  rec('ปิด "ของผู้เล่นอื่น" ในเครื่อง B → B เห็น A เป็นชุดปกติ (ไม่กระทบเครื่องอื่น)', offB.on === false && offB.tag === 'IMG', JSON.stringify(offB));
+  // ภาพจริงที่อนุมัติ: โหลดได้และวาดได้
+  const real = await A.evaluate(async () => { const c = document.createElement('canvas'); c.width = 240; c.height = 200; const K = c.getContext('2d'); const cnt = () => { const a = K.getImageData(0, 0, 240, 200).data; let n = 0; for (let i = 3; i < a.length; i += 4) if (a[i] > 30) n++; return n; };
+    const out = {}; for (const [k, cos, ph, dir] of [['white', { wings: 'white' }, 'before', 'S'], ['glow_gold', { wings: 'glow_gold' }, 'before', 'S'], ['crown_ruby', { head: 'crown_ruby' }, 'after', 'S']]) {
+      for (let i = 0; i < 16; i++) { K.clearRect(0, 0, 240, 200); HL.drawCos(K, cos, 120, 180, dir, ph, null); if (i > 2 && cnt() > 0) break; await new Promise(r => setTimeout(r, 250)); } out[k] = cnt(); } /* เกมวาดทุกเฟรม — ปีกแสงสลับ 3 ภาพ รอให้โหลดครบ */ return out; });
+  rec('ภาพจริง: ปีกนกขาว · ปีกแสงทอง · มงกุฎทับทิม โหลดและวาดได้', real.white > 100 && real.glow_gold > 200 && real.crown_ruby > 40, JSON.stringify(real));
   // การวาด: ชั้นแต่งกาย (วาดลงผืนแยก)
   await A.evaluate(async () => { const c = document.createElement('canvas').getContext('2d'); for (let i = 0; i < 2; i++) { HL.drawCos(c, { wings: 't_wing', head: 't_head' }, 50, 90, 'N', 'after', null); await new Promise(r => setTimeout(r, 300)); } }); // โหลดภาพทดสอบก่อน
   const draw = await A.evaluate(() => { const c = document.createElement('canvas'); c.width = 200; c.height = 200; const K = c.getContext('2d');
@@ -97,6 +133,11 @@ rec('ไม่มีไอเทมแต่งกายในเกม (ร้�
       if (r > 200 && gg > 150 && bb > 120 && r > bb) { skin++; skinCh += ch; } else if (y >= 64 && L < 70 && L > 25 && Math.max(r, gg, bb) - Math.min(r, gg, bb) < 40) { cloth++; clothCh += ch; } else if ((i / 4 / 384 | 0) < 124 && (i / 4 % 96) >= 34 && (i / 4 % 96) < 62 && y >= 50 && y < 62 && r > 180 && gg < 110) { eye++; eyeCh += ch; } } // ตา: เฉพาะแถวหันหน้า กลางหน้า
     return { skin, skinCh, cloth, clothCh, eye, eyeCh }; });
   rec('ชุด: ผ้าเปลี่ยนสี ≥ 80% · ผิวเปลี่ยน ≤ 5% · ตาเปลี่ยน ≤ 20%', cs.clothCh / cs.cloth >= .8 && cs.skinCh / cs.skin <= .05 && cs.eyeCh / Math.max(1, cs.eye) <= .2, JSON.stringify(cs));
+  // ภาพในเกมจริง: ใส่ของจริงที่อนุมัติ (ปีกนกขาวจากกิจกรรม + มงกุฎทับทิม + ชุดเกราะเงิน) แทนของทดสอบ
+  for (const id of ['crown_ruby', 'cos_knight']) await give(id);
+  for (const id of ['wing_white', 'crown_ruby', 'cos_knight']) await equip(id);
+  const eqReal = (await me(A)).eq; rec('ใส่ของจริง: ปีกนกขาว · มงกุฎทับทิม · ชุดเกราะเงินนักรบ', eqReal.wings === 'wing_white' && eqReal.head === 'crown_ruby' && eqReal.costume === 'cos_knight', JSON.stringify(eqReal));
+  await sleep(1500);
   // ภาพในเกมจริง: ตัวเราใส่ครบ + ผู้เล่นอื่น (B มอง A)
   const own = await A.evaluate(() => { const b = HL.classBody(HL.curCls ? HL.curCls() : 'นักสู้', HL.PS.look); return b ? b.tagName : null; });
   const other = await B.evaluate(() => { const o = HLNET.others.find(o => o.name === 'Cos_A'); const b = o && HL.classBody(o.look.cls, o.look); return b ? b.tagName : null; });

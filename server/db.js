@@ -61,6 +61,7 @@ function open(file) {
   if (!cols.includes('enh')) db.exec("ALTER TABLE characters ADD COLUMN enh TEXT NOT NULL DEFAULT '{}'");
   // V2-R84: ภารกิจรายวัน (JSON: วันที่, ความคืบหน้า, รับรางวัลแล้ว)
   if (!cols.includes('quests')) db.exec("ALTER TABLE characters ADD COLUMN quests TEXT NOT NULL DEFAULT '{}'");
+  if (!cols.includes('extra')) db.exec("ALTER TABLE characters ADD COLUMN extra TEXT NOT NULL DEFAULT '{}'"); // V2-R115: ข้อมูลเสริม (กิจกรรมที่รับแล้ว · ซ่อนปีก/เครื่องประดับหัว)
 
   const hash = pass => {
     const salt = crypto.randomBytes(16);
@@ -76,7 +77,7 @@ function open(file) {
     getAcc: db.prepare('SELECT * FROM accounts WHERE username = ?'),
     insChar: db.prepare('INSERT INTO characters (account_id, name, zone, x, y, dir, lv, exp, job, jexp, updated_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)'),
     getChar: db.prepare('SELECT * FROM characters WHERE account_id = ?'),
-    saveChar: db.prepare('UPDATE characters SET zone=?, x=?, y=?, dir=?, lv=?, exp=?, job=?, jexp=?, bag=?, eq=?, enh=?, skills=?, stat=?, look=?, cls=?, clsset=?, cname=?, starter=?, gold=?, quests=?, updated_at=? WHERE account_id=?'),
+    saveChar: db.prepare('UPDATE characters SET zone=?, x=?, y=?, dir=?, lv=?, exp=?, job=?, jexp=?, bag=?, eq=?, enh=?, skills=?, stat=?, look=?, cls=?, clsset=?, cname=?, starter=?, gold=?, quests=?, extra=?, updated_at=? WHERE account_id=?'),
     insSess: db.prepare('INSERT INTO sessions VALUES (?, ?, ?)'),
     getSess: db.prepare('SELECT * FROM sessions WHERE token = ? AND expire_at > ?'),
     delOld: db.prepare('DELETE FROM sessions WHERE expire_at <= ?'),
@@ -103,8 +104,8 @@ function open(file) {
       return token;
     },
     session(token) { return typeof token === 'string' ? q.getSess.get(token, Date.now()) : undefined; },
-    character(accountId) { const c = q.getChar.get(accountId); if (c) { c.bag = JSON.parse(c.bag || '[]'); c.eq = JSON.parse(c.eq || '{}'); c.enh = JSON.parse(c.enh || '{}'); c.sk = JSON.parse(c.skills || '{}'); delete c.skills; c.st = JSON.parse(c.stat || '{}'); delete c.stat; try { c.look = JSON.parse(c.look || '{}'); } catch (e) { c.look = {}; } try { c.quests = JSON.parse(c.quests || '{}'); } catch (e) { c.quests = {}; } } return c; },
-    save(c) { q.saveChar.run(c.zone, c.x, c.y, c.dir, c.lv, c.exp, c.job, c.jexp, JSON.stringify(c.bag || []), JSON.stringify(c.eq || {}), JSON.stringify(c.enh || {}), JSON.stringify(c.sk || {}), JSON.stringify(c.st || {}), JSON.stringify(c.look || {}), c.cls || 'นักดาบ', c.clsset ? 1 : 0, String(c.cname || ''), c.starter ? 1 : 0, Math.max(0, Math.floor(c.gold || 0)), JSON.stringify(c.quests || {}), Date.now(), c.account_id); },
+    character(accountId) { const c = q.getChar.get(accountId); if (c) { c.bag = JSON.parse(c.bag || '[]'); c.eq = JSON.parse(c.eq || '{}'); c.enh = JSON.parse(c.enh || '{}'); c.sk = JSON.parse(c.skills || '{}'); delete c.skills; c.st = JSON.parse(c.stat || '{}'); delete c.stat; try { c.look = JSON.parse(c.look || '{}'); } catch (e) { c.look = {}; } try { c.quests = JSON.parse(c.quests || '{}'); } catch (e) { c.quests = {}; } try { c.extra = JSON.parse(c.extra || '{}'); } catch (e) { c.extra = {}; } } return c; },
+    save(c) { q.saveChar.run(c.zone, c.x, c.y, c.dir, c.lv, c.exp, c.job, c.jexp, JSON.stringify(c.bag || []), JSON.stringify(c.eq || {}), JSON.stringify(c.enh || {}), JSON.stringify(c.sk || {}), JSON.stringify(c.st || {}), JSON.stringify(c.look || {}), c.cls || 'นักดาบ', c.clsset ? 1 : 0, String(c.cname || ''), c.starter ? 1 : 0, Math.max(0, Math.floor(c.gold || 0)), JSON.stringify(c.quests || {}), JSON.stringify(c.extra || {}), Date.now(), c.account_id); },
     // ประวัติการตีบวกทุกครั้ง (V2-R78): สำเร็จหรือล้มเหลวก็บันทึก
     logEnh(accountId, name, zone, r) { q.insEnh.run(accountId, String(name), String(zone), String(r.item), r.from, r.to, r.ok ? 1 : 0, r.gold, r.stone, Date.now()); },
     close() { db.close(); },
