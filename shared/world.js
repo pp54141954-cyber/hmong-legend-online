@@ -276,9 +276,11 @@ const CFG={
   mine_plaza:[{type:'มังกรภูเขาดำ',tx:29,ty:11,when:'always'}],
   peak:[{type:'ราชาปีศาจภูเขา',tx:13,ty:9,when:'always'},{type:'มังกรแห่งหุบเขาหมอก',tx:35,ty:20,when:'world'}]},
  bossActive(when,wt){return !when||when==='always'||(when==='bloodmoon'&&wt.blood)||(when==='world'&&wt.world)},
- bag:{slots:30,stack:99,potionCd:1},
+ bag:{slots:100,stack:99,potionCd:1}, /* V2-R118: 30 → 100 ช่อง (เลื่อนดู) */
  /* ช่องอุปกรณ์ (V2-R113): 3 ช่องเดิม + ช่องแต่งกาย Modular (ชุด · ปีก · เครื่องประดับหัว) — ไอเทมแต่งกายมี cos:<รหัสลักษณะใน COS> และค่าพลังเล็กน้อย (atk/def/hp/spd) */
- eqSlots:['weapon','armor','acc','costume','wings','head'],cosSlots:['costume','wings','head'],
+ eqSlots:['weapon','offhand','helm','armor','pants','gloves','boots','acc','necklace','earring','ring1','ring2','costume','wings','head','cape','tail','pet'],cosSlots:['costume','wings','head','cape','tail','pet'],
+ /* V2-R118: ช่องอุปกรณ์ 18 ช่อง · ไอเทม slot:'ring' ใส่ได้ทั้งแหวน 1 และ 2 (ช่องว่างก่อน ไม่ว่าง = แทนวงที่ 1) · แท็บในกระเป๋า */
+ slotGroups:{ring:['ring1','ring2']},eqTabs:[['อาวุธ/เกราะ',['weapon','offhand','helm','armor','pants','gloves','boots']],['เครื่องประดับ',['acc','necklace','earring','ring1','ring2']],['แต่งกาย',['costume','wings','head','cape','tail','pet']]],
  /* แต้มสเตตัส (V2-R25, เจ้าของเลือกแบบ 4 ค่า; V2-R109 ตามช่วงเลเวล): Lv 1 = 0 — สูตรใช้ร่วมกับเซิร์ฟเวอร์ */
  stats:{perLvLo:5,perLvHi:10,hiFrom:51,max:100,costEvery:20,reset:{freeLv:50,gold:10000},keys:['str','vit','agi','int','dex','luk'],
   info:{str:['STR','พลัง','ATK +1 ต่อแต้ม'],vit:['VIT','อึด','HP +4 ต่อแต้ม · DEF +1 ทุก 4 แต้ม'],agi:['AGI','ว่องไว','ความเร็วเดิน +0.4% · ลดคูลดาวน์ +0.2% ต่อแต้ม'],int:['INT','ปัญญา','MP สูงสุด +2 · พลังเวท +1 ต่อแต้ม'],dex:['DEX','แม่นยำ','ดาเมจคริติคอล +0.5% ต่อแต้ม'],luk:['LUK','โชค','คริติคอล +0.25% ต่อแต้ม']}},

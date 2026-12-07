@@ -188,9 +188,9 @@ const killFirst = (sim, p, type) => {
   const sim = createSim(), p = mkP(sim);
   sim.addItem(p, 'hide', 150);
   rec('วัตถุดิบซ้อนได้ช่องละ 99', p.c.bag.length === 2 && p.c.bag[0].n === 99 && p.c.bag[1].n === 51, JSON.stringify(p.c.bag));
-  for (let i = 0; i < 40; i++) sim.addItem(p, 'sword_wood', 1);
+  const BS = W.CFG.bag.slots; for (let i = 0; i < BS + 10; i++) sim.addItem(p, 'sword_wood', 1); // V2-R118: ขนาดกระเป๋าตาม CFG (100)
   const got = sim.addItem(p, 'sword_iron', 1);
-  rec('กระเป๋าเต็ม 30 ช่อง → ใส่ไม่ได้ และแจ้ง bagfull', p.c.bag.length === 30 && got === 0 && p.personal.some(e => e.k === 'bagfull'));
+  rec('กระเป๋าเต็ม ' + BS + ' ช่อง → ใส่ไม่ได้ และแจ้ง bagfull', p.c.bag.length === BS && got === 0 && p.personal.some(e => e.k === 'bagfull'));
 }
 {
   const sim = createSim(), p = mkP(sim), atk0 = p.atk, hp0 = p.maxHp;
