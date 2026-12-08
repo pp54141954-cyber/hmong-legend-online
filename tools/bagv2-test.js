@@ -27,6 +27,20 @@ const sleep = ms => new Promise(r => setTimeout(r, ms)); const EV = f => path.jo
   rec('ภาพตัวละครกลางหน้าต่าง (ใส่ชุด/ปีก/มงกุฎ) วาดแล้ว', px > 2000, px + ' px');
   await A.screenshot({ path: EV('bagv2_r119_main.png') });
   await A.evaluate(() => { const b = document.getElementById('bag'); b.scrollTop = b.scrollHeight; }); await sleep(200); await A.screenshot({ path: EV('bagv2_r119_grid.png') }); await A.evaluate(() => { document.getElementById('bag').scrollTop = 0; });
+  // ปัดเลื่อน (V2-R122): กระเป๋าไม่เลื่อนซ้อน — ปัดบนช่องกระเป๋าแล้วทั้งหน้าต่างเลื่อน · แถบเลื่อนสีทองขอบขวาแสดงและขยับตาม
+  const g0 = await A.evaluate(() => { const g = document.querySelector('#bag.v2 .grid'), b = document.getElementById('bag'); b.scrollTop = 0; return { gridOwn: g.scrollHeight > g.clientHeight + 2, top: b.scrollTop }; });
+  await sleep(200); const sb0 = await A.evaluate(() => { const s = document.getElementById('bagsb'); return { hidden: s.hidden, y: s.firstChild.style.transform }; });
+  const cdp = await A.context().newCDPSession(A); const gr = await A.evaluate(() => { const r = document.querySelector('#bag.v2 .stt').getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2 }; });
+  const swipe = async (x, y, d) => { x = Math.round(x); y = Math.round(y); await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x, y }] }); for (let i = 1; i <= 12; i++) await cdp.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [{ x, y: y - Math.round(d * i / 12) }] }); await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] }); await sleep(400); }; // ปัดด้วยนิ้ว (เหตุการณ์สัมผัสจริง)
+  await swipe(gr.x, gr.y, 250);
+  const gg = await A.evaluate(() => { const r = document.querySelector('#bag.v2 .grid').getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + 40 }; });
+  await swipe(gg.x, gg.y, 200);
+  const g1 = await A.evaluate(() => ({ top: document.getElementById('bag').scrollTop, max: document.getElementById('bag').scrollHeight - document.getElementById('bag').clientHeight, sb: document.getElementById('bagsb').firstChild.style.transform, hidden: document.getElementById('bagsb').hidden }));
+  rec('ช่องกระเป๋าไม่มีการเลื่อนซ้อน (เลื่อนทั้งหน้าต่างอย่างเดียว)', !g0.gridOwn, JSON.stringify(g0));
+  rec('ปัดด้วยนิ้วบนหน้าต่าง/บนช่องกระเป๋า → ทั้งหน้าต่างเลื่อนลง', g1.top > 200, JSON.stringify(g1));
+  rec('แถบเลื่อนสีทองขอบขวาแสดงอยู่ และขยับตามตำแหน่ง', !sb0.hidden && !g1.hidden && sb0.y !== g1.sb, JSON.stringify([sb0, g1.sb]));
+  await A.screenshot({ path: EV('bagv2_r122_swipe.png') });
+  await A.evaluate(() => { document.getElementById('bag').scrollTop = 0; }); await sleep(200);
   // แตะของในกระเป๋า → รายละเอียด → ใส่
   await A.click('#bag.v2 .grid .cell[aria-label="' + 'ปลอกมือเหล็ก' + '"]').catch(() => {});
   let dt = await A.evaluate(() => document.querySelector('#bag.v2 .dtl').textContent);
@@ -47,7 +61,7 @@ const sleep = ms => new Promise(r => setTimeout(r, ms)); const EV = f => path.jo
   await A.click('#bag.v2 .flt button:nth-child(1)');
   // ปิดแบบใหม่ → กลับแบบเดิม
   await A.evaluate(() => { localStorage.setItem('hl_bagv2', '0'); }); await A.click('#bag h3 button'); await A.click('#bagb'); await sleep(300);
-  rec('ปิดสวิตช์ → กลับหน้าต่างแบบเดิม (แท็บ 3 แท็บ)', await A.evaluate(() => !document.getElementById('bag').classList.contains('v2') && document.querySelectorAll('#bag .eqt button').length === 3));
+  rec('ปิดสวิตช์ → กลับหน้าต่างแบบเดิม (แท็บ 3 แท็บ) · แถบเลื่อนสีทองซ่อน', await A.evaluate(() => !document.getElementById('bag').classList.contains('v2') && document.querySelectorAll('#bag .eqt button').length === 3 && document.getElementById('bagsb').hidden));
   rec('ไม่มีข้อผิดพลาดในหน้าเว็บ', errors.length === 0, errors.slice(0, 3).join(' | '));
   await browser.close(); await srv.close();
   const n = results.filter(Boolean).length; console.log('สรุป: ' + n + '/' + results.length + ' ผ่าน'); process.exit(n === results.length ? 0 : 1);
