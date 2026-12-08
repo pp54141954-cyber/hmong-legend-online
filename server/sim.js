@@ -227,6 +227,7 @@ function createSim({ rand = Math.random } = {}) {
         const grp = (CFG.slotGroups && CFG.slotGroups[it.slot]) || [it.slot]; // แหวน: ring1/ring2 (V2-R118)
         if (!grp.every(g => CFG.eqSlots.includes(g))) return 'bad-slot';
         if (it.cls && it.cls !== clsOf(p)) return 'wrong-class';
+        if (it.reqLv && (p.c.lv || 1) < it.reqLv) return 'low-lv'; // สวมได้ตั้งแต่ Lv ที่กำหนด (อาวุธ V2 · V2-R122)
         const sl = grp.find(g => !p.c.eq[g]) || grp[0];
         const old = p.c.eq[sl], oldEnh = eqEnh(p, sl);
         p.c.eq[sl] = s.id; setEnh(p, sl, s.enh);

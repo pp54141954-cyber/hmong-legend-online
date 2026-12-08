@@ -27,7 +27,7 @@ const sleep = ms => new Promise(r => setTimeout(r, ms)); const EV = f => path.jo
   rec('ภาพตัวละครกลางหน้าต่าง (ใส่ชุด/ปีก/มงกุฎ) วาดแล้ว', px > 2000, px + ' px');
   await A.screenshot({ path: EV('bagv2_r119_main.png') });
   await A.evaluate(() => { const b = document.getElementById('bag'); b.scrollTop = b.scrollHeight; }); await sleep(200); await A.screenshot({ path: EV('bagv2_r119_grid.png') }); await A.evaluate(() => { document.getElementById('bag').scrollTop = 0; });
-  // ปัดเลื่อน (V2-R122): กระเป๋าไม่เลื่อนซ้อน — ปัดบนช่องกระเป๋าแล้วทั้งหน้าต่างเลื่อน · แถบเลื่อนสีทองขอบขวาแสดงและขยับตาม
+  // ปัดเลื่อน (V2-R123): กระเป๋าไม่เลื่อนซ้อน — ปัดบนช่องกระเป๋าแล้วทั้งหน้าต่างเลื่อน · แถบเลื่อนสีทองขอบขวาแสดงและขยับตาม
   const g0 = await A.evaluate(() => { const g = document.querySelector('#bag.v2 .grid'), b = document.getElementById('bag'); b.scrollTop = 0; return { gridOwn: g.scrollHeight > g.clientHeight + 2, top: b.scrollTop }; });
   await sleep(200); const sb0 = await A.evaluate(() => { const s = document.getElementById('bagsb'); return { hidden: s.hidden, y: s.firstChild.style.transform }; });
   const cdp = await A.context().newCDPSession(A); const gr = await A.evaluate(() => { const r = document.querySelector('#bag.v2 .stt').getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2 }; });
