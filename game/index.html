@@ -2096,7 +2096,8 @@ window.HL={curCls:()=>curCls(),SCALE,CWc,CHc,idleFrameOf:(c,l,d)=>idleFrame(c,l,
 #skb{flex:none;width:40px;height:40px;border-radius:50%;padding:0;font-size:19px;border-color:#ffffff40;background:#ffffff12;color:#f4efe2}
 #stp[hidden],#lvup[hidden]{display:none}
 #lvb.dot{position:relative}#lvb.dot::after{content:'';position:absolute;top:0;right:0;width:11px;height:11px;border-radius:50%;background:#ff4a3a;border:2px solid #1c140c}
-#netst{position:absolute;left:8px;top:calc(64px + env(safe-area-inset-top,0px));z-index:4;font-size:11px;padding:3px 8px;border-radius:10px;background:rgba(18,22,18,.74);color:#f4efe2;display:none}
+#netst{position:absolute;left:8px;top:calc(64px + env(safe-area-inset-top,0px));z-index:4;font-size:11px;padding:3px 8px;border-radius:10px;background:rgba(18,22,18,.74);color:#f4efe2;display:none;align-items:center;gap:6px}
+#netretry{font:inherit;color:inherit;background:#ffffff21;border:1px solid #ffffff68;border-radius:7px;padding:7px 9px}
 </style>
 <div id="net" hidden><form id="netf" autocomplete="on">
 <h2>Hmong Legend ออนไลน์</h2>
@@ -2105,7 +2106,7 @@ window.HL={curCls:()=>curCls(),SCALE,CWc,CHc,idleFrameOf:(c,l,d)=>idleFrame(c,l,
 <div id="neterr" role="alert"></div>
 <div class="row"><button type="submit" class="main" id="netlogin">เข้าสู่ระบบ</button><button type="button" id="netreg">สมัครใหม่</button></div>
 </form></div>
-<div id="netst" aria-live="polite"></div>
+<div id="netst"><span id="netmsg" role="status"></span><button id="netretry" type="button" hidden>ลองใหม่</button></div>
 <div id="bag" hidden role="dialog" aria-label="กระเป๋า"></div>
 <div id="skp" hidden role="dialog" aria-label="สกิล"></div>
 <div id="ptp" hidden role="dialog" aria-label="ปาร์ตี้"></div>
@@ -2609,11 +2610,36 @@ function chatAdminLog(list){const pre=list.map(l=>new Date(l.t*1000).toLocaleTim
 window.HLCHAT={open:chatOpen,close:chatClose,get state(){return chat},send:o=>send(Object.assign({t:'chat'},o))};
 function dashNet(dir){sendMv(true);send({t:'dash',dir})} /* V2-R83: ส่งตำแหน่งเริ่มก่อน แล้วขอพุ่ง — เซิร์ฟเวอร์คิดปลายทางเอง */
 function act(k,dir){sendMv(true);const o={t:'act',k,dir};if(k!=='b'){const sk=HL.skillFor(k);if(sk&&sk.dist){const p=HL.player,a=HL.CFG.aimPoint(sk,p.x,p.y-14,dir,HL.DV[dir],HL.mons);o.ax=Math.round(a[0]);o.ay=Math.round(a[1])}}send(o)}
-const byId=new Map();let token=null,retry=0,lastSent='',sendT=0,stopped=false;
-const status=s=>{const el=$('netst');el.style.display='block';el.textContent=s};
-
-async function hello(){if(!/^https?:$/.test(location.protocol))return false;
-  try{const c=new AbortController(),t=setTimeout(()=>c.abort(),2500);const r=await fetch('/api/hello',{signal:c.signal,cache:'no-store'});clearTimeout(t);const j=await r.json();return j.game==='hmong-legend'}catch(e){return false}}
+const byId=new Map();let token=null,retry=0,lastSent='',sendT=0,stopped=false,retryTimer=0;
+const status=(s,manual=false)=>{$('netst').style.display='flex';$('netmsg').textContent=s;$('netretry').hidden=!manual};
+$('netretry').onclick=()=>{if(token&&!stopped)connect();else if(!token)probeLogin()};
+const isWeb=/^https?:$/.test(location.protocol);
+async function hello(){if(!isWeb)return false;
+  for(let i=0;i<2;i++){
+    const c=new AbortController(),t=setTimeout(()=>c.abort(),8000);
+    try{const r=await fetch('/api/hello',{signal:c.signal,cache:'no-store'});
+      if(r.ok)return (await r.json()).game==='hmong-legend'?'ready':'offline';
+      if(r.status<500)return 'offline';
+    }catch(e){if(e instanceof SyntaxError)return 'offline'}
+    finally{clearTimeout(t)}
+    if(i===0)await new Promise(r=>setTimeout(r,750));
+  }
+  return 'unreachable'}
+let probeBusy=false;
+async function probeLogin(){
+  if(probeBusy||token)return;
+  probeBusy=true;
+  status('กำลังติดต่อเซิร์ฟเวอร์…');
+  const slow=setTimeout(()=>status('เซิร์ฟเวอร์ตอบช้า กำลังรอ…'),3500);
+  const result=await hello();
+  clearTimeout(slow);probeBusy=false;
+  if(result==='unreachable'){status('ยังติดต่อเซิร์ฟเวอร์ไม่ได้',true);return}
+  $('netst').style.display='none';
+  if(result!=='ready')return;
+  NET.state='ready';
+  if(window.SND?.splash?.shown&&!SND.splash.gone)SND.splash.loginPending=true;
+  else $('net').hidden=false
+}
 async function auth(kind){const name=$('netn').value.trim(),pass=$('netp').value;$('neterr').textContent='';
   try{const r=await fetch('/api/'+kind,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({name,pass})});const j=await r.json();
     if(!r.ok){$('neterr').textContent=j.error||'ไม่สำเร็จ';return}token=j.token;store.set(token);$('net').hidden=true;connect()}
@@ -2623,11 +2649,28 @@ $('netreg').addEventListener('click',()=>{if($('netf').reportValidity())auth('re
 // กันไม่ให้ปุ่มบนฟอร์มส่งคีย์ไปเดินตัวละคร
 $('net').addEventListener('keydown',e=>e.stopPropagation());
 
-function connect(){if(!token)return;stopped=false;NET.state='connecting';status(NET.joined?'กำลังเชื่อมต่อใหม่…':'กำลังเชื่อมต่อ…');
-  const ws=new WebSocket((location.protocol==='https:'?'wss://':'ws://')+location.host+'/ws');NET.ws=ws;
-  ws.onopen=()=>ws.send(JSON.stringify({t:'hello',token}));
-  ws.onmessage=ev=>{let m;try{m=JSON.parse(ev.data)}catch(e){return}
-    if(m.t==='welcome'){retry=0;NET.state='online';NET.cname=m.cname||'';NET.startZone=(m.state&&m.state.zone)||'';
+function connect(){
+  if(!isWeb||!token||NET.state==='online')return;
+  clearTimeout(retryTimer);
+  const previous=NET.ws;NET.ws=null;if(previous)previous.close();
+  stopped=false;NET.state='connecting';
+  status(NET.joined?'กำลังเชื่อมต่อใหม่…':'กำลังเชื่อมต่อ…');
+  const start=performance.now(),ws=new WebSocket((location.protocol==='https:'?'wss://':'ws://')+location.host+'/ws');NET.ws=ws;
+  let slow=setTimeout(()=>{if(NET.ws===ws&&NET.state==='connecting')status('การเชื่อมต่อช้า',true)},3500);
+  let deadline=setTimeout(()=>lost(true),12000);
+  function clearJoinTimers(){clearTimeout(slow);clearTimeout(deadline)}
+  function lost(timedOut){
+    clearJoinTimers();if(NET.ws!==ws)return;
+    NET.ws=null;NET.state='offline';byId.clear();NET.others=[];
+    if(timedOut){NET.stats.joinTimeouts=(NET.stats.joinTimeouts||0)+1;ws.close()}
+    if(stopped)return;
+    const wait=Math.min(8000,1000*2**retry++);
+    status((timedOut?'เซิร์ฟเวอร์ยังไม่ตอบ':'หลุดการเชื่อมต่อ')+' · ลองใหม่ใน '+Math.round(wait/1000)+' วินาที',true);
+    retryTimer=setTimeout(connect,wait)
+  }
+  ws.onopen=()=>{if(NET.ws===ws){NET.stats.socketOpenMs=Math.round(performance.now()-start);ws.send(JSON.stringify({t:'hello',token}))}};
+  ws.onmessage=ev=>{if(NET.ws!==ws)return;let m;try{m=JSON.parse(ev.data)}catch(e){return}
+    if(m.t==='welcome'){clearJoinTimers();NET.stats.welcomeMs=Math.round(performance.now()-start);retry=0;NET.state='online';NET.cname=m.cname||'';NET.startZone=(m.state&&m.state.zone)||'';
       NET.admin=!!m.admin;NET.cls=m.cls||'นักดาบ';$('admb').hidden=!NET.admin;{let r=document.getElementById('acctinfo');if(!r){r=document.createElement('div');r.id='acctinfo';document.getElementById('menu').prepend(r)}r.innerHTML='บัญชี <code></code> · สิทธิ์: <b>'+(NET.admin?'แอดมิน':'ผู้เล่น')+'</b>';r.querySelector('code').textContent=m.name}HL.setLook(m.look);if(m.pickCls){csPick=null;csLook=null;openClassStart('start')}else closeClassStart();
       if(!NET.joined){const s=m.state;NET.auth=!!m.auth;HL.PS.lv=s.lv;HL.PS.exp=s.exp;HL.PS.job=s.job;HL.PS.jexp=s.jexp;HL.recalc();HL.PS.hp=s.hp??HL.PS.maxHp;HL.enterZone(s.zone,s.x,s.y);HL.player.dir=s.dir;NET.joined=true;HL.say('ยินดีต้อนรับ '+m.name)}
       else{NET.stats.reconnects++;HL.say('เชื่อมต่อใหม่แล้ว')}
@@ -2643,10 +2686,9 @@ function connect(){if(!token)return;stopped=false;NET.state='connecting';status(
     else if(m.t==='deny'&&m.k==='cls'){HL.say(m.r==='not-safe'?'เปลี่ยนอาชีพได้เฉพาะในหมู่บ้าน':'เปลี่ยนอาชีพไม่ได้ ('+m.r+')')}
     else if(m.t==='warp'){HL.enterZone(m.zone,m.x,m.y);lastSent='';HL.say('วาร์ปไป '+(HL.ZONES[m.zone]||{}).name)}
     else if(m.t==='fix'){NET.stats.fixes++;if(HL.Z.id!==m.zone)HL.enterZone(m.zone,m.x,m.y);else{HL.player.x=m.x;HL.player.y=m.y}lastSent=''}
-    else if(m.t==='err'){if(m.code==='auth'){token=null;store.set(null);stopped=true;$('net').hidden=false;$('neterr').textContent=m.msg}
-      else if(m.code==='replaced'){stopped=true;status(m.msg)}}};
-  ws.onclose=()=>{if(NET.ws!==ws)return;NET.state='offline';byId.clear();NET.others=[];if(stopped)return;
-    const wait=Math.min(8000,1000*2**retry++);status('หลุดการเชื่อมต่อ · ลองใหม่ใน '+Math.round(wait/1000)+' วินาที');setTimeout(connect,wait)}}
+    else if(m.t==='err'){if(m.code==='auth'){clearJoinTimers();token=null;store.set(null);stopped=true;NET.auth=false;NET.joined=false;status('กรุณาเข้าสู่ระบบใหม่');$('net').hidden=false;$('neterr').textContent=m.msg;ws.close()}
+      else if(m.code==='replaced'){clearJoinTimers();stopped=true;status(m.msg);ws.close()}}};
+  ws.onclose=()=>lost(false)}
 
 function sendMv(force){const ws=NET.ws;if(!ws||ws.readyState!==1||NET.state!=='online'||HL.PS.dead||HL.PS.dash)return;const p=HL.player,s=JSON.stringify({t:'mv',zone:HL.Z.id,x:Math.round(p.x*10)/10,y:Math.round(p.y*10)/10,dir:p.dir,moving:HL.moving});
   if(s!==lastSent||force){ws.send(s);lastSent=s;beat=1}}
@@ -2697,7 +2739,7 @@ function loop(n){const dt=Math.min(.1,(n-last)/1000);last=n;
   requestAnimationFrame(loop)}
 requestAnimationFrame(loop);
 
-hello().then(ok=>{if(!ok)return;NET.state='ready';token=store.get();if(token)connect();else if(SND.splash&&SND.splash.shown&&!SND.splash.gone)SND.splash.loginPending=true;else $('net').hidden=false});
+if(isWeb){token=store.get();if(token)connect();else probeLogin()}
 })();
 </script>
 <!--AUDIO_SPLASH_BEGIN-->
