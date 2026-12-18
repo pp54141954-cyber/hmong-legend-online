@@ -100,6 +100,17 @@ button:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
 #msg{background:rgba(18,22,18,.84);color:#f4efe2;bottom:calc(200px + env(safe-area-inset-bottom,0px))}
 #tgt{background:rgba(18,22,18,.74);color:#f4efe2}
 </style>
+<style>
+/* R85 Calm skill bar; keep R124 layout and MP indicators. */
+#skills{width:166px;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px}
+.sk{position:relative;box-sizing:border-box;width:auto;height:50px;min-width:0;padding:0;overflow:hidden;border-radius:12px;border:1.5px solid rgba(235,239,218,.82);background:linear-gradient(150deg,#e2e8da,#adc2b9);box-shadow:0 3px 8px rgba(15,34,33,.24),inset 0 1px rgba(255,255,255,.55);color:#f4f3e7;touch-action:none}
+.sk img{inset:3px;width:calc(100% - 6px);height:calc(100% - 6px);border-radius:9px}
+.sk small{left:2px;right:2px;bottom:2px;font-size:8px;line-height:1.2;max-height:20px;overflow:hidden;text-overflow:ellipsis;padding:1px 2px;border-radius:4px;color:#f0f3e9;background:rgba(34,57,57,.87);text-shadow:none}
+.sk .cdn{font-size:16px;color:#fff3d9;text-shadow:0 1px 3px #000}
+.sk.lock{opacity:.56}
+.sk.cd{background:linear-gradient(150deg,#a6b8b0,#839d94);color:#fff}
+.sk.ready{border-color:#ead9aa}
+</style>
 </head>
 <body>
 <div id="app">
@@ -1009,12 +1020,50 @@ function updShots(dt){for(let i=shots.length-1;i>=0;i--){const s=shots[i],d=s.sk
 /* ---------- อินพุต ---------- */
 const keys={};
 const cv=document.getElementById('c'),ctx=cv.getContext('2d');let joy=null;
-/* จอย V2-R23: ฐานคงที่มุมซ้ายล่าง (แตะครึ่งซ้ายของจอที่ไหนก็ได้ จอยย้ายไปใต้นิ้ว), เดิน 8 ทิศแบบอนาล็อก */
-const JOY={r:52,dead:8};const joyHome=()=>({x:Math.max(86,cw*.17),y:ch-Math.max(130,ch*.16)});
-cv.addEventListener('pointerdown',e=>{if(joy)return;if(e.clientX>cw*.55)return;const h=joyHome(),near=Math.hypot(e.clientX-h.x,e.clientY-h.y)<JOY.r*1.6;
-  joy={ox:near?h.x:e.clientX,oy:near?h.y:e.clientY,x:e.clientX,y:e.clientY,id:e.pointerId};cv.setPointerCapture(e.pointerId)});
-cv.addEventListener('pointermove',e=>{if(joy&&e.pointerId===joy.id){joy.x=e.clientX;joy.y=e.clientY}});
-['pointerup','pointercancel'].forEach(n=>cv.addEventListener(n,e=>{if(joy&&e.pointerId===joy.id)joy=null}));cv.addEventListener('contextmenu',e=>e.preventDefault());
+/* R85: the joystick starts wherever a finger lands in the left half. */
+const JOY={r:52,dead:8,zone:.50};
+const r85Point=e=>{const r=cv.getBoundingClientRect();return{x:e.clientX-r.left,y:e.clientY-r.top,w:r.width,h:r.height}};
+let r85Tap=null;
+cv.style.touchAction='none';
+function r85Release(holder){
+  if(holder&&cv.hasPointerCapture(holder.id))cv.releasePointerCapture(holder.id);
+}
+function r85TapWorld(p){
+  if(!CAM.vw||!p.w||!p.h||PS.dead)return;
+  const x=CAM.cx+p.x*CAM.vw/p.w,y=CAM.cy+p.y*CAM.vh/p.h;
+  if(x<0||y<0||x>=W||y>=H||boxBlocked(x,y)){say('ตรงนี้เดินไม่ได้');return}
+  if(walkTo(x,y)!=='ok'){say('ไม่พบเส้นทาง');return}
+  if(AUTO.on)setAuto(false);
+  const [mx,my]=WALK.path[WALK.path.length-1];
+  WALK.r85Marker={x:mx,y:my};
+}
+cv.addEventListener('pointerdown',e=>{
+  if(e.pointerType==='mouse'&&e.button!==0)return;
+  const p=r85Point(e),left=p.x<=p.w*JOY.zone;
+  if(p.x<0||p.x>p.w||p.y<0||p.y>p.h||(left?joy:r85Tap))return;
+  try{cv.setPointerCapture(e.pointerId)}catch{return}
+  const hold={id:e.pointerId,ox:p.x,oy:p.y,x:p.x,y:p.y,point:p,start:performance.now(),dragged:false};
+  if(left)joy=hold;else r85Tap=hold;
+  e.preventDefault();
+});
+cv.addEventListener('pointermove',e=>{
+  const hold=joy?.id===e.pointerId?joy:r85Tap?.id===e.pointerId?r85Tap:null;
+  if(!hold)return;
+  const p=r85Point(e);
+  hold.x=p.x;hold.y=p.y;
+  if(Math.hypot(p.x-hold.ox,p.y-hold.oy)>JOY.dead)hold.dragged=true;
+});
+for(const type of ['pointerup','pointercancel','lostpointercapture'])cv.addEventListener(type,e=>{
+  let hold;
+  if(joy?.id===e.pointerId){hold=joy;joy=null}
+  else if(r85Tap?.id===e.pointerId){hold=r85Tap;r85Tap=null}
+  if(!hold)return;
+  r85Release(hold);
+  const p=r85Point(e);
+  if(type==='pointerup'&&!joy&&!hold.dragged&&Math.hypot(p.x-hold.ox,p.y-hold.oy)<=JOY.dead
+    && performance.now()-hold.start<650)r85TapWorld(hold.point);
+});
+cv.addEventListener('contextmenu',e=>e.preventDefault());
 /* แชท (V2-R92): ฟองคำพูดเหนือหัวคนพูด (ช่องโซน) 4 วินาที — ข้อความเป็นตัวอักษรล้วน */
 function drawBubbles(){const B=HLNET.bubbles,now=performance.now();for(const[id,b]of B){if(now>b.until){B.delete(id);continue}
   const o=id===HLNET.id?player:HLNET.others.find(q=>q.id===id);if(!o||(o===player&&PS.dead))continue;
@@ -1023,7 +1072,14 @@ function drawBubbles(){const B=HLNET.bubbles,now=performance.now();for(const[id,
   ctx.globalAlpha=Math.min(1,(b.until-now)/400);ctx.fillStyle='rgba(255,255,255,.93)';ctx.strokeStyle='rgba(0,0,0,.45)';ctx.lineWidth=1;ctx.beginPath();ctx.roundRect?ctx.roundRect(x,y,w,h,6):ctx.rect(x,y,w,h);ctx.fill();ctx.stroke();
   ctx.beginPath();ctx.moveTo(o.x-4,y+h);ctx.lineTo(o.x+4,y+h);ctx.lineTo(o.x,y+h+5);ctx.closePath();ctx.fill();
   ctx.fillStyle='#1b1b1b';ctx.textAlign='center';ctx.textBaseline='top';lines.forEach((l,i)=>ctx.fillText(l,o.x,y+4+i*13));ctx.restore()}}
-function clearInput(){for(const k in keys)keys[k]=0;atkHeld=false;joy=null}
+function clearInput(){
+  for(const k in keys)keys[k]=0;
+  const j=joy,p=r85Tap;joy=r85Tap=null;r85Release(j);r85Release(p);
+  atkKeyHeld=false;releaseR85Attack();r85HeldSkills.clear();
+  if(WALK?.r85Marker)WALK=null;
+}
+addEventListener('blur',clearInput);
+document.addEventListener('visibilitychange',()=>{if(document.hidden)clearInput()});
 function inputDir(){let dx=(keys.arrowright||keys.d?1:0)-(keys.arrowleft||keys.a?1:0),dy=(keys.arrowdown||keys.s?1:0)-(keys.arrowup||keys.w?1:0);
   if(!dx&&!dy&&joy){const jx=joy.x-joy.ox,jy=joy.y-joy.oy,d=Math.hypot(jx,jy);if(d>JOY.dead){const m=Math.min(1,(d-JOY.dead)/(JOY.r-JOY.dead)*1.4);dx=jx/d*m;dy=jy/d*m}}
   const L=Math.hypot(dx,dy);if(L>1){dx/=L;dy/=L}return[dx,dy]}
@@ -1033,15 +1089,26 @@ $('free').onclick=()=>{freeMode=!freeMode;$('free').setAttribute('aria-pressed',
 $('zi').onclick=()=>{fitAll=false;bza.setAttribute('aria-pressed',false);zoomMul=Math.min(4,zoomMul*1.25)};
 $('zo').onclick=()=>{fitAll=false;bza.setAttribute('aria-pressed',false);zoomMul=Math.max(.2,zoomMul/1.25)};
 bza.onclick=()=>{fitAll=!fitAll;bza.setAttribute('aria-pressed',fitAll)};
-let atkHeld=false;
-$('atk').addEventListener('pointerdown',e=>{e.preventDefault();atkHeld=true;attack()});
+let atkKeyHeld=false,r85Attack=null;
+const r85AttackButton=$('atk');
+function releaseR85Attack(id){
+  if(r85Attack===null||(id!==undefined&&id!==r85Attack))return;
+  const pointer=r85Attack;r85Attack=null;
+  if(r85AttackButton.hasPointerCapture(pointer))r85AttackButton.releasePointerCapture(pointer);
+}
+r85AttackButton.addEventListener('pointerdown',e=>{
+  if(r85Attack!==null||(e.pointerType==='mouse'&&e.button!==0))return;
+  e.preventDefault();
+  try{r85AttackButton.setPointerCapture(e.pointerId)}catch{return}
+  r85Attack=e.pointerId;attack();
+});
 $('dash').addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();dash()});
 {let dcLast='';const dcEl=$('dash');setInterval(()=>{const c=PS.dashCd>0?(PS.dashCd).toFixed(1):'';if(c!==dcLast){dcLast=c;if(c)dcEl.dataset.cd=c;else delete dcEl.dataset.cd}},100)}
-['pointerup','pointercancel','pointerleave'].forEach(n=>$('atk').addEventListener(n,()=>{atkHeld=false}));
+for(const type of ['pointerup','pointercancel','lostpointercapture'])r85AttackButton.addEventListener(type,e=>releaseR85Attack(e.pointerId));
 addEventListener('keydown',e=>{if(e.key==='Enter'&&window.HLCHAT&&HLCHAT.open()){e.preventDefault();return}const k=e.key.toLowerCase();keys[k]=1;if(e.key.startsWith('Arrow'))e.preventDefault();
   if(e.key==='+'||e.key==='=')zoomMul=Math.min(4,zoomMul*1.25);if(e.key==='-')zoomMul=Math.max(.2,zoomMul/1.25);
-  if((e.key==='Shift'||k==='k')&&!e.repeat){dash();e.preventDefault()}if(e.key===' '||k==='j'){atkHeld=true;e.preventDefault()}const n=+e.key;if(n>=1&&n<=9){const r=useSkill(n);if(r==='nomp')say('MP ไม่พอ');if(r==='locked')say(PS.job<CFG.skills[n-1].job?CFG.skills[n-1].name+' ปลดล็อกที่ Job '+CFG.skills[n-1].job:CFG.skills[n-1].name+' ต้องอัปสกิลก่อน (📜)')}});
-addEventListener('keyup',e=>{keys[e.key.toLowerCase()]=0;if(e.key===' '||e.key.toLowerCase()==='j')atkHeld=false});
+  if((e.key==='Shift'||k==='k')&&!e.repeat){dash();e.preventDefault()}if(e.key===' '||k==='j'){atkKeyHeld=true;e.preventDefault()}const n=+e.key;if(n>=1&&n<=9){const r=useSkill(n);if(r==='nomp')say('MP ไม่พอ');if(r==='locked')say(PS.job<CFG.skills[n-1].job?CFG.skills[n-1].name+' ปลดล็อกที่ Job '+CFG.skills[n-1].job:CFG.skills[n-1].name+' ต้องอัปสกิลก่อน (📜)')}});
+addEventListener('keyup',e=>{keys[e.key.toLowerCase()]=0;if(e.key===' '||e.key.toLowerCase()==='j')atkKeyHeld=false});
 let dpr=1,cw=0,ch=0;function fit(){dpr=window.devicePixelRatio||1;cw=cv.clientWidth;ch=cv.clientHeight;cv.width=cw*dpr;cv.height=ch*dpr}addEventListener('resize',fit);fit();
 
 function step(dx,dy,dt,auto){const px0=player.x,py0=player.y,sp=CFG.player.speed*(netOn()?1+(HLNET.bon.spd||0):1)*dt;
@@ -1624,11 +1691,27 @@ function draw(){
   {const oc=!window.HL_OCC_OFF&&MAP_OCC[Z.id],oi=oc&&occImg(Z.id);if(oi&&oi.complete&&oi.naturalWidth)for(const q of oc.p)if(q[0]<cx+vw&&q[0]+q[2]>cx&&q[1]<cy+vh&&q[1]+q[3]>cy)list.push({b:q[4],oc:q,oi})}list.sort((a,b)=>a.b-b.b);
   for(const it of list){if(it.p)drawPlayer();else if(it.m)drawMon(it.m);else if(it.o)drawOther(it.o);else if(it.n)drawNpc(it.n);else if(it.oc)drawOcc(it.oc,it.oi);else drawObj(it.ob,tNow)}
   if(window.HLNET&&HLNET.bubbles&&HLNET.bubbles.size)drawBubbles();drawFx();
+  /* R85 approved display: subtle small destination circle, no navigation guide line.
+     Actual movement uses the existing R124 map pathfinder. */
+  if(WALK?.r85Marker&&!PS.dead){
+    ctx.save();
+    const p=WALK.r85Marker, bob=1.2*Math.sin(tNow*5);
+    const px=p.x,py=p.y+bob;
+    ctx.shadowColor='rgba(245,199,104,.18)';ctx.shadowBlur=3;
+    ctx.beginPath();ctx.arc(px,py,6,0,Math.PI*2);
+    ctx.fillStyle='rgba(255,225,140,.16)';ctx.fill();
+    ctx.shadowBlur=0;
+    ctx.beginPath();ctx.arc(px,py,4.5,0,Math.PI*2);
+    ctx.strokeStyle='rgba(255,225,140,.82)';ctx.lineWidth=1.6;ctx.stroke();
+    ctx.beginPath();ctx.arc(px,py,1.6,0,Math.PI*2);
+    ctx.fillStyle='rgba(255,225,140,.90)';ctx.fill();
+    ctx.restore();
+  }
   if(debug){for(let y=sy0;y<sy1;y++)for(let x=sx0;x<sx1;x++)if(tileBlocked(x,y)){ctx.fillStyle='rgba(255,40,40,.35)';ctx.fillRect(x*T,y*T,T,T)}
     ctx.strokeStyle='rgba(255,255,255,.9)';ctx.lineWidth=1;ctx.strokeRect(player.x-HW,player.y-HH,HW*2,HH*2)}
   ctx.setTransform(dpr,0,0,dpr,0,0);
   if(WT.night){ctx.fillStyle=WT.blood?'rgba(120,10,20,.30)':'rgba(10,20,70,.34)';ctx.fillRect(0,0,cw,ch)}
-  {const h=joy?{x:joy.ox,y:joy.oy}:joyHome(),R=JOY.r;let kx=0,ky=0;if(joy){const jx=joy.x-joy.ox,jy=joy.y-joy.oy,d=Math.hypot(jx,jy)||1,c=Math.min(d,R);kx=jx/d*c;ky=jy/d*c}
+  if(joy){const h={x:joy.ox,y:joy.oy},R=JOY.r;let kx=0,ky=0;if(joy){const jx=joy.x-joy.ox,jy=joy.y-joy.oy,d=Math.hypot(jx,jy)||1,c=Math.min(d,R);kx=jx/d*c;ky=jy/d*c}
     ctx.globalAlpha=joy?.9:.55;ctx.fillStyle='rgba(18,22,18,.45)';ctx.beginPath();ctx.arc(h.x,h.y,R,0,7);ctx.fill();ctx.strokeStyle='rgba(255,255,255,.75)';ctx.lineWidth=2.5;ctx.stroke();
     ctx.fillStyle='rgba(255,207,138,.9)';ctx.beginPath();ctx.arc(h.x+kx,h.y+ky,22,0,7);ctx.fill();ctx.strokeStyle='rgba(0,0,0,.35)';ctx.lineWidth=2;ctx.stroke();ctx.globalAlpha=1}
 }
@@ -1639,9 +1722,23 @@ let SLOTS=(()=>{try{const v=JSON.parse(localStorage.getItem('hl_slots'));if(Arra
 const saveSlots=()=>{try{localStorage.setItem('hl_slots',JSON.stringify(SLOTS))}catch(e){}};
 function setSlot(k,i){const j=SLOTS.indexOf(i);if(j>=0&&j!==k)SLOTS[j]=SLOTS[k];SLOTS[k]=i;saveSlots();buildSkills()}
 const skIcon=i=>'icons/sk_'+i+'.png';
-function buildSkills(){skEl.innerHTML='';for(let s=0;s<6;s++){const i=SLOTS[s],sk=CFG.skills[i-1],b=document.createElement('button');b.className='sk';
+const r85HeldSkills=new Map();
+function r85SkillTick(){
+  for(const [id,h] of r85HeldSkills){
+    if(!h.button.isConnected){r85HeldSkills.delete(id);continue}
+    if(PS.cast||PS.dash||(PS.cd[h.i]||0)>0||tNow-h.last<.15)continue;
+    h.last=tNow;useSkill(h.i);
+  }
+}
+function buildSkills(){r85HeldSkills.clear();skEl.innerHTML='';for(let s=0;s<6;s++){const i=SLOTS[s],sk=CFG.skills[i-1],b=document.createElement('button');b.className='sk';
   if(!sk){b.disabled=true;b.style.visibility='hidden';skEl.appendChild(b);continue}b.dataset.i=i;b.setAttribute('aria-label',skName(i));b.addEventListener('animationend',()=>b.classList.remove('ready'));b.innerHTML='<img alt="" draggable="false"><i class="cdn"></i><i class="mpc"></i><small></small>';b.querySelector('img').src=skIcon(i);b.querySelector('small').textContent=skName(i);
-  b.addEventListener('pointerdown',e=>{e.preventDefault();const r=useSkill(i);if(r==='nomp')say('MP ไม่พอ');if(r==='locked')say(PS.job<sk.job?skName(i)+' ปลดล็อกที่ Job '+sk.job:sk.name+' ต้องอัปสกิลก่อน (📜)')});skEl.appendChild(b)}hudT=0}
+  b.addEventListener('pointerdown',e=>{if((e.pointerType==='mouse'&&e.button!==0)||r85HeldSkills.has(e.pointerId))return;
+    e.preventDefault();try{b.setPointerCapture(e.pointerId)}catch{return}
+    r85HeldSkills.set(e.pointerId,{i,button:b,last:tNow});const r=useSkill(i);if(r==='nomp')say('MP ไม่พอ');if(r==='locked')say(PS.job<sk.job?skName(i)+' ปลดล็อกที่ Job '+sk.job:sk.name+' ต้องอัปสกิลก่อน (📜)')});
+    for(const type of ['pointerup','pointercancel','lostpointercapture'])b.addEventListener(type,e=>{
+      if(r85HeldSkills.get(e.pointerId)?.button===b)r85HeldSkills.delete(e.pointerId);
+      if(type!=='lostpointercapture'&&b.hasPointerCapture(e.pointerId))b.releasePointerCapture(e.pointerId);
+    });skEl.appendChild(b)}hudT=0}
 buildSkills();
 /* ปุ่ม AUTO (V2-R23) แทนปุ่มสลับชุด */
 $('ask').onclick=()=>openAutoCfg();queueMicrotask(()=>setAutoSk(AUTOSK.on));
@@ -1772,8 +1869,8 @@ let wtT=0;function update(dt){if(window.HL_PAUSE)dt=0; /* HL_PAUSE: ใช้ใ
     if(prev.name!==WT.name)say(WT.blood?'🩸 คืนพระจันทร์สีเลือด! มอนสเตอร์ดุร้ายขึ้น EXP ×'+CFG.time.blood.exp:WT.night?'🌙 เข้าสู่กลางคืน มอนสเตอร์แรงขึ้น':'☀️ เช้าแล้ว');
     if(!netOn())for(const m of mons)gateBoss(m,WT)}
   updDash(dt);for(const k in PS.cd)PS.cd[k]=Math.max(0,PS.cd[k]-dt);if(!netOn())updMpLocal(dt);PS.hurt=Math.max(0,PS.hurt-dt);PS.buffT=Math.max(0,PS.buffT-dt);PS.guardT=Math.max(0,PS.guardT-dt);
-  if(PS.dead){moving=false;PS.deadT-=dt;if(PS.deadT<=0&&!netOn())respawn()}
-  else{updCast(dt);autoSkill(dt);let[dx,dy]=PS.cast||PS.dash?[0,0]:inputDir(),au=false;if((dx||dy)&&WALK)WALK=null; /* V2-R98: ขยับเองเมื่อไร ยกเลิกการเดินไปจุดที่เลือก */if(!dx&&!dy&&!PS.cast&&!PS.dash){const w=walkStep(dt);if(w){dx=w[0];dy=w[1]; /* ผู้เล่นเลือกเอง: เข้าทางออกได้ (au=false) */}else{const a=autoStep(dt);if(a){dx=a[0];dy=a[1];au=true}}}const mv=!!(dx||dy);if(mv!==moving)anim=0;moving=mv;if(mv)step(dx,dy,dt,au);if(atkHeld)attack();
+  if(PS.dead){r85HeldSkills.clear();WALK=null;moving=false;PS.deadT-=dt;if(PS.deadT<=0&&!netOn())respawn()}
+  else{updCast(dt);r85SkillTick();autoSkill(dt);let[dx,dy]=PS.cast||PS.dash?[0,0]:inputDir(),au=false;if((dx||dy)&&WALK)WALK=null; /* V2-R98: ขยับเองเมื่อไร ยกเลิกการเดินไปจุดที่เลือก */if(!dx&&!dy&&!PS.cast&&!PS.dash){const w=walkStep(dt);if(w){dx=w[0];dy=w[1]; /* ผู้เล่นเลือกเอง: เข้าทางออกได้ (au=false) */}else{const a=autoStep(dt);if(a){dx=a[0];dy=a[1];au=true}}}const mv=!!(dx||dy);if(mv!==moving)anim=0;moving=mv;if(mv)step(dx,dy,dt,au);if(atkKeyHeld||r85Attack!==null)attack();
     if(!netOn()&&inSafe(player.x,player.y)&&PS.hp<PS.maxHp)PS.hp=Math.min(PS.maxHp,PS.hp+CFG.player.regenSafe*dt)}
   anim+=dt;
   for(let i=pending.length-1;i>=0;i--){pending[i].t-=dt;if(pending[i].t<=0){const p=pending[i];pending.splice(i,1);p.f()}}
