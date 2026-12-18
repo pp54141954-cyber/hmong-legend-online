@@ -1,0 +1,47 @@
+name: FIGHTER R124 isolated staging (no deploy)
+on:
+  push:
+    branches: [staging/fighter-r124-cast19-20261218]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  fighter-r124-stage:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Check syntax, artwork, and original server simulation
+        run: |
+          node --check server/server.js
+          node --check tools/fighter-r124-stage-runtime-test.js
+          node --check tools/fighter-r124-stage-e2e.js
+          node --check game/fighter-cast19-game-hook.js
+          echo "414161a85092355712e6ad1b3522c0497bbce950bfa16431055c92bfde3bff1e  game/sprites/fighter_cast19_user.webp" | sha256sum --check
+          node tools/fighter-r124-stage-runtime-test.js
+      - name: Install backend dependencies
+        run: npm ci --prefix server --no-audit --no-fund
+      - name: Install Playwright mobile emulators
+        run: |
+          npm install --no-save --no-package-lock --prefix /tmp/hl-stage-playwright playwright@1.56.1
+          node /tmp/hl-stage-playwright/node_modules/playwright/cli.js install --with-deps chromium webkit
+          echo "NODE_PATH=/tmp/hl-stage-playwright/node_modules" >> "$GITHUB_ENV"
+      - name: Chromium Pixel 7 - real HUD, Cast19, MP
+        env:
+          CAST19_BROWSER: chromium
+        run: node tools/fighter-r124-stage-e2e.js
+      - name: WebKit iPhone 13 - real HUD, Cast19, MP
+        if: ${{ always() }}
+        env:
+          CAST19_BROWSER: webkit
+        run: node tools/fighter-r124-stage-e2e.js
+      - name: Save visual evidence
+        if: ${{ always() }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: fighter-r124-staging-mobile-emulator-evidence
+          path: tools/test-artifacts/fighter-r124-*.png
+          if-no-files-found: ignore
