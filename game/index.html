@@ -149,7 +149,30 @@ const OCC_FADE=new Map();
 function drawOcc(q,im){const h=CHc*SCALE,behind=!PS.dead&&player.y<q[4]&&player.x+20>q[0]&&player.x-20<q[0]+q[2]&&player.y>q[1]&&player.y-h<q[1]+q[3];
   const now=performance.now(),st=OCC_FADE.get(q)||{a:1,t:now},dt=Math.min(.1,(now-st.t)/1000);st.t=now;st.a=Math.max(0,Math.min(1,st.a+(behind?-1:1)*dt/.15));OCC_FADE.set(q,st);
   if(st.a<=0)return;if(st.a<1){ctx.save();ctx.globalAlpha=st.a}ctx.drawImage(im,q[0],q[1],q[2],q[3],q[0],q[1],q[2],q[3]);if(st.a<1)ctx.restore()}
-const MAP_IMG={};const mapImg=id=>{if(!MAP_ART[id])return null;if(!MAP_IMG[id]){const im=new Image();im.decoding='async';im.onerror=()=>{im.failed=true};im.src=MAP_ART[id];MAP_IMG[id]=im}return MAP_IMG[id]};
+/* Keep the tile fallback usable while the current picture recovers. Neighbour
+   preloads never retry in the background. All attempts are local to this page. */
+const MAP_IMG=Object.create(null),MAP_RETRY_DELAYS=[1000,2400],MAP_TIMEOUT=25000;
+const mapCanRetry=s=>s.attempts<=MAP_RETRY_DELAYS.length;
+function mapStart(id,s){
+  const im=new Image();im.decoding='async';s.img=im;s.status='loading';s.attempts++;
+  const finish=ok=>{
+    if(s.img!==im||s.status!=='loading')return;
+    clearTimeout(timer);im.onload=im.onerror=null;
+    s.status=ok?'ready':'failed';
+    if(!ok){im.failed=true;s.retryAt=Date.now()+(MAP_RETRY_DELAYS[s.attempts-1]||0);im.removeAttribute('src')}
+  };
+  const timer=setTimeout(()=>finish(false),MAP_TIMEOUT);
+  im.onload=()=>finish(im.naturalWidth>0);im.onerror=()=>finish(false);
+  const base=MAP_ART[id];
+  im.src=s.attempts===1&&!s.manual?base:base+(base.includes('?')?'&':'?')+'mapRetry='+Date.now();
+}
+function mapImg(id,active=false){
+  if(!Object.hasOwn(MAP_ART,id))return null;
+  let s=MAP_IMG[id];
+  if(!s){s=MAP_IMG[id]={attempts:0,status:'idle',retryAt:0,manual:false};mapStart(id,s)}
+  else if(active&&!document.hidden&&s.status==='failed'&&mapCanRetry(s)&&Date.now()>=s.retryAt)mapStart(id,s);
+  return s.img;
+}
 const preloadNear=id=>{const D=ZONES[id];if(!D)return;mapImg(D.painted||'');for(const e of D.exits||[]){const N=ZONES[e.to];if(N&&N.painted)mapImg(N.painted)}};
 const GRASS=[['#4f8a36','#56933b','#5c9a40'],['#5f9c3e','#66a443','#6dac48'],['#74b04a','#7cb84f','#83bf55']];
 
@@ -1030,6 +1053,7 @@ function r85Release(holder){
 }
 function r85TapWorld(p){
   if(!CAM.vw||!p.w||!p.h||PS.dead)return;
+  WALK=null; // an invalid scene tap must not leave an older route running
   const x=CAM.cx+p.x*CAM.vw/p.w,y=CAM.cy+p.y*CAM.vh/p.h;
   if(x<0||y<0||x>=W||y>=H||boxBlocked(x,y)){say('ตรงนี้เดินไม่ได้');return}
   if(walkTo(x,y)!=='ok'){say('ไม่พบเส้นทาง');return}
@@ -1649,17 +1673,32 @@ function drawMinimap(){if(!Z)return;const r=mmEl.getBoundingClientRect();if(!r.w
    แตะทางออก → เดินไปทางออก (ย้ายโซนตามปกติ) · ขยับจอย/กดปุ่มเดินเมื่อไร ยกเลิกทันที ---------- */
 let WALK=null;
 const fmEl=document.createElement('div');fmEl.id='fmap';fmEl.hidden=true;fmEl.setAttribute('role','dialog');fmEl.setAttribute('aria-label','แผนที่โซน');
-fmEl.innerHTML='<div class="fmh"><b class="fmn"></b><button class="x" aria-label="ปิดแผนที่">×</button></div><canvas aria-label="แผนที่ แตะเพื่อเดินไป"></canvas><div class="fml"><span><i style="background:#ffe14a"></i>เรา</span><span><i style="background:#7dff8a"></i>ปาร์ตี้</span><span><i style="background:#fff"></i>ผู้เล่น</span><span><i style="background:#ff4d4d"></i>มอนสเตอร์</span><span><i style="background:#ff2a2a;outline:1px solid #fff"></i>บอส</span><span><i style="background:#6fd3ff"></i>NPC</span><span><i style="border:2px solid #ffd84a;background:none"></i>ทางออก</span></div><div class="fmt">แตะตำแหน่งบนแผนที่เพื่อเดินไป</div>';
+fmEl.innerHTML='<div class="fmh"><b class="fmn"></b><button class="x" aria-label="ปิดแผนที่">×</button></div><canvas aria-label="แผนที่ แตะเพื่อเดินไป"></canvas><div class="fml"><span><i style="background:#ffe14a"></i>เรา</span><span><i style="background:#7dff8a"></i>ปาร์ตี้</span><span><i style="background:#fff"></i>ผู้เล่น</span><span><i style="background:#ff4d4d"></i>มอนสเตอร์</span><span><i style="background:#ff2a2a;outline:1px solid #fff"></i>บอส</span><span><i style="background:#6fd3ff"></i>NPC</span><span><i style="border:2px solid #ffd84a;background:none"></i>ทางออก</span></div><div class="fmt" role="status">แตะตำแหน่งบนแผนที่เพื่อเดินไป</div><div class="fmload" hidden><span role="status"></span> <button type="button" class="fmretry" hidden>โหลดภาพแผนที่ใหม่</button></div>';
 document.body.appendChild(fmEl);
-{const st=document.createElement('style');st.textContent='#fmap{position:absolute;inset:0;z-index:30;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;padding:12px;background:rgba(6,10,8,.88)}#fmap[hidden]{display:none}#fmap .fmh{width:min(96vw,150vh - 200px);display:flex;justify-content:space-between;align-items:center;color:#fff;font-size:16px}#fmap .x{width:40px;height:36px;border-radius:10px;font-size:20px;background:#ffffff18;color:#fff;border:1px solid #ffffff40}#fmap canvas{flex:none;border-radius:12px;border:2px solid #ffffffaa;touch-action:none}#fmap .fml{display:flex;flex-wrap:wrap;justify-content:center;gap:4px 12px;color:#e8e2d4;font-size:12px}#fmap .fml i{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:4px;vertical-align:middle}#fmap .fmt{color:#9fb3a8;font-size:12px}';document.head.appendChild(st)}
-const fmCv=fmEl.querySelector('canvas');
-function drawFullMap(){{const cw=Math.floor(Math.min(innerWidth-24,(innerHeight-170)*1.5));fmCv.style.width=cw+'px';fmCv.style.height=Math.floor(cw/1.5)+'px';fmEl.querySelector('.fmh').style.width=cw+'px'} /* ขนาดคงที่ 3:2 (CSS aspect-ratio บนแคนวาสถูกยืดในจอแนวตั้ง) */const r=fmCv.getBoundingClientRect();if(!r.width)return;const dp=window.devicePixelRatio||1,w=Math.round(r.width*dp),h=Math.round(r.height*dp);if(fmCv.width!==w||fmCv.height!==h){fmCv.width=w;fmCv.height=h}drawZoneMap(fmCv.getContext('2d'),w,h,dp,'');fmEl.querySelector('.fmn').textContent='🗺 '+Z.D.name}
-function fullMapOpen(){fmEl.hidden=false;clearInput();drawFullMap()}
+{const st=document.createElement('style');st.textContent='#fmap{position:absolute;inset:0;z-index:30;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;padding:12px;background:rgba(6,10,8,.88)}#fmap[hidden]{display:none}#fmap .fmh{width:min(96vw,150vh - 200px);display:flex;justify-content:space-between;align-items:center;color:#fff;font-size:16px}#fmap .x{width:40px;height:36px;border-radius:10px;font-size:20px;background:#ffffff18;color:#fff;border:1px solid #ffffff40}#fmap canvas{flex:none;border-radius:12px;border:2px solid #ffffffaa;touch-action:none}#fmap .fml{display:flex;flex-wrap:wrap;justify-content:center;gap:4px 12px;color:#e8e2d4;font-size:12px}#fmap .fml i{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:4px;vertical-align:middle}#fmap .fmt,#fmap .fmload{color:#c6d9cd;font-size:11px;text-align:center}#fmap .fmretry{min-height:32px;padding:4px 8px;border:1px solid #ffffff66;border-radius:8px;background:#284743;color:#fff}';document.head.appendChild(st)}
+const fmCv=fmEl.querySelector('canvas'),fmHint=fmEl.querySelector('.fmt');
+const fmLoad=fmEl.querySelector('.fmload'),fmLoadText=fmLoad.querySelector('span'),fmRetry=fmLoad.querySelector('button');
+const FM_HINT='แตะตำแหน่งบนแผนที่เพื่อเดินไป';
+function updateFullMapLoad(){
+  const s=MAP_IMG[Z.D.painted];
+  fmLoad.hidden=!s||s.status==='ready';
+  const failed=s?.status==='failed'&&!mapCanRetry(s);
+  fmRetry.hidden=!failed;
+  const msg=failed?'ใช้แผนที่สำรอง · ภาพโซนโหลดไม่สำเร็จ':'ใช้แผนที่สำรอง · กำลังโหลดภาพโซน';
+  if(!fmLoad.hidden&&fmLoadText.textContent!==msg)fmLoadText.textContent=msg;
+}
+fmRetry.onclick=()=>{
+  const id=Z.D.painted,s=MAP_IMG[id];
+  if(!s||s.status!=='failed'||mapCanRetry(s))return;
+  s.attempts=0;s.manual=true;mapStart(id,s);updateFullMapLoad();
+};
+function drawFullMap(){{const cw=Math.floor(Math.min(innerWidth-24,(innerHeight-170)*1.5));fmCv.style.width=cw+'px';fmCv.style.height=Math.floor(cw/1.5)+'px';fmEl.querySelector('.fmh').style.width=cw+'px'} /* ขนาดคงที่ 3:2 (CSS aspect-ratio บนแคนวาสถูกยืดในจอแนวตั้ง) */const r=fmCv.getBoundingClientRect();if(!r.width)return;const dp=window.devicePixelRatio||1,w=Math.round(r.width*dp),h=Math.round(r.height*dp);if(fmCv.width!==w||fmCv.height!==h){fmCv.width=w;fmCv.height=h}drawZoneMap(fmCv.getContext('2d'),w,h,dp,'');fmEl.querySelector('.fmn').textContent='🗺 '+Z.D.name;updateFullMapLoad()}
+function fullMapOpen(){fmHint.textContent=FM_HINT;fmEl.hidden=false;clearInput();drawFullMap()}
 function fullMapClose(){fmEl.hidden=true}
 fmEl.querySelector('.x').onclick=fullMapClose;
 fmEl.addEventListener('pointerdown',e=>{if(e.target===fmEl)fullMapClose()});
 fmCv.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();const r=fmCv.getBoundingClientRect();const r2=walkTo((e.clientX-r.left)/r.width*W,(e.clientY-r.top)/r.height*H);
-  if(r2==='ok'){fullMapClose();say('กำลังเดินไปจุดที่เลือก · ขยับจอยเพื่อยกเลิก')}else say(r2==='blocked'?'ไปตรงนั้นไม่ได้':r2==='dead'?'ตอนนี้เดินไม่ได้':'ไม่พบเส้นทาง')});
+  if(r2==='ok'){fullMapClose();say('กำลังเดินไปจุดที่เลือก · ขยับจอยเพื่อยกเลิก')}else{fmHint.textContent=r2==='blocked'?'ไปตรงนั้นไม่ได้ · เลือกจุดใหม่':r2==='dead'?'ตอนนี้เดินไม่ได้':'ไม่พบเส้นทาง · เลือกจุดใหม่'}});
 /* หาเส้นทางบนตารางช่อง (BFS 8 ทิศ ไม่ตัดมุม) แล้วลดจุดเลี้ยวที่เดินตรงได้ */
 const cellOk=(x,y)=>x>=0&&y>=0&&x<COLS&&y<ROWS&&!boxBlocked(x*T+T/2,y*T+T/2);
 /* เส้นตรงที่ตัดมุมได้ต้องห่างสิ่งกีดขวาง ≥ 6 px — เซิร์ฟเวอร์ตรวจเส้นตรงระหว่างตำแหน่งที่ได้รับ (บางข้อความถูกจำกัดอัตรา) ถ้าเฉียดมุมจะถูกดึงกลับ */
@@ -1667,7 +1706,7 @@ function lineClear(ax,ay,bx,by){const n=Math.ceil(Math.hypot(bx-ax,by-ay)/6),M=6
 function findPath(sx,sy,gx,gy){const key=(x,y)=>y*COLS+x,prev=new Map([[key(sx,sy),-1]]),q=[[sx,sy]];let h=0;
   while(h<q.length){const[x,y]=q[h++];if(x===gx&&y===gy)break;for(const[dx,dy]of[[1,0],[-1,0],[0,1],[0,-1],[1,1],[1,-1],[-1,1],[-1,-1]]){const nx=x+dx,ny=y+dy,k=key(nx,ny);if(prev.has(k)||!cellOk(nx,ny))continue;if(dx&&dy&&(!cellOk(x+dx,y)||!cellOk(x,y+dy)))continue;prev.set(k,key(x,y));q.push([nx,ny])}}
   if(!prev.has(key(gx,gy)))return null;const cells=[];for(let k=key(gx,gy);k!==-1;k=prev.get(k))cells.unshift([(k%COLS)*T+T/2,Math.floor(k/COLS)*T+T/2]);return cells}
-function walkTo(wx,wy){if(PS.dead)return'dead';let gx=Math.floor(wx/T),gy=Math.floor(wy/T);
+function walkTo(wx,wy){WALK=null;if(PS.dead)return'dead';let gx=Math.floor(wx/T),gy=Math.floor(wy/T);
   const ex=(Z.D.exits||[]).find(e=>gx>=e.x-1&&gx<=e.x+e.w&&gy>=e.y-1&&gy<=e.y+e.h);if(ex){gx=ex.x+(ex.w>1?Math.floor(ex.w/2):0);gy=ex.y+(ex.h>1?Math.floor(ex.h/2):0)}
   if(!cellOk(gx,gy)){let best=null,bd=1e9;for(let y=gy-3;y<=gy+3;y++)for(let x=gx-3;x<=gx+3;x++)if(cellOk(x,y)){const d=(x-gx)**2+(y-gy)**2;if(d<bd){bd=d;best=[x,y]}}if(!best)return'blocked';[gx,gy]=best}
   const sx=Math.floor(player.x/T),sy=Math.floor(player.y/T),cells=findPath(cellOk(sx,sy)?sx:sx,cellOk(sx,sy)?sy:sy,gx,gy);if(!cells)return'nopath';
@@ -1684,7 +1723,7 @@ function draw(){
   const zoom=fitAll?Math.min(cw/W,ch/H):Math.max(.15,Math.min(4,Math.min(cw,ch)/520*zoomMul)),vw=cw/zoom,vh=ch/zoom;
   const cx=W>vw?Math.min(W-vw,Math.max(0,player.x-vw/2)):(W-vw)/2,pT=fitAll?0:56/zoom,pB=fitAll?0:150/zoom,cy=H+pT+pB>vh?Math.min(H-vh+pB,Math.max(-pT,player.y-vh/2)):(H-vh)/2;CAM.cx=cx;CAM.cy=cy;CAM.vw=vw;CAM.vh=vh; /* V2-R52: เผื่อขอบบน/ล่างใต้แถบปุ่ม ตัวละครที่ยืนชิดขอบแผนที่ไม่ถูกปุ่มสกิลบัง */
   ctx.setTransform(1,0,0,1,0,0);ctx.fillStyle='#1b2a1f';ctx.fillRect(0,0,cv.width,cv.height);
-  const shx=shakeT>0?(Math.random()-.5)*shakeA*2:0,shy=shakeT>0?(Math.random()-.5)*shakeA*2:0;ctx.setTransform(dpr*zoom,0,0,dpr*zoom,-(cx+shx)*dpr*zoom,-(cy+shy)*dpr*zoom);ctx.imageSmoothingEnabled=false;ctx.drawImage(Z.ground,0,0);if(Z.D.painted){const mi=mapImg(Z.D.painted);if(mi&&mi.complete&&mi.naturalWidth){ctx.imageSmoothingEnabled=true;ctx.drawImage(mi,0,0,W,H);drawOccGround()}else if(mi&&!mi.failed&&Math.floor(tNow*2)%2===0)say('กำลังโหลดแผนที่…')}
+  const shx=shakeT>0?(Math.random()-.5)*shakeA*2:0,shy=shakeT>0?(Math.random()-.5)*shakeA*2:0;ctx.setTransform(dpr*zoom,0,0,dpr*zoom,-(cx+shx)*dpr*zoom,-(cy+shy)*dpr*zoom);ctx.imageSmoothingEnabled=false;ctx.drawImage(Z.ground,0,0);if(Z.D.painted){const mi=mapImg(Z.D.painted,true);if(mi&&mi.complete&&mi.naturalWidth){ctx.imageSmoothingEnabled=true;ctx.drawImage(mi,0,0,W,H);drawOccGround()}}
   ctx.fillStyle='rgba(220,245,255,.75)';for(const[x,y]of Z.falls)for(let k=0;k<4;k++){const yy=(tNow*90+k*8+x*5)%T;ctx.fillRect(x*T+3+k*7,y*T+yy,3,8)}
   const sx0=Math.max(0,Math.floor(cx/T)),sx1=Math.min(COLS,Math.ceil((cx+vw)/T)),sy0=Math.max(0,Math.floor(cy/T)),sy1=Math.min(ROWS,Math.ceil((cy+vh)/T));
   ctx.fillStyle='rgba(255,255,255,.18)';for(let y=sy0;y<sy1;y++)for(let x=sx0;x<sx1;x++)if(!Z.D.painted&&Z.g[y][x]===WA&&!Z.fallSet.has(x+','+y)){const s=Math.sin(tNow*2+x*1.3+y*.7);ctx.fillRect(x*T+6+s*4,y*T+10+((x+y)%3)*6,10,2)}
