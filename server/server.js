@@ -77,6 +77,19 @@ function createServer(opts = {}) {
     try {
       if (req.method === 'GET' && url.pathname === '/healthz') return json(res, 200, { ok: true, ver: 'V2-R82', online: online.size, uptime: Math.round(process.uptime()), admins: conf.admins.length }); // admins = จำนวนชื่อใน ADMIN_USERS (ไม่เปิดเผยชื่อ) ใช้ตรวจว่าตั้งค่าบน Render แล้ว
       if (req.method === 'GET' && (url.pathname === '/' || url.pathname === '/index.html')) {
+        // STAGING ONLY: opt-in Cast19/VFX; normal R124 route stays unchanged.
+        if (url.searchParams.get('fightercast19') === '1') {
+          const dir=path.dirname(conf.gameFile);
+          const pieces=await Promise.all([
+            conf.gameFile,
+            ...['skill-vfx-grand.js','martial-vfx.js','fighter-vfx-real.js',
+                'skill-vfx-bridge.js','fighter-cast19-game-hook.js'].map(f=>path.join(dir,f))
+          ].map(f=>fs.promises.readFile(f,'utf8')));
+          const page=pieces.shift(),scripts=pieces.map(t=>'<script>'+t+'<\\/script>').join('\\n');
+          if(!page.includes('</body>'))return json(res,500,{error:'bad staging page'});
+          res.writeHead(200,{'content-type':'text/html; charset=utf-8','cache-control':'no-store'});
+          return res.end(page.replace('</body>',scripts+'</body>'));
+        }
         res.writeHead(200, { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'no-cache' });
         return fs.createReadStream(conf.gameFile).pipe(res);
       }
@@ -165,7 +178,11 @@ function createServer(opts = {}) {
         if ('NSEW'.includes(m.dir) && String(m.dir).length === 1) p.c.dir = m.dir;
         const key = m.k === 'b' ? 'b' : Math.floor(+m.k);
         const r = sim.act(p, key, now / 1000, Number.isFinite(+m.ax) && Number.isFinite(+m.ay) ? [+m.ax, +m.ay] : null);
-        if (r !== 'ok') { p.denied = (p.denied || 0) + 1; send(ws, { t: 'deny', k: m.k, r }); }
+        if (r !== 'ok') { p.denied = (p.denied || 0) + 1; send(ws, { t: 'deny', k: m.k, r, cid: m.cid }); }
+        else if (Number.isInteger(key) && key >= 3 && key <= 11 && sim.clsOf(p) === 'นักสู้') {
+          // STAGING ONLY: visual activation follows the accepted server action.
+          send(ws, { t: 'fighter_ack', k: key, cid: m.cid, mp: p.mp });
+        }
         return;
       }
       if (m.t === 'chat') { // แชท (V2-R92): โซน / ปาร์ตี้ / กระซิบ — เซิร์ฟเวอร์ทำความสะอาด จำกัดความถี่ กรองคำ และส่งเอง
