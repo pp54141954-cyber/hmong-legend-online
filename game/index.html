@@ -2616,7 +2616,7 @@ $('netretry').onclick=()=>{if(token&&!stopped)connect();else if(!token)probeLogi
 const isWeb=/^https?:$/.test(location.protocol);
 async function hello(){if(!isWeb)return false;
   for(let i=0;i<2;i++){
-    const c=new AbortController(),t=setTimeout(()=>c.abort(),8000);
+    const c=new AbortController(),t=setTimeout(()=>c.abort(),i===0?18000:12000);
     try{const r=await fetch('/api/hello',{signal:c.signal,cache:'no-store'});
       if(r.ok)return (await r.json()).game==='hmong-legend'?'ready':'offline';
       if(r.status<500)return 'offline';
@@ -2640,10 +2640,27 @@ async function probeLogin(){
   if(window.SND?.splash?.shown&&!SND.splash.gone)SND.splash.loginPending=true;
   else $('net').hidden=false
 }
-async function auth(kind){const name=$('netn').value.trim(),pass=$('netp').value;$('neterr').textContent='';
-  try{const r=await fetch('/api/'+kind,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({name,pass})});const j=await r.json();
-    if(!r.ok){$('neterr').textContent=j.error||'ไม่สำเร็จ';return}token=j.token;store.set(token);$('net').hidden=true;connect()}
-  catch(e){$('neterr').textContent='ติดต่อเซิร์ฟเวอร์ไม่ได้'}}
+let authBusy=false;
+async function auth(kind){
+  if(authBusy)return;
+  const name=$('netn').value.trim(),pass=$('netp').value;
+  const error=$('neterr'),login=$('netlogin'),register=$('netreg');
+  authBusy=true;login.disabled=register.disabled=true;
+  error.textContent=kind==='register'?'กำลังสมัครบัญชี…':'กำลังเข้าสู่ระบบ…';
+  const c=new AbortController(),timer=setTimeout(()=>c.abort(),22000);
+  try{
+    const r=await fetch('/api/'+kind,{method:'POST',signal:c.signal,headers:{'content-type':'application/json'},body:JSON.stringify({name,pass})});
+    if(r.status>=500){error.textContent='เซิร์ฟเวอร์ยังไม่พร้อม กรุณาลองใหม่';return}
+    const j=await r.json();
+    if(!r.ok){error.textContent=j.error||'ไม่สำเร็จ';return}
+    if(typeof j.token!=='string'||!j.token)throw new Error('no session');
+    token=j.token;store.set(token);$('netp').value='';error.textContent='';$('net').hidden=true;connect()
+  }catch(e){
+    error.textContent=c.signal.aborted
+      ?(kind==='register'?'สมัครแล้วแต่ยังไม่ได้ผลตอบกลับ ลองเข้าสู่ระบบด้วยบัญชีเดิมก่อน':'เซิร์ฟเวอร์ตอบช้า กรุณากดเข้าสู่ระบบอีกครั้ง')
+      :'ติดต่อเซิร์ฟเวอร์ไม่ได้ ตรวจเครือข่ายแล้วลองใหม่'
+  }finally{clearTimeout(timer);authBusy=false;login.disabled=register.disabled=false}
+}
 $('netf').addEventListener('submit',e=>{e.preventDefault();auth('login')});
 $('netreg').addEventListener('click',()=>{if($('netf').reportValidity())auth('register')});
 // กันไม่ให้ปุ่มบนฟอร์มส่งคีย์ไปเดินตัวละคร
@@ -2657,7 +2674,7 @@ function connect(){
   status(NET.joined?'กำลังเชื่อมต่อใหม่…':'กำลังเชื่อมต่อ…');
   const start=performance.now(),ws=new WebSocket((location.protocol==='https:'?'wss://':'ws://')+location.host+'/ws');NET.ws=ws;
   let slow=setTimeout(()=>{if(NET.ws===ws&&NET.state==='connecting')status('การเชื่อมต่อช้า',true)},3500);
-  let deadline=setTimeout(()=>lost(true),12000);
+  let deadline=setTimeout(()=>lost(true),22000);
   function clearJoinTimers(){clearTimeout(slow);clearTimeout(deadline)}
   function lost(timedOut){
     clearJoinTimers();if(NET.ws!==ws)return;
@@ -2668,7 +2685,12 @@ function connect(){
     status((timedOut?'เซิร์ฟเวอร์ยังไม่ตอบ':'หลุดการเชื่อมต่อ')+' · ลองใหม่ใน '+Math.round(wait/1000)+' วินาที',true);
     retryTimer=setTimeout(connect,wait)
   }
-  ws.onopen=()=>{if(NET.ws===ws){NET.stats.socketOpenMs=Math.round(performance.now()-start);ws.send(JSON.stringify({t:'hello',token}))}};
+  ws.onopen=()=>{
+    if(NET.ws!==ws)return;
+    NET.stats.socketOpenMs=Math.round(performance.now()-start);
+    clearTimeout(deadline);deadline=setTimeout(()=>lost(true),18000);
+    ws.send(JSON.stringify({t:'hello',token}))
+  };
   ws.onmessage=ev=>{if(NET.ws!==ws)return;let m;try{m=JSON.parse(ev.data)}catch(e){return}
     if(m.t==='welcome'){clearJoinTimers();NET.stats.welcomeMs=Math.round(performance.now()-start);retry=0;NET.state='online';NET.cname=m.cname||'';NET.startZone=(m.state&&m.state.zone)||'';
       NET.admin=!!m.admin;NET.cls=m.cls||'นักดาบ';$('admb').hidden=!NET.admin;{let r=document.getElementById('acctinfo');if(!r){r=document.createElement('div');r.id='acctinfo';document.getElementById('menu').prepend(r)}r.innerHTML='บัญชี <code></code> · สิทธิ์: <b>'+(NET.admin?'แอดมิน':'ผู้เล่น')+'</b>';r.querySelector('code').textContent=m.name}HL.setLook(m.look);if(m.pickCls){csPick=null;csLook=null;openClassStart('start')}else closeClassStart();
