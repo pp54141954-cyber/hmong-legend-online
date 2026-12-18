@@ -1,0 +1,81 @@
+'use strict';
+const assert=require('node:assert/strict');
+const {mkdtempSync,rmSync}=require('node:fs');
+const {join}=require('node:path');
+const {tmpdir}=require('node:os');
+const {createServer}=require('../server/server');
+const {chromium,devices}=require(process.env.PLAYWRIGHT_MODULE||'playwright');
+const {CFG,T}=require('../shared/world');
+const dir=mkdtempSync(join(tmpdir(),'hl-item-art-')), eq='L01_T7';
+const shop=CFG.npcs.find(n=>n.zone==='village2'&&n.role!=='smith');
+const smith=CFG.npcs.find(n=>n.zone==='village2'&&n.role==='smith');
+const s=createServer({dbFile:join(dir,'fixture.db'),quiet:true,admins:[],startZone:shop.zone});
+const preview=process.env.ITEM_PREVIEW_DIR;
+(async()=>{
+let b;
+try{
+  await new Promise((r,j)=>{s.server.once('error',j);s.server.listen(0,'127.0.0.1',r)});
+  const base='http://127.0.0.1:'+s.server.address().port;
+  const res=await fetch(base+'/api/register',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({name:'ItemArtFixture',pass:'local-preview-fixture'})});
+  assert.equal(res.status,200);const {token}=await res.json(),id=s.db.session(token).account_id;
+  const start=s.db.character(id);s.db.save({...start,x:shop.tx*T,y:shop.ty*T,cname:'ตัวอย่างไอเทม',cls:'นักธนู',clsset:1,starter:1,lv:30,gold:2500,look:{g:'m'},
+    eq:{weapon:'L04_T3',armor:'coat_leather'},enh:{weapon:2},
+    bag:[{id:eq,n:1,enh:4},{id:'potion_s',n:12},{id:'ore',n:7},{id:'enh_stone',n:3},{id:'L01_T4',n:1},{id:'L01_T5',n:1},{id:'potion_m',n:3}]});
+  b=await chromium.launch();
+  const p=await b.newPage({...devices['Pixel 7'],viewport:{width:430,height:940},deviceScaleFactor:2});
+  const errs=[];p.on('pageerror',e=>errs.push(e.message));
+  await p.addInitScript(t=>localStorage.setItem('hl_token',t),token);
+  await p.goto(base);
+  await p.waitForFunction(()=>window.HLNET?.state==='online'&&HLNET.bag.some(i=>i.id==='L01_T7'));
+  if(await p.locator('#splash').isVisible())await p.locator('#splgo').tap({timeout:15000});
+  await p.locator('#bagb').tap();
+  const bag=p.locator('#bag');
+  await bag.getByRole('button',{name:'ลองกระเป๋าแบบใหม่'}).tap();
+  const cells=bag.locator('.grid [data-slot]');
+  const art=async locator=>locator.evaluate(x=>x.querySelector('img').src);
+  const awaitIcons=()=>p.waitForFunction(()=>[...document.querySelectorAll('#bag .grid img')].every(x=>x.complete&&x.naturalWidth>0));
+  await awaitIcons();
+  const byIndex=n=>cells.nth(n).locator('.itemmark');
+  const sword=await art(byIndex(0)),potion=await art(byIndex(1)),ore=await art(byIndex(2)),ward=await art(byIndex(3));
+  assert.equal(new Set([sword,potion,ore,ward]).size,4);
+  assert.ok([sword,potion,ore,ward].every(src=>src.startsWith('data:image/png;base64,')));
+  assert.deepEqual(await Promise.all([0,1,2,3].map(n=>byIndex(n).getAttribute('data-kind'))),['weapon','use','material','ward']);
+  assert.equal(await byIndex(0).getAttribute('data-tier'),'7');assert.equal(await byIndex(0).locator('.itemrank').innerText(),'7');
+  assert.equal(await art(byIndex(4)),sword);
+  assert.equal(await byIndex(4).locator('.itemrank').innerText(),'4');assert.equal(await byIndex(5).locator('.itemrank').innerText(),'5');
+  console.log('PASS distinct embedded icons and readable tiers 4/5/7, even when the weapon base art is shared');
+  await cells.nth(0).tap();assert.match(await bag.locator('.dtl').innerText(),/ระดับ 7\/7/);
+  assert.match(await bag.locator('.dtl').innerText(),/ต้องการ Lv 60/);
+  assert.match(await bag.locator('.dtl').innerText(),/\+4/);
+  assert.equal(await art(bag.locator('.dtl .itemmark')),sword);
+  console.log('PASS bag details tie tier, required level and enhancement to the selected item');
+  if(preview){await p.evaluate(()=>document.fonts.ready);await bag.evaluate(el=>el.scrollTop=120);await bag.screenshot({path:join(preview,'R124-Item-Art-Bag.png')})}
+  await bag.locator('h3 button').tap();
+
+  const nearby=p.locator('#shb');
+  await nearby.waitFor({state:'visible'});await nearby.tap();
+  const shopUI=p.locator('#shop');
+  const potRow=shopUI.locator('[data-shop="potion_s"]');
+  assert.equal(await art(potRow),potion);
+  const wRow=shopUI.locator('[data-shop="L01_T2"]');
+  assert.equal(await wRow.locator('.itemrank').innerText(),'2');
+  assert.match(await wRow.innerText(),/ราคา 150 เงิน/);
+  assert.match(await wRow.innerText(),/ระดับ 2\/7/);
+  await shopUI.locator('h3 button').tap();
+  console.log('PASS shop uses the same potion art and original server price, and exposes weapon tier');
+
+  const player=s.online.get(id),x=smith.tx*T,y=smith.ty*T;
+  player.c.x=x;player.c.y=y;await p.evaluate(([x,y])=>{HL.player.x=x;HL.player.y=y},[x,y]);
+  await p.waitForFunction(()=>document.querySelector('#shb').dataset.role==='smith');
+  await nearby.tap();
+  const smithUI=p.locator('#enh');
+  const row=smithUI.getByRole('button',{name:/เลือก ดาบภูเขา · ศักดิ์สิทธิ์/});
+  assert.equal(await art(row),sword);
+  assert.match(await row.innerText(),/ระดับ 7\/7/);
+  assert.equal(await art(smithUI.locator('.enhbuy')),ward);
+  assert.match(await smithUI.locator('.enhbuy').innerText(),/500 เงิน/);
+  assert.equal(player.c.gold,2500);assert.equal(player.c.bag.find(o=>o.id===eq).enh,4);
+  assert.deepEqual(errs,[]);
+  console.log('PASS smith uses the same weapon and protection art; viewing changes no gold or enhancement');
+}finally{if(b)await b.close();await s.close();rmSync(dir,{recursive:true,force:true})}
+})().catch(e=>{console.error(e);process.exitCode=1})
