@@ -1893,6 +1893,7 @@ window.HL={curCls:()=>curCls(),SCALE,CWc,CHc,idleFrameOf:(c,l,d)=>idleFrame(c,l,
 #bag.v2{background:linear-gradient(180deg,#232a5c,#171c40);border:3px solid transparent;border-image:repeating-linear-gradient(45deg,#c8302c 0 6px,#e9e4d8 6px 9px,#1c2350 9px 15px,#e9e4d8 15px 18px) 6;color:#e9e4d8}
 #bagsb{position:absolute;width:5px;border-radius:3px;background:rgba(20,24,56,.7);z-index:7;pointer-events:none}#bagsb[hidden]{display:none}#bagsb i{display:block;width:5px;border-radius:3px;background:linear-gradient(180deg,#ffd36b,#c8902a);box-shadow:0 0 4px rgba(255,211,107,.7)}
 #bag.v2>*{flex-shrink:0}
+#bag.v2{overflow-anchor:none}#bag .bagswitch{flex:none;min-height:36px;align-self:stretch;font-size:13px}
 #bag.v2{overscroll-behavior:contain;-webkit-overflow-scrolling:touch;touch-action:pan-y;scrollbar-width:thin;scrollbar-color:#e8b64a #141838}#bag.v2::-webkit-scrollbar{width:8px}#bag.v2::-webkit-scrollbar-track{background:#141838;border-radius:4px}#bag.v2::-webkit-scrollbar-thumb{background:linear-gradient(180deg,#ffd36b,#c8902a);border-radius:4px;border:1px solid #7a5a14} /* ไม่ให้ส่วนต่าง ๆ หด — ทั้งหน้าต่างเลื่อนแทน */
 #bag.v2 .dol{display:grid;grid-template-columns:54px minmax(0,1fr) 54px;gap:6px;align-items:stretch}
 #bag.v2 .col{display:flex;flex-direction:column;gap:6px}
@@ -2327,7 +2328,15 @@ NET.itemIcon=itemIcon;HL.itemIcon=itemIcon;
 const iconImg=id=>{const u=itemIcon(id);if(!u)return null;const im=document.createElement('img');im.src=u;im.alt='';im.width=im.height=30;im.className='ic';return im};
 const itemInfo=it=>it.type==='use'?'ฟื้น HP '+it.heal:it.type==='eq'?[it.atk?'ATK +'+it.atk:'',it.def?'DEF +'+it.def:'',it.hp?'HP +'+it.hp:'',it.spd?'ความเร็ว +'+Math.round(it.spd*100)+'%':'',it.reqLv?'ต้องการ Lv '+it.reqLv:''].filter(Boolean).join(' '):'วัตถุดิบ';
 /* หน้าต่างกระเป๋าแบบใหม่ (V2-R119 ร่าง รอเจ้าของอนุมัติ): ปิดไว้ก่อน — เปิดดูได้ด้วย localStorage hl_bagv2=1 (ใช้ในสำเนาเกม/ชุดทดสอบ) */
-const BAG_V2_DEFAULT=false;const bagV2=()=>{try{const v=localStorage.getItem('hl_bagv2');return v===null?BAG_V2_DEFAULT:v==='1'}catch(e){return BAG_V2_DEFAULT}};
+const BAG_V2_DEFAULT=false;let bagMode;const bagV2=()=>{if(bagMode!==undefined)return bagMode;try{const v=localStorage.getItem('hl_bagv2');return v===null?BAG_V2_DEFAULT:v==='1'}catch(e){return BAG_V2_DEFAULT}};
+function bagModeButton(v2){
+  const b=document.createElement('button');b.type='button';b.className='bagswitch';b.textContent=v2?'กลับไปกระเป๋าเดิม':'ลองกระเป๋าแบบใหม่';
+  b.onclick=()=>{bagMode=!v2;try{localStorage.setItem('hl_bagv2',bagMode?'1':'0')}catch(e){}renderBag2.sel=null;bagEl.scrollTop=0;renderBag()};return b
+}
+function bag2Item(sel){
+  if(sel.eq){const id=NET.eq[sel.eq];return id?[id,NET.enh?.[sel.eq]||0,1]:null}
+  const s=NET.bag[sel.bag];return s?[s.id,s.enh||0,s.n]:null
+}
 /* ไอคอนช่องแบบพิกเซล 12×12 วาดด้วยโค้ด (V2-R121 แทนอีโมจิที่หน้าตาต่างกันแต่ละเครื่อง) */
 const SLOT_PIX={weapon:'..........##|.........###|........###.|.......###..|......###...|.....###....|.#..###.....|.####.......|..##........|.####.......|##..#.......|#...........',offhand:'.##########.|############|############|############|############|.##########.|.##########.|..########..|...######...|....####....|.....##.....|............',helm:'............|....####....|..########..|.##########.|.##########.|############|############|###......###|##........##|##........##|............|............',armor:'..###..###..|.##########.|############|############|.##########.|..########..|..########..|..########..|..########..|..########..|............|............',pants:'.##########.|.##########.|.##########.|.####..####.|.####..####.|.####..####.|.####..####.|.####..####.|.####..####.|.###....###.|............|............',gloves:'...#.#.#....|..########..|..########..|.#########..|##########..|.#########..|..#######...|...######...|...######...|...######...|............|............',boots:'...#####....|...#####....|...#####....|...#####....|...#####....|...######...|...#######..|..#########.|..##########|..##########|............|............',acc:'....####....|..##....##..|.#........#.|#..........#|#..........#|#..........#|#..........#|.#........#.|..##....##..|....####....|............|............',necklace:'#..........#|#..........#|.#........#.|.#........#.|..#......#..|...##..##...|.....##.....|....####....|....####....|.....##.....|............|............',earring:'.....##.....|....#..#....|.....##.....|.....#......|.....#......|....###.....|...#####....|...#####....|....###.....|.....#......|............|............',ring1:'....####....|...#....#...|....####....|...#....#...|..#......#..|.#........#.|.#........#.|.#........#.|..#......#..|...######...|............|............',costume:'...##..##...|..########..|.##########.|############|##.######.##|...######...|..########..|..########..|.##########.|############|............|............',wings:'#..........#|##........##|###......###|####....####|#####..#####|.####..####.|..###..###..|...##..##...|....#..#....|............|............|............',head:'............|#....##....#|##...##...##|###.####.###|############|############|############|############|............|............|............|............',cape:'..########..|.##########.|.###....###.|.##......##.|.##......##.|.###....###.|.##########.|############|############|############|............|............',tail:'.........##.|........####|.......#####|......####..|.....###....|....###.....|...###......|..###.......|.###........|.##.........|.#..........|............',pet:'..##....##..|..##....##..|............|##..####..##|##.######.##|..########..|..########..|...######...|............|............|............|............',ring2:'....####....|...#....#...|....####....|...#....#...|..#......#..|.#........#.|.#........#.|.#........#.|..#......#..|...######...|............|............'};
 const SLOTIC={};function slotIcon(k,col){const key=k+(col||'');if(SLOTIC[key])return SLOTIC[key];const m=SLOT_PIX[k];if(!m)return null;const rows=m.split('|'),c=document.createElement('canvas');c.width=c.height=14;const x=c.getContext('2d');
@@ -2341,10 +2350,12 @@ function bagSBupd(){const on=!bagEl.hidden&&bagEl.classList.contains('v2')&&bagE
   bagSB.style.top=top+'px';bagSB.style.height=h+'px';bagSB.style.left=(r.right-a.left-9)+'px';const th=Math.max(28,h*bagEl.clientHeight/bagEl.scrollHeight),y=(h-th)*bagEl.scrollTop/Math.max(1,bagEl.scrollHeight-bagEl.clientHeight);const t=bagSB.firstChild;t.style.height=th+'px';t.style.transform='translateY('+y+'px)'}
 bagEl.addEventListener('scroll',bagSBupd,{passive:true});addEventListener('resize',bagSBupd);
 function bag2Stat(){const me=NET.me||{},sp=Math.round(((NET.bon||{}).spd||0)*1000)/10;return'<span>⚔ ATK <b>'+(me.atk??'-')+'</b></span><span>🛡 DEF <b>'+(me.def??'-')+'</b></span><span>❤ HP <b>'+(me.hp??'-')+'/'+(me.maxHp??'-')+'</b></span><span>💨 เร็ว <b>+'+sp+'%</b></span><span>🪙 <b>'+(NET.gold??0)+'</b></span>'}
-function renderBag2(){const I=HL.CFG.items,me=NET.me||{};bagEl.innerHTML='';bagEl.classList.add('v2');const sel=renderBag2.sel||null;
-  const h=document.createElement('h3');h.innerHTML='<span>กระเป๋า · อุปกรณ์</span>';const x=document.createElement('button');x.textContent='ปิด';x.onclick=toggleBag;h.appendChild(x);bagEl.appendChild(h);
-  if(!NET.auth){const n=document.createElement('div');n.className='note';n.textContent='กระเป๋าใช้ได้เมื่อเล่นออนไลน์ผ่านเซิร์ฟเวอร์';bagEl.appendChild(n);return}
-  const pick=(o)=>{renderBag2.sel=o;renderBag2()};
+function renderBag2(){const I=HL.CFG.items,scroll=bagEl.scrollTop;bagEl.innerHTML='';bagEl.classList.add('v2');
+  let sel=renderBag2.sel||null;
+  if(sel&&JSON.stringify(bag2Item(sel))!==JSON.stringify(sel.item))sel=renderBag2.sel=null;
+  const h=document.createElement('h3');h.innerHTML='<span>กระเป๋า · อุปกรณ์</span>';const x=document.createElement('button');x.textContent='ปิด';x.onclick=toggleBag;h.appendChild(x);bagEl.append(h,bagModeButton(true));
+  if(!NET.auth){const n=document.createElement('div');n.className='note';n.textContent='กระเป๋าใช้ได้เมื่อเล่นออนไลน์ผ่านเซิร์ฟเวอร์';bagEl.appendChild(n);bagSBupd();return}
+  const pick=(o)=>{renderBag2.sel={...o,item:bag2Item(o)};renderBag2()};
   const tile=(k)=>{const id=NET.eq[k],it=id&&I[id],b=document.createElement('button');b.className='sl'+(it?' on':'')+(sel&&sel.eq===k?' sel':'');b.dataset.eq=k;
     const ic=it&&iconImg(id);if(ic)b.appendChild(ic);else{const g=slotImg(k,it?'#a3221b':null,it?'pix full':'pix');if(g)b.appendChild(g)} /* ของที่ยังไม่มีไอคอน: ไอคอนช่องสีทอง */if(it&&it.premium)b.classList.add('prem');
     const lb=document.createElement('small');lb.textContent=SLOTN[k];b.appendChild(lb);if(it&&NET.enh&&NET.enh[k]){const e=document.createElement('b');e.className='enh';e.textContent='+'+NET.enh[k];b.appendChild(e)}
@@ -2370,7 +2381,7 @@ function renderBag2(){const I=HL.CFG.items,me=NET.me||{};bagEl.innerHTML='';bagE
   tg('ของผู้เล่นอื่น',HL.cosOthersOn(),()=>{try{localStorage.setItem('hl_cosOthers',HL.cosOthersOn()?'0':'1')}catch(e){}renderBag()});bagEl.appendChild(cvz);
   /* กระเป๋า: ตัวกรอง + ช่องสี่เหลี่ยม */
   const F=[['all','ทั้งหมด'],['eq','อุปกรณ์'],['use','ใช้ได้'],['mat','วัตถุดิบ']],fl=renderBag2.f||'all',ft=document.createElement('div');ft.className='flt';
-  F.forEach(([k,n])=>{const b=document.createElement('button');b.textContent=n;b.className=k===fl?'on':'';b.setAttribute('aria-pressed',k===fl?'true':'false');b.onclick=()=>{renderBag2.f=k;renderBag2()};ft.appendChild(b)});
+  F.forEach(([k,n])=>{const b=document.createElement('button');b.textContent=n;b.className=k===fl?'on':'';b.setAttribute('aria-pressed',k===fl?'true':'false');b.onclick=()=>{renderBag2.f=k;if(renderBag2.sel?.bag!==undefined)renderBag2.sel=null;renderBag2()};ft.appendChild(b)});
   const cnt=document.createElement('span');cnt.className='cnt';cnt.textContent='ช่อง '+NET.bag.length+'/'+HL.CFG.bag.slots;ft.appendChild(cnt);bagEl.appendChild(ft);
   const grid=document.createElement('div');grid.className='grid';const typ=it=>it.type==='eq'?'eq':it.type==='use'?'use':'mat';
   NET.bag.forEach((s,i)=>{const it=I[s.id];if(!it||(fl!=='all'&&typ(it)!==fl))return;const b=document.createElement('button');b.className='cell '+it.type+(sel&&sel.bag===i?' sel':'');b.dataset.slot=i;
@@ -2384,14 +2395,19 @@ function renderBag2(){const I=HL.CFG.items,me=NET.me||{};bagEl.innerHTML='';bagE
   if(sel){const id=sel.eq?NET.eq[sel.eq]:(NET.bag[sel.bag]||{}).id,it=id&&I[id],s=sel.bag!==undefined?NET.bag[sel.bag]:null;
     if(it){const ic=iconImg(id)||(it.type==='eq'&&slotImg(it.slot==='ring'?'ring1':it.slot,'#a3221b','pix full'));if(ic){const fr=document.createElement('div');fr.className='ifr'+(it.premium?' prem':'');fr.appendChild(ic);dt.appendChild(fr)}const t=document.createElement('div');t.className='t';t.innerHTML='<b></b><small></small>';t.querySelector('b').textContent=it.name+((s&&s.enh)||(sel.eq&&NET.enh&&NET.enh[sel.eq])?' +'+((s&&s.enh)||NET.enh[sel.eq]):'')+(s&&s.n>1?' ×'+s.n:'');
       t.querySelector('small').textContent=(it.type==='eq'?'ช่อง '+(it.slot==='ring'?'แหวน':SLOTN[it.slot]||it.slot)+' · ':'')+itemInfo(it);dt.appendChild(t);
-      const act=(lab,fn,cls)=>{const b=document.createElement('button');b.textContent=lab;b.className=cls||'';b.onclick=()=>{fn();renderBag2.sel=null};dt.appendChild(b)};
-      if(sel.eq)act('ถอด',()=>send({t:'inv',op:'unequip',slot:sel.eq}));else if(it.type==='eq')act('ใส่',()=>send({t:'inv',op:'equip',slot:sel.bag}),'go');else if(it.type==='use')act('ใช้',()=>send({t:'inv',op:'use',slot:sel.bag}),'go');
-      act('×',()=>renderBag2(),'x')}
+      const act=(lab,op,cls)=>{const b=document.createElement('button');b.textContent=lab;b.className=cls||'';if(!op)b.setAttribute('aria-label','ปิดรายละเอียด');
+        b.onclick=()=>{renderBag2.sel=null;
+          if(op&&NET.state!=='online')HL.say('ยังไม่เชื่อมต่อ ลองใหม่เมื่อออนไลน์');
+          else if(op)send({t:'inv',op,slot:sel.eq??sel.bag,expect:sel.item});
+          renderBag2()};
+        dt.appendChild(b)};
+      if(sel.eq)act('ถอด','unequip');else if(it.type==='eq')act('ใส่','equip','go');else if(it.type==='use')act('ใช้','use','go');
+      act('×',null,'x')}
     else{const t=document.createElement('div');t.className='t';t.innerHTML='<small></small>';t.querySelector('small').textContent=sel.eq?SLOTN[sel.eq]+': ว่าง — เลือกของในกระเป๋าแล้วกด "ใส่"':'';dt.appendChild(t)}}
   else{const t=document.createElement('div');t.className='t';t.innerHTML='<small>แตะช่องหรือของในกระเป๋าเพื่อดูรายละเอียด</small>';dt.appendChild(t)}
-  bagEl.appendChild(dt);requestAnimationFrame(bagSBupd)}
+  bagEl.appendChild(dt);bagEl.scrollTop=scroll;requestAnimationFrame(bagSBupd)}
 function renderBag(){if(bagEl.hidden){bagSBupd();return}if(bagV2())return renderBag2();bagEl.classList.remove('v2');bagSBupd();const I=HL.CFG.items,me=NET.me;bagEl.innerHTML='';
-  const h=document.createElement('h3');h.innerHTML='<span>กระเป๋า</span>';const x=document.createElement('button');x.textContent='ปิด';x.onclick=toggleBag;h.appendChild(x);bagEl.appendChild(h);
+  const h=document.createElement('h3');h.innerHTML='<span>กระเป๋า</span>';const x=document.createElement('button');x.textContent='ปิด';x.onclick=toggleBag;h.appendChild(x);bagEl.append(h,bagModeButton(false));
   if(!NET.auth){const n=document.createElement('div');n.className='note';n.textContent='กระเป๋าใช้ได้เมื่อเล่นออนไลน์ผ่านเซิร์ฟเวอร์';bagEl.appendChild(n);return}
   const st=document.createElement('div');st.className='stt';st.id='bagstat';st.textContent='ATK '+(me.atk??'-')+' · DEF '+(me.def??'-')+' · HP '+(me.hp??'-')+'/'+(me.maxHp??'-')+' · ช่อง '+NET.bag.length+'/'+HL.CFG.bag.slots+' · เงิน '+(NET.gold??0);bagEl.appendChild(st);
   /* แท็บช่องอุปกรณ์ (V2-R118): 18 ช่องแบ่ง 3 แท็บ — จำแท็บล่าสุดไว้ */
@@ -2550,7 +2566,7 @@ setInterval(()=>{if(qEl.hidden||!NET.qs||!NET.qs.b)return;const el=(Date.now()-(
   qEl.querySelectorAll('[data-bl]').forEach(s=>{s.textContent=fmtMin(b.l-el)});
   qEl.querySelectorAll('[data-bc]').forEach(s=>{s.textContent=fmtMin((b.cd[s.dataset.bc]||0)-el)})},1000);
 const DENY_SK={'locked':'ยังไม่ถึง Job ที่ปลดล็อก','max':'สกิลนี้ระดับสูงสุดแล้ว','no-points':'แต้มสกิลไม่พอ','invalid':'ไม่มีสกิลนี้'};
-const DENY={'low-lv':'เลเวลยังไม่ถึง สวมของชิ้นนี้ไม่ได้','wrong-class':'อาชีพนี้สวมของชิ้นนี้ไม่ได้','hp-full':'HP เต็มแล้ว','cooldown':'รอสักครู่ก่อนใช้อีกครั้ง','bag-full':'กระเป๋าเต็ม','dead':'ตายอยู่ ใช้ของไม่ได้','not-usable':'ใช้ของนี้ไม่ได้','not-equip':'ของนี้สวมใส่ไม่ได้','empty':'ช่องนี้ว่าง'};
+const DENY={'bag-changed':'ของในช่องเปลี่ยนแล้ว กรุณาเลือกใหม่','low-lv':'เลเวลยังไม่ถึง สวมของชิ้นนี้ไม่ได้','wrong-class':'อาชีพนี้สวมของชิ้นนี้ไม่ได้','hp-full':'HP เต็มแล้ว','cooldown':'รอสักครู่ก่อนใช้อีกครั้ง','bag-full':'กระเป๋าเต็ม','dead':'ตายอยู่ ใช้ของไม่ได้','not-usable':'ใช้ของนี้ไม่ได้','not-equip':'ของนี้สวมใส่ไม่ได้','empty':'ช่องนี้ว่าง'};
 function send(o){const ws=NET.ws;if(ws&&ws.readyState===1&&NET.state==='online')ws.send(JSON.stringify(o))}
 // ส่งตำแหน่งล่าสุดก่อน แล้วค่อยส่งคำขอโจมตี/สกิล ให้เซิร์ฟเวอร์คิดจากตำแหน่งเดียวกับที่เห็นบนจอ
 /* ---------- แชท (V2-R92): ช่องโซน / ปาร์ตี้ / กระซิบ — ใช้เฉพาะออนไลน์ เซิร์ฟเวอร์ตัดสินทุกอย่าง ---------- */
