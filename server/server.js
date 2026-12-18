@@ -85,7 +85,7 @@ function createServer(opts = {}) {
             ...['skill-vfx-grand.js','martial-vfx.js','fighter-vfx-real.js',
                 'skill-vfx-bridge.js','fighter-cast19-game-hook.js'].map(f=>path.join(dir,f))
           ].map(f=>fs.promises.readFile(f,'utf8')));
-          const page=pieces.shift(),scripts=pieces.map(t=>'<script>'+t+'<\\/script>').join('\\n');
+          const page=pieces.shift(),scripts=pieces.map(t=>'<script>'+t+'</script>').join('');
           if(!page.includes('</body>'))return json(res,500,{error:'bad staging page'});
           res.writeHead(200,{'content-type':'text/html; charset=utf-8','cache-control':'no-store'});
           return res.end(page.replace('</body>',scripts+'</body>'));
