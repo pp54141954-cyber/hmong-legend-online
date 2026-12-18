@@ -106,6 +106,10 @@ function createServer(opts = {}) {
         const b = await readBody(req);
         if (!validName(b.name)) return json(res, 400, { error: 'ชื่อต้องยาว 3–16 ตัว ใช้ตัวอักษร ตัวเลข หรือ _' });
         if (!validPass(b.pass)) return json(res, 400, { error: 'รหัสผ่านต้องยาว 6–64 ตัว' });
+        // สงวนบัญชีผู้ดูแล: ฐานใหม่หรือฐานที่กู้คืนยังไม่ควรเปิดให้สมัครชื่อผู้ดูแลจากหน้าเกม
+        if (url.pathname === '/api/register' && conf.admins.includes(normName(b.name))) {
+          return json(res, 409, { error: 'ชื่อนี้มีผู้ใช้แล้ว' });
+        }
         const r = url.pathname === '/api/register' ? db.register(b.name, b.pass, conf.startZone ? { zone: conf.startZone, x: WORLD.ZONES[conf.startZone].start[0], y: WORLD.ZONES[conf.startZone].start[1] } : START) : db.login(b.name, b.pass);
         if (r.error) return json(res, url.pathname === '/api/register' ? 409 : 401, r);
         log('auth', url.pathname, b.name);
