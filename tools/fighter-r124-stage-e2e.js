@@ -25,7 +25,19 @@ async function until(f,n){for(let i=0;i<300;i++){if(await f())return;await sleep
   const page=await ctx.newPage(),errors=[];page.on('pageerror',e=>errors.push(e.message));
   await page.goto(url+'/?splash=0&fightercast19=1',{waitUntil:'domcontentloaded'});
   await page.waitForFunction(()=>window.HL?.confirmFighterStageSkill&&window.HLFighter19Cast?.installed&&window.HLGrandStage,{timeout:30000});
-  await page.locator('#net:not([hidden])').waitFor({timeout:30000});
+  try { await page.locator('#net:not([hidden])').waitFor({timeout:16000}); }
+  catch(e){
+   const state=await page.evaluate(async()=>{
+     let probe;try{const res=await fetch('/api/hello',{cache:'no-store'});probe={status:res.status,body:await res.text()}}catch(e){probe={error:String(e)}}
+     return {netHidden:document.getElementById('net')?.hidden,splashHidden:document.getElementById('splash')?.hidden,
+       splash:window.SND?.splash,webdriver:navigator.webdriver,
+       netState:window.HLNET?.state,auth:window.HLNET?.auth,readyState:document.readyState,probe};
+   }).catch(e=>({error:String(e)}));
+   console.log('WEBKIT_LOGIN_DIAGNOSTICS',JSON.stringify(state));
+   const out=path.join(__dirname,'test-artifacts');fs.mkdirSync(out,{recursive:true});
+   await page.screenshot({path:path.join(out,'fighter-r124-'+mode+'-login-diagnostic.png')}).catch(()=>{});
+   throw e;
+  }
   await page.locator('#netn').fill('FighterStage');await page.locator('#netp').fill('testpass123');await page.locator('#netlogin').click();
   await page.waitForFunction(()=>window.HLNET?.joined&&window.HLNET?.auth&&window.HL.curCls()==='นักสู้'&&window.HLNET?.sk?.['หมัดเจาะเกราะ']>0,{timeout:30000});
   await page.waitForFunction(()=>window.HLFighter19Cast?.ready&&window.HLGrandStage?.fighterApprovedAtlasReady&&window.HLGrandStage?.fighterDirectionalAtlasReady,{timeout:30000});
