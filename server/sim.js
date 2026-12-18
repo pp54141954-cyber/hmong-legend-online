@@ -418,10 +418,17 @@ function createSim({ rand = Math.random } = {}) {
     p.enhRids = p.enhRids || [];
     if (p.enhRids.includes(rid)) return 'dup';
     p.enhRids.push(rid); if (p.enhRids.length > 30) p.enhRids.shift();
-    let id, lv, idx = -1;
+    let id, lv, target;
     if (m.src === 'eq') { id = c.eq.weapon; if (!id) return 'empty'; lv = eqEnh(p, 'weapon'); }
-    else if (m.src === 'bag') { idx = Math.floor(+m.i); const s = Number.isInteger(idx) ? c.bag[idx] : null; if (!s) return 'empty'; id = s.id; lv = s.enh | 0; }
-    else return 'invalid';
+    else if (m.src === 'bag') {
+      const i = Math.floor(+m.i);
+      target = Number.isInteger(i) ? c.bag[i] : null;
+      if (!target) { if (m.expect !== undefined) p.bagDirty = true; return m.expect === undefined ? 'empty' : 'weapon-changed'; }
+      id = target.id; lv = target.enh | 0;
+    } else return 'invalid';
+    if (m.expect !== undefined && (!Array.isArray(m.expect) || m.expect.length !== 2 || m.expect[0] !== id || m.expect[1] !== lv)) {
+      p.bagDirty = true; return 'weapon-changed';
+    }
     const it = CFG.items[id]; if (!it || it.type !== 'eq' || it.slot !== 'weapon') return 'not-weapon';
     if (lv >= EH.cap) return 'max';
     const st = EH.steps[lv]; if (!st) return 'invalid';
@@ -430,7 +437,7 @@ function createSim({ rand = Math.random } = {}) {
     if (countItem(p, EH.stone) < st.stone) return 'no-stone';
     c.gold -= gold; takeItem(p, EH.stone, st.stone); // หักก่อนสุ่มเสมอ (ล้มเหลวก็หัก)
     const ok = rand() < st.rate;
-    if (ok) { if (m.src === 'eq') setEnh(p, 'weapon', lv + 1); else c.bag[idx].enh = lv + 1; stats(p); }
+    if (ok) { if (m.src === 'eq') setEnh(p, 'weapon', lv + 1); else target.enh = lv + 1; stats(p); } // หักหินอาจเลื่อนดัชนีกระเป๋า แต่ไม่เปลี่ยนตัวอาวุธที่เลือก
     p.enhAt = now; p.bagDirty = true; p.dirty = true;
     const r = { ok, from: lv, to: ok ? lv + 1 : lv, item: id, gold, stone: st.stone, goldLeft: c.gold };
     p.personal.push({ k: 'enh', ok, from: r.from, to: r.to, item: id });

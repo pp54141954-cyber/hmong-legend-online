@@ -2585,7 +2585,7 @@ function shopTick(){const n=npcNear();shopNpc=n;shb.hidden=!n;const role=n?(n.ro
   if(shopOpen&&role!=='shop'){shopOpen=false;shp.hidden=true}
   if(enhOpen&&role!=='smith'){enhOpen=false;enhP.hidden=true}}
 window.shopTick=shopTick;
-function toggleShop(){if(!shopNpc)return;if(shopNpc.role==='smith'){enhOpen=!enhOpen;enhP.hidden=!enhOpen;renderEnh();return}shopOpen=!shopOpen;shp.hidden=!shopOpen;renderShop()}
+function toggleShop(){if(!shopNpc)return;if(shopNpc.role==='smith'){enhOpen=!enhOpen;enhP.hidden=!enhOpen;if(enhOpen)enhSel=null;renderEnh();return}shopOpen=!shopOpen;shp.hidden=!shopOpen;renderShop()}
 function renderShop(){if(shp.hidden)return;const I=HL.CFG.items,n=shopNpc||HL.CFG.npcs[0];shp.innerHTML='';
   const h=document.createElement('h3');h.innerHTML='<span>'+n.name+'</span>';const x=document.createElement('button');x.textContent='ปิด';x.onclick=toggleShop;h.appendChild(x);shp.appendChild(h);
   if(!NET.auth){const t=document.createElement('div');t.className='note';t.textContent='ร้านค้าใช้ได้เมื่อเล่นออนไลน์ผ่านเซิร์ฟเวอร์';shp.appendChild(t);return}
@@ -2598,15 +2598,24 @@ function renderShop(){if(shp.hidden)return;const I=HL.CFG.items,n=shopNpc||HL.CF
 /* ช่างตีเหล็ก (V2-R78 · ข้อกำหนด V1.2 ฉบับยืนยัน): ตีบวกผ่านเซิร์ฟเวอร์เท่านั้น — อัตรา เงิน และผลคิดที่เซิร์ฟเวอร์ */
 const enhP=document.createElement('div');enhP.id='enh';enhP.hidden=true;enhP.setAttribute('role','dialog');enhP.setAttribute('aria-label','ช่างตีเหล็ก');document.getElementById('app').appendChild(enhP);
 let enhOpen=false,enhSel=null,enhBusy=false,enhRid=0;
-const ENH_MSG={dead:'ตอนนี้ตีบวกไม่ได้',far:'ต้องอยู่ใกล้ช่างตีเหล็ก',cooldown:'รอสักครู่แล้วค่อยตีบวกอีกครั้ง',dup:'คำขอซ้ำ ไม่ประมวลผล',empty:'ไม่พบอาวุธที่เลือก',invalid:'เลือกอาวุธไม่ถูกต้อง','not-weapon':'ตีบวกได้เฉพาะอาวุธ',max:'ตีบวกถึงระดับสูงสุดแล้ว','no-gold':'เงินไม่พอสำหรับการตีบวก','no-stone':'หินป้องกันไม่พอ'};
+const ENH_MSG={'weapon-changed':'อาวุธที่เลือกเปลี่ยนแล้ว กรุณาเลือกใหม่',dead:'ตอนนี้ตีบวกไม่ได้',far:'ต้องอยู่ใกล้ช่างตีเหล็ก',cooldown:'รอสักครู่แล้วค่อยตีบวกอีกครั้ง',dup:'คำขอซ้ำ ไม่ประมวลผล',empty:'ไม่พบอาวุธที่เลือก',invalid:'เลือกอาวุธไม่ถูกต้อง','not-weapon':'ตีบวกได้เฉพาะอาวุธ',max:'ตีบวกถึงระดับสูงสุดแล้ว','no-gold':'เงินไม่พอสำหรับการตีบวก','no-stone':'หินป้องกันไม่พอ'};
 function enhWeapons(){const I=HL.CFG.items,out=[],eid=NET.eq&&NET.eq.weapon;if(eid&&I[eid])out.push({src:'eq',i:0,id:eid,enh:(NET.enh&&NET.enh.weapon)|0,worn:true});NET.bag.forEach((s,i)=>{const it=I[s.id];if(it&&it.type==='eq'&&it.slot==='weapon')out.push({src:'bag',i,id:s.id,enh:s.enh|0,worn:false})});return out}
 function enhStones(){let n=0;for(const s of NET.bag)if(s.id===HL.CFG.enhance.stone)n+=s.n;return n}
 function enhAtk(id,lv){return Math.round(((HL.CFG.items[id]||{}).atk||0)*(1+HL.CFG.enhance.powerPerLv*lv)*100)/100} /* ทศนิยม 2 ตำแหน่ง: อาวุธ ATK ต่ำ โบนัสต่อระดับจะไม่หายไปจากการปัดเศษ */
-function enhCur(ws){if(!ws.length)return null;const hit=enhSel&&ws.find(w=>w.src===enhSel.src&&w.i===enhSel.i);if(hit)return hit;enhSel={src:ws[0].src,i:ws[0].i};return ws[0]}
+function enhCur(ws){
+  if(!ws.length)return null;
+  if(!enhSel){enhSel={...ws[0]};return ws[0]}
+  return ws.find(w=>w.src===enhSel.src&&w.i===enhSel.i&&w.id===enhSel.id&&(w.src==='eq'||w.enh===enhSel.enh))||null
+}
 function enhNum(n){return Number(n).toLocaleString('en-US')}
 function enhGold(lv){const E=HL.CFG.enhance,s=E.steps[lv];return lv>=E.goldCapFrom?Math.min(s.gold,E.goldCap):s.gold} /* เงินต่อการพยายามจริง: เพดานมีผลตั้งแต่ระดับ goldCapFrom ขึ้นไป */
 function enhNote(t,cls){const d=document.createElement('div');d.className=cls||'note';d.textContent=t;enhP.appendChild(d)}
-function enhGo(w){if(enhBusy||!w)return;enhBusy=true;enhRid++;send({t:'enh',src:w.src,i:w.i,rid:'e'+enhRid+'-'+Date.now().toString(36)});setTimeout(()=>{if(enhBusy){enhBusy=false;renderEnh()}},3000);renderEnh()}
+function enhGo(w){
+  if(enhBusy||!w)return;
+  if(NET.state!=='online'){HL.say('ยังไม่เชื่อมต่อ ลองใหม่เมื่อออนไลน์');return}
+  enhBusy=true;const n=++enhRid;send({t:'enh',src:w.src,i:w.i,expect:[w.id,w.enh],rid:'e'+n+'-'+Date.now().toString(36)});
+  setTimeout(()=>{if(enhBusy&&enhRid===n){enhBusy=false;renderEnh()}},3000);renderEnh()
+}
 function renderEnh(){if(enhP.hidden)return;const E=HL.CFG.enhance,I=HL.CFG.items,sm=shopNpc&&shopNpc.role==='smith'?shopNpc:null;enhP.innerHTML='';
   const h=document.createElement('h3');h.innerHTML='<span>ช่างตีเหล็ก</span>';const x=document.createElement('button');x.textContent='ปิด';x.onclick=toggleShop;h.appendChild(x);enhP.appendChild(h);
   if(!NET.auth){enhNote('การตีบวกใช้ได้เมื่อเล่นออนไลน์ผ่านเซิร์ฟเวอร์');return}
@@ -2618,8 +2627,8 @@ function renderEnh(){if(enhP.hidden)return;const E=HL.CFG.enhance,I=HL.CFG.items
     for(const w of ws){const it=I[w.id],b=document.createElement('button');b.className='it'+(cur&&cur.src===w.src&&cur.i===w.i?' sel':'');
       const t=document.createElement('span');t.textContent=it.name+(w.enh?' +'+w.enh:'');const d=document.createElement('small');d.textContent=(w.worn?'ใส่อยู่':'ในกระเป๋า')+' · ATK '+enhAtk(w.id,w.enh);
       const im=iconImg(w.id);if(im)b.append(im);b.append(t,d);b.setAttribute('aria-label','เลือก '+it.name+(w.enh?' +'+w.enh:''));
-      b.onclick=()=>{enhSel={src:w.src,i:w.i};renderEnh()};list.appendChild(b)}
-    enhP.appendChild(list)}
+      b.onclick=()=>{enhSel={...w};renderEnh()};list.appendChild(b)}
+    enhP.appendChild(list);if(!cur)enhNote('อาวุธที่เลือกเปลี่ยนแล้ว กรุณาเลือกใหม่ก่อนตีบวก')}
   if(cur){const it=I[cur.id],lv=cur.enh;
     if(lv>=E.cap)enhNote(it.name+' ถึงระดับสูงสุด +'+E.cap+' แล้ว');
     else{const s=E.steps[lv];
