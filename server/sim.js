@@ -209,11 +209,15 @@ function createSim({ rand = Math.random } = {}) {
     }
   }
   // คำขอจากเครื่องผู้เล่น: use / equip (ช่องในกระเป๋า) หรือ unequip (ชื่อช่องอุปกรณ์)
-  function inv(p, op, arg, now) {
+  function inv(p, op, arg, now, expect) {
+    // ลูกค้าเดิมไม่มี expect; หน้ากระเป๋าใหม่ตรวจของที่เลือกซ้ำก่อนเปลี่ยนข้อมูลจริง
+    const same = (id, enh, n) => expect === undefined ||
+      (Array.isArray(expect) && expect.length === 3 && expect[0] === id && expect[1] === enh && expect[2] === n);
     if (p.dead) return 'dead';
     const bag = p.c.bag;
     if (op === 'use' || op === 'equip') {
       const i = Math.floor(+arg), s = bag[i]; if (!Number.isInteger(i) || !s) return 'empty';
+      if (!same(s.id, s.enh || 0, s.n)) { p.bagDirty = true; return 'bag-changed'; }
       const it = CFG.items[s.id];
       if (op === 'use') {
         if (it.type !== 'use') return 'not-usable';
@@ -236,6 +240,7 @@ function createSim({ rand = Math.random } = {}) {
       }
     } else if (op === 'unequip') {
       if (!Object.prototype.hasOwnProperty.call(p.c.eq, arg) || !p.c.eq[arg]) return 'empty';
+      if (!same(p.c.eq[arg], eqEnh(p, arg), 1)) { p.bagDirty = true; return 'bag-changed'; }
       if (bag.length >= B.slots) return 'bag-full';
       bag.push(entry(p.c.eq[arg], eqEnh(p, arg))); p.c.eq[arg] = null; setEnh(p, arg, 0); stats(p);
     } else return 'invalid';
