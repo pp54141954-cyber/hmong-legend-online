@@ -98,6 +98,19 @@ async function main() {
       assert.deepEqual(await page.evaluate(()=>[HL.joy,HL.inputDir()]),[null,[0,0]]);
       await send('touchEnd');
       verified('Focus loss clears the active joystick');
+      // Mobile navigation/cache can fire pagehide without a separate blur event.
+      await send('touchStart',[at]);
+      await send('touchMove',[drag]);
+      await page.waitForFunction(()=>HL.inputDir()[0]>.5);
+      await page.evaluate(()=>window.dispatchEvent(new PageTransitionEvent('pagehide',{persisted:true})));
+      assert.deepEqual(await page.evaluate(()=>[HL.joy,HL.inputDir()]),[null,[0,0]]);
+      await send('touchEnd');
+      await page.evaluate(()=>window.dispatchEvent(new PageTransitionEvent('pageshow',{persisted:true})));
+      await send('touchStart',[at]);
+      await page.waitForFunction(()=>!!HL.joy);
+      await send('touchCancel');
+      await page.waitForFunction(()=>HL.joy===null);
+      verified('Page hide clears stale touch and restore accepts a new touch');
     }
     assert.deepEqual(errors,[]);
     verified('No JavaScript errors');
