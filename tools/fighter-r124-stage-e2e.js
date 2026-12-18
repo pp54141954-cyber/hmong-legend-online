@@ -52,6 +52,11 @@ async function until(f,n){for(let i=0;i<300;i++){if(await f())return;await sleep
    const denied=p.denied||0;
    await page.locator('#skills button.sk[data-i="'+slot+'"]').tap({timeout:12000});
    await until(()=>p.cd[slot]>0,'server accepted '+slot);
+   // Assert on the server's MP immediately upon acceptance; WebKit rendering
+   // can take seconds, during which normal server regen restores MP.
+   const cost=CFG.mp.costOf('นักสู้',slot),mpAccepted=p.mp;
+   assert.ok(mpAccepted>=p.maxMp-cost-.2&&mpAccepted<=p.maxMp-cost+1.5,
+     'server MP debit mismatch '+JSON.stringify({slot,face,cost,mpAccepted,maxMp:p.maxMp}));
    await page.waitForFunction(({slot,face,prev})=>
     window.HLGrandStage.fighterAtlasFrames>prev.vfx&&window.HLGrandStage.fighterLastFrame?.slot===slot&&window.HLGrandStage.fighterLastFrame?.dir===face,
     {slot,face,prev},{timeout:16000});
@@ -59,7 +64,7 @@ async function until(f,n){for(let i=0;i<300;i++){if(await f())return;await sleep
    assert.equal(now.pending,null);assert.equal(p.denied||0,denied);
    if(costume)assert.equal(now.draw,prev.cast,'Costume should preserve native character sprite');
    else assert.ok(now.draw>prev.cast,'Cast19 not drawn');
-   assert.ok(p.mp<=p.maxMp-CFG.mp.costOf('นักสู้',slot)+3,'MP not debited correctly');
+   assert.ok(p.mp>=0&&p.mp<=p.maxMp,'server MP remains within valid range');
   }
   for(const face of ['S','N','W','E'])for(let slot=3;slot<=11;slot++)await cast(slot,face,false);
   console.log('PASS 36 HUD + server + Cast19 + VFX');
