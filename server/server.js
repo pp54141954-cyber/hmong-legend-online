@@ -17,6 +17,7 @@ const CONF = {
   tickHz: 10,               // ส่ง snapshot 10 ครั้ง/วินาที
   simHz: 20,                // จำลองโลก 20 ครั้ง/วินาที
   admins: (process.env.ADMIN_USERS || '').split(/[,\n;]/).map(s => normName(s)).filter(Boolean), // ชื่อบัญชีผู้ดูแล (ตั้งใน Render → Environment) — ไม่ฝังในโค้ด
+  adminRecoveryHash: process.env.ADMIN_RECOVERY_HASH || '', // optional salted verifier, never the password
   allowDebug: process.env.ALLOW_DEBUG === '1', // ปุ่มทดสอบ (ตั้ง Job 30) ใช้ได้เฉพาะเซิร์ฟเวอร์ทดสอบ
   saveEverySec: 30,         // บันทึกลงฐานข้อมูลทุก 30 วินาที และตอนออก
   sessionTtlMs: 24 * 3600e3,
@@ -52,6 +53,14 @@ function createServer(opts = {}) {
   const conf = { ...CONF, ...opts }; conf.admins = (conf.admins || []).map(normName).filter(Boolean);
   fs.mkdirSync(path.dirname(conf.dbFile), { recursive: true });
   const db = DB.open(conf.dbFile);
+  // Trusted service configuration only: never accept recovery hashes or identities via the public API.
+  if (conf.adminRecoveryHash) {
+    const admins = [...new Set(conf.admins)];
+    try {
+      if (admins.length !== 1 || !/^[\p{L}\p{N}_]{3,16}$/u.test(admins[0])) throw new Error('Admin recovery requires exactly one valid configured administrator');
+      db.recoverAdmin(admins[0], conf.adminRecoveryHash, START, normName);
+    } catch (e) { db.close(); throw e; }
+  }
   const online = new Map(); // account_id -> player
   const sim = createSim();
   const log = (...a) => { if (!conf.quiet) console.log(new Date().toISOString(), ...a); };

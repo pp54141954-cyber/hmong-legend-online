@@ -85,6 +85,29 @@ function open(file) {
   };
 
   return {
+    recoverAdmin(username, passwordHash, start, normalize) {
+      if (!/^scrypt\$[0-9a-f]{32}\$[0-9a-f]{64}$/.test(passwordHash)) throw new Error('Invalid admin recovery configuration');
+      db.exec('BEGIN IMMEDIATE');
+      try {
+        db.exec('CREATE TABLE IF NOT EXISTS admin_recovery (account_id INTEGER PRIMARY KEY REFERENCES accounts(id), applied TEXT NOT NULL)');
+        const matches = db.prepare('SELECT id, username FROM accounts').all().filter(a => normalize(a.username) === username);
+        if (matches.length > 1) throw new Error('Ambiguous administrator account; recovery not applied');
+        const marker = crypto.createHash('sha256').update(passwordHash).digest('hex');
+        let id = matches[0]?.id;
+        if (id && db.prepare('SELECT applied FROM admin_recovery WHERE account_id=?').get(id)?.applied === marker) {
+          db.exec('COMMIT'); return 'unchanged';
+        }
+        if (!id) {
+          id = Number(q.insAcc.run(username, passwordHash, Date.now()).lastInsertRowid);
+          q.insChar.run(id, username, start.zone, start.x, start.y, 'S', 1, 0, 1, 0, Date.now());
+        } else {
+          db.prepare('UPDATE accounts SET password_hash=? WHERE id=?').run(passwordHash,id);
+        }
+        db.prepare('DELETE FROM sessions WHERE account_id=?').run(id);
+        db.prepare('INSERT INTO admin_recovery (account_id,applied) VALUES (?,?) ON CONFLICT(account_id) DO UPDATE SET applied=excluded.applied').run(id,marker);
+        db.exec('COMMIT'); return 'applied';
+      } catch (e) { db.exec('ROLLBACK'); throw e; }
+    },
     register(username, pass, start) {
       if (q.getAcc.get(username)) return { error: 'ชื่อนี้มีผู้ใช้แล้ว' };
       const r = q.insAcc.run(username, hash(pass), Date.now());
