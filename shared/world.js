@@ -603,6 +603,12 @@ CFG.fighterSpearPerk=id=>{
   if(!it||it.cls!=='นักสู้'||it.slot!=='weapon'||it.line!=='L22'||!Number.isInteger(it.tier)||it.tier<5||it.tier>7)return null;
   return {skillKey:3,reach:[6,9,12][it.tier-5]};
 };
+// R124 Fighter trial: one Spirit Axe counter per Iron Skin activation.
+CFG.fighterAxePerk=id=>{
+  const it=CFG.items[id];
+  if(!it||it.cls!=='นักสู้'||it.slot!=='weapon'||it.line!=='L23'||!Number.isInteger(it.tier)||it.tier<5||it.tier>7)return null;
+  return {guardKey:6,counterKey:7,pct:[10,15,20][it.tier-5],seconds:4};
+};
 /* R124 cosmetic weapon effects: Epic+ or enhancement cap. */
 CFG.weaponFxRank=(id,enh=0)=>{
   const it=CFG.items[id];

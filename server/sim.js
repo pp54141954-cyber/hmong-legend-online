@@ -472,12 +472,16 @@ function createSim({ rand = Math.random } = {}) {
     p.dirty = true;
   }
 
-  function resetBow(p) { p.bowStreak = null; p.bowRevision = (p.bowRevision || 0) + 1; }
+  function resetBow(p) { p.axeGuard = p.axeCounter = null; p.bowStreak = null; p.bowRevision = (p.bowRevision || 0) + 1; }
   function bowStillEquipped(p, z, shot) {
     return !!shot && players.has(p) && !p.dead && p.c.zone === z.id && clsOf(p) === 'นักธนู' &&
       p.c.eq.weapon === shot.id && (p.bowRevision || 0) === shot.revision;
   }
-  function damageMon(p, z, m, mult, shot, swordHit) {
+  function axeMatch(p, z, hold) {
+    return !!hold && players.has(p) && !p.dead && p.c.zone === z.id && hold.zone === z.id &&
+      clsOf(p) === 'นักสู้' && p.c.eq.weapon === hold.id && (p.bowRevision || 0) === hold.revision;
+  }
+  function damageMon(p, z, m, mult, shot, swordHit, axeProc = false) {
     const perk = bowStillEquipped(p, z, shot) ? shot.perk : null;
     const sword = swordHit && players.has(p) && !p.dead && p.c.zone === z.id && clsOf(p) === CLASS &&
       p.c.eq.weapon === swordHit.id && (p.bowRevision || 0) === swordHit.revision ? swordHit.perk : null;
@@ -495,7 +499,7 @@ function createSim({ rand = Math.random } = {}) {
     }
     mult *= (p.buffT > 0 ? 1 + p.buffBonus : 1) * (m.markT > 0 ? 1 + m.markBonus : 1);
     const r = Combat.damage(p.atk, mult, rand(), rand() - (p.bon ? p.bon.crit : 0) - chanceAdd, 1.5 + ((p.bon && p.bon.critDmg) || 0) + critAdd); // โอกาสคริติคอล = 10% + โบนัสสกิลติดตัว
-    m.hp -= r.dmg; z.events.push({ k: 'dmg', id: m.id, dmg: r.dmg, crit: r.crit, by: p.id, ...(bowProc ? { bowProc } : {}) });
+    m.hp -= r.dmg; z.events.push({ k: 'dmg', id: m.id, dmg: r.dmg, crit: r.crit, by: p.id, ...(bowProc ? { bowProc } : {}), ...(axeProc ? { axeProc: true } : {}) });
     if (m.c.boss) (m.dmgBy ||= new Map()).set(p, (m.dmgBy.get(p) || 0) + Math.min(r.dmg, r.dmg + m.hp)); // ดาเมจที่ทำจริงต่อบอส
     if (m.state === 'idle' || m.state === 'return') { m.state = 'chase'; m.target = p; }
     if (m.hp <= 0) {
@@ -571,7 +575,15 @@ function createSim({ rand = Math.random } = {}) {
   const alive = z => z.mons.filter(m => m.state !== 'dead');
   function doHit(p, z, sk, mult, ox, oy, dir) {
     let hits = 0;
-    for (const m of alive(z)) { if (!Combat.inShape(sk, sk.range + m.c.size, ox, oy, dir, m.x, m.y - m.c.size * .6)) continue; damageMon(p, z, m, mult, null, sk.sword); hits++; }
+    for (const m of alive(z)) {
+      if (!Combat.inShape(sk, sk.range + m.c.size, ox, oy, dir, m.x, m.y - m.c.size * .6)) continue;
+      const charge = p.axeCounter;
+      const proc = !hits && sk.fighterAxe?.role === 'counter' && axeMatch(p, z, sk.fighterAxe) &&
+        axeMatch(p, z, charge) && simSeconds <= charge.until;
+      if (proc) p.axeCounter = null;
+      damageMon(p, z, m, proc ? mult * (1 + charge.pct / 100) : mult, null, sk.sword, proc);
+      hits++;
+    }
     return hits;
   }
   const later = (z, t, f) => z.pending.push({ t, f });
@@ -585,7 +597,13 @@ function createSim({ rand = Math.random } = {}) {
     const sx = from.x, sy = from.y, ox = sx, oy = sy - 14, dir = from.dir, [ux, uy] = DV[dir];
     switch (sk.shape) {
       case 'move': return place(p, dashFrom(z, sx, sy, dir, sk.dist, 1));
-      case 'guard': p.guardT = sk.dur; p.guardRed = sk.red; return;
+      case 'guard': {
+        p.guardT = sk.dur; p.guardRed = sk.red; p.axeGuard = null;
+        if (sk.fighterAxe?.role === 'guard' && axeMatch(p, z, sk.fighterAxe)) {
+          p.axeGuard = sk.fighterAxe; p.axeCounter = null;
+        }
+        return;
+      }
       case 'buff': p.buffT = sk.dur; p.buffBonus = sk.bonus; return;
       case 'mark': for (const m of alive(z)) { if (!Combat.inShape(sk, sk.range + m.c.size, ox, oy, dir, m.x, m.y - m.c.size * .6)) continue; damageMon(p, z, m, sk.mult); m.markT = sk.markDur; m.markBonus = sk.markBonus; } return;
       case 'dash': doHit(p, z, { shape: 'line', range: sk.range, width: sk.width }, sk.mult, ox, oy, dir); return place(p, dashFrom(z, sx, sy, dir, sk.range, 1));
@@ -607,7 +625,7 @@ function createSim({ rand = Math.random } = {}) {
       case 'heal': { // ฟื้น HP ตัวเอง + สมาชิกปาร์ตี้ในรัศมี (โซนเดียวกัน ยังไม่ตาย)
         const pt = partyOf(p), who = pt ? [...pt.members].filter(q => players.has(q) && !q.dead && q.c.zone === p.c.zone && Math.hypot(q.c.x - sx, q.c.y - sy) <= sk.radius) : [p];
         if (!who.includes(p)) who.push(p);
-        for (const q of who) { const amt = Math.round(q.maxHp * sk.heal); q.hp = Math.min(q.maxHp, q.hp + amt); q.personal.push({ k: 'heal', amt, by: p.id }); if (sk.guard) { q.guardT = sk.dur; q.guardRed = sk.guard; } if (sk.buff) { q.buffT = sk.dur; q.buffBonus = sk.buff; } q.dirty = true; }
+        for (const q of who) { const amt = Math.round(q.maxHp * sk.heal); q.hp = Math.min(q.maxHp, q.hp + amt); q.personal.push({ k: 'heal', amt, by: p.id }); if (sk.guard) { q.axeGuard = null; q.guardT = sk.dur; q.guardRed = sk.guard; } if (sk.buff) { q.buffT = sk.dur; q.buffBonus = sk.buff; } q.dirty = true; }
         return; }
       case 'line': return doHit(p, z, sk, sk.mult, ox, oy, dir);
       case 'multi': for (let k = 0; k < sk.hits; k++) later(z, k * .1, () => doHit(p, z, sk, sk.mult, p.c.x, p.c.y - 14, p.c.dir)); return;
@@ -648,6 +666,12 @@ function createSim({ rand = Math.random } = {}) {
       const id = p.c.eq.weapon, perk = CFG.fighterSpearPerk(id);
       if (perk?.skillKey === key) eff.fighterSpear = { id, reach: perk.reach, revision: p.bowRevision || 0 };
     }
+    if (clsOf(p) === 'นักสู้') {
+      const id = p.c.eq.weapon, perk = CFG.fighterAxePerk(id);
+      const role = perk?.guardKey === key && sk.shape === 'guard' ? 'guard' :
+        perk?.counterKey === key && sk.shape === 'counter' ? 'counter' : null;
+      if (role) eff.fighterAxe = { id, role, pct: perk.pct, seconds: perk.seconds, zone: p.c.zone, revision: p.bowRevision || 0 };
+    }
     if (key !== 'b' && eff.mult) eff.mult = sk.mult * (1 + B.skillDmg) * (1 + (p.matk || 0) / Math.max(1, p.atk)); // พลังเวทบวกเข้าดาเมจสกิล: ดาเมจเป็นเชิงเส้นกับ ATK จึงเท่ากับ (ATK+พลังเวท)×ค่าท่า (V2-R108)
     for (const k of ['dur', 'markDur']) if (eff[k]) eff[k] = sk[k] * (1 + B.dur);
     if (eff.radius) eff.radius = sk.radius * (1 + B.radius);
@@ -677,7 +701,11 @@ function createSim({ rand = Math.random } = {}) {
     r.dmg = Math.max(1, r.dmg - (p.def || 0)); // เกราะลดดาเมจแบบหักตรง (ค่าชั่วคราว)
     if (p.guardT > 0) r.dmg = Math.max(1, Math.round(r.dmg * (1 - p.guardRed)));
     p.hp -= r.dmg; p.personal.push({ k: 'hurt', dmg: r.dmg, guard: p.guardT > 0, by: m.id });
-    if (p.hp <= 0) { p.hp = 0; p.dead = true; p.deadT = CFG.player.respawnSec; p.personal.push({ k: 'dead' }); for (const z of Object.values(zones)) for (const mm of z.mons) if (mm.target === p) mm.target = null; }
+    if (p.hp > 0 && p.guardT > 0 && axeMatch(p, zoneOf(p), p.axeGuard)) {
+      const guard = p.axeGuard; p.axeGuard = null;
+      p.axeCounter = { ...guard, until: simSeconds + guard.seconds };
+    }
+    if (p.hp <= 0) { p.axeGuard = p.axeCounter = null; p.hp = 0; p.dead = true; p.deadT = CFG.player.respawnSec; p.personal.push({ k: 'dead' }); for (const z of Object.values(zones)) for (const mm of z.mons) if (mm.target === p) mm.target = null; }
   }
 
   function monMove(z, m, tx, ty, sp, dt) {
@@ -723,6 +751,8 @@ function createSim({ rand = Math.random } = {}) {
     WT = CFG.worldClock((now ?? Date.now() / 1000) + timeOff);
     for (const z of Object.values(zones)) for (const m of z.mons) gateBoss(m);
     for (const p of players) {
+      if (p.axeGuard && (p.dead || p.axeGuard.zone !== p.c.zone || p.guardT <= dt)) p.axeGuard = null;
+      if (p.axeCounter && (p.dead || p.axeCounter.zone !== p.c.zone || simSeconds > p.axeCounter.until)) p.axeCounter = null;
       if (p.bowStreak && (p.dead || p.c.zone !== p.bowStreak.zone || simSeconds > p.bowStreak.until)) p.bowStreak = null;
       if (p.c.quests && p.c.quests.bn && p.c.quests.bn.act) bntTick(p, bntNow());
       p.buffT = Math.max(0, p.buffT - dt); p.guardT = Math.max(0, p.guardT - dt); p.invT = Math.max(0, (p.invT || 0) - dt);
