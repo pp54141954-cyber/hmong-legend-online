@@ -913,6 +913,16 @@ CFG.bowPerk=id=>{
   if(it.line==='L06')return {kind:'streak',pct:[10,15,20][it.tier-5],hits:4,seconds:4};
   return null;
 };
+// R124 sword passives: tier 5–7 only; enhancement does not unlock them.
+CFG.swordPerk=id=>{
+  const it=CFG.items[id];
+  if(!it||it.cls!=='นักดาบ'||it.slot!=='weapon'||!Number.isInteger(it.tier)||it.tier<5||it.tier>7)return null;
+  const i=it.tier-5;
+  if(it.line==='L01')return {kind:'heavy',pct:[12,18,24][i],skillKey:8};
+  if(it.line==='L02')return {kind:'agile',speed:[2,3,4][i],chance:[2,3,4][i]};
+  if(it.line==='L03')return {kind:'crit',pct:[10,15,20][i]};
+  return null;
+};
 /* R124 cosmetic weapon effects: Epic+ or enhancement cap. */
 CFG.weaponFxRank=(id,enh=0)=>{
   const it=CFG.items[id];
@@ -2614,14 +2624,18 @@ const iconImg=(id,enh=0)=>{
   }
   return box
 };
-const bowPerkText=id=>{
+const weaponPerkText=id=>{
+  const s=HL.CFG.swordPerk(id);
+  if(s?.kind==='heavy')return HL.CFG.skillFor('นักดาบ',s.skillKey).name+': ดาเมจ +'+s.pct+'%';
+  if(s?.kind==='agile')return 'เคลื่อนที่ +'+s.speed+'% · ฟันปกติ: โอกาสคริ +'+s.chance+' จุดเปอร์เซ็นต์';
+  if(s?.kind==='crit')return 'ฟันปกติติดคริ: ดาเมจคริ +'+s.pct+' จุดเปอร์เซ็นต์';
   const p=HL.CFG.bowPerk(id);
   if(!p)return '';
   if(p.kind==='boss')return 'ยิงปกติใส่บอส: ดาเมจ +'+p.pct+'%';
   if(p.kind==='crit')return 'ยิงปกติติดคริ: ดาเมจคริ +'+p.pct+' จุดเปอร์เซ็นต์';
   return 'ยิงปกติโดนเป้าเดิม '+p.hits+' นัดติด: นัดที่ '+p.hits+' ดาเมจ +'+p.pct+'% (เว้นได้ไม่เกิน '+p.seconds+' วินาที)';
 };
-const itemInfo=(it,id)=>it.type==='use'?'ฟื้น HP '+it.heal:it.type==='eq'?[it.atk?'ATK +'+it.atk:'',it.def?'DEF +'+it.def:'',it.hp?'HP +'+it.hp:'',it.spd?'ความเร็ว +'+Math.round(it.spd*100)+'%':'',it.tier?'ระดับ '+it.tier+'/7':'',it.reqLv?'ต้องการ Lv '+it.reqLv:'',bowPerkText(id)].filter(Boolean).join(' '):'วัตถุดิบ';
+const itemInfo=(it,id)=>it.type==='use'?'ฟื้น HP '+it.heal:it.type==='eq'?[it.atk?'ATK +'+it.atk:'',it.def?'DEF +'+it.def:'',it.hp?'HP +'+it.hp:'',it.spd?'ความเร็ว +'+Math.round(it.spd*100)+'%':'',it.tier?'ระดับ '+it.tier+'/7':'',it.reqLv?'ต้องการ Lv '+it.reqLv:'',weaponPerkText(id)].filter(Boolean).join(' '):'วัตถุดิบ';
 /* หน้าต่างกระเป๋าแบบใหม่ (V2-R119 ร่าง รอเจ้าของอนุมัติ): ปิดไว้ก่อน — เปิดดูได้ด้วย localStorage hl_bagv2=1 (ใช้ในสำเนาเกม/ชุดทดสอบ) */
 const BAG_V2_DEFAULT=false;let bagMode;const bagV2=()=>{if(bagMode!==undefined)return bagMode;try{const v=localStorage.getItem('hl_bagv2');return v===null?BAG_V2_DEFAULT:v==='1'}catch(e){return BAG_V2_DEFAULT}};
 function bagModeButton(v2){
@@ -2780,7 +2794,7 @@ function renderEnh(){if(enhP.hidden)return;const E=HL.CFG.enhance,I=HL.CFG.items
   if(!ws.length)enhNote('ยังไม่มีอาวุธ — ใส่อาวุธที่ช่องอาวุธหรือเก็บอาวุธไว้ในกระเป๋าก่อน');
   else{const list=document.createElement('div');list.className='items';
     for(const w of ws){const it=I[w.id],b=document.createElement('button');b.className='it'+(cur&&cur.src===w.src&&cur.i===w.i?' sel':'');
-      const t=document.createElement('span');t.textContent=it.name+(w.enh?' +'+w.enh:'');const d=document.createElement('small');d.textContent=(w.worn?'ใส่อยู่':'ในกระเป๋า')+' · '+(it.tier?'ระดับ '+it.tier+'/7 · ':'')+'ATK '+enhAtk(w.id,w.enh)+(bowPerkText(w.id)?' · '+bowPerkText(w.id):'');
+      const t=document.createElement('span');t.textContent=it.name+(w.enh?' +'+w.enh:'');const d=document.createElement('small');d.textContent=(w.worn?'ใส่อยู่':'ในกระเป๋า')+' · '+(it.tier?'ระดับ '+it.tier+'/7 · ':'')+'ATK '+enhAtk(w.id,w.enh)+(weaponPerkText(w.id)?' · '+weaponPerkText(w.id):'');
       const im=iconImg(w.id,w.enh);if(im)b.append(im);b.append(t,d);b.setAttribute('aria-label','เลือก '+it.name+(w.enh?' +'+w.enh:''));
       b.onclick=()=>{enhSel={...w};renderEnh()};list.appendChild(b)}
     enhP.appendChild(list);if(!cur)enhNote('อาวุธที่เลือกเปลี่ยนแล้ว กรุณาเลือกใหม่ก่อนตีบวก')}

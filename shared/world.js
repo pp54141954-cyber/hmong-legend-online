@@ -587,6 +587,16 @@ CFG.bowPerk=id=>{
   if(it.line==='L06')return {kind:'streak',pct:[10,15,20][it.tier-5],hits:4,seconds:4};
   return null;
 };
+// R124 sword passives: tier 5–7 only; enhancement does not unlock them.
+CFG.swordPerk=id=>{
+  const it=CFG.items[id];
+  if(!it||it.cls!=='นักดาบ'||it.slot!=='weapon'||!Number.isInteger(it.tier)||it.tier<5||it.tier>7)return null;
+  const i=it.tier-5;
+  if(it.line==='L01')return {kind:'heavy',pct:[12,18,24][i],skillKey:8};
+  if(it.line==='L02')return {kind:'agile',speed:[2,3,4][i],chance:[2,3,4][i]};
+  if(it.line==='L03')return {kind:'crit',pct:[10,15,20][i]};
+  return null;
+};
 /* R124 cosmetic weapon effects: Epic+ or enhancement cap. */
 CFG.weaponFxRank=(id,enh=0)=>{
   const it=CFG.items[id];

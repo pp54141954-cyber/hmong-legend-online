@@ -71,7 +71,8 @@ function createSim({ rand = Math.random } = {}) {
     let atk = 0, def = 0, hp = 0, spd = 0;
     for (const [sl, id] of Object.entries(eq)) { const it = id && CFG.items[id]; if (it) { const up = sl === 'weapon' ? 1 + CFG.enhance.powerPerLv * eqEnh(p, 'weapon') : 1; atk += (it.atk || 0) * up; def += it.def || 0; hp += it.hp || 0; spd += it.spd || 0; } } // อาวุธตีบวกได้ ATK เพิ่มตามระดับ (V2-R78)
     const B = p.bon = skillBonus(p), S = CFG.stats.bonus(p.c.st); // แต้มสเตตัส: ATK/HP/DEF บวกก่อนคูณโบนัส %, AGI/LUK รวมในโบนัส
-    B.spd += S.spd + spd; B.cdr += S.cdr; B.crit += S.crit; B.critDmg = S.critDmg; // spd จากอุปกรณ์ (ปีก V2-R113)
+    const sword = clsOf(p) === CLASS ? CFG.swordPerk(eq.weapon) : null;
+    B.spd += S.spd + spd + (sword?.speed || 0) / 100; B.cdr += S.cdr; B.crit += S.crit; B.critDmg = S.critDmg; // spd จากอุปกรณ์ (ปีก V2-R113)
     p.maxHp = Math.round((P.baseHP + (p.c.lv - 1) * P.hpPerLv + hp + S.hp) * (1 + B.hpPct)); p.atk = Math.round((P.baseAtk + (p.c.lv - 1) * P.atkPerLv + atk + S.atk) * (1 + B.atkPct)); p.matk = Math.round(S.matk * (1 + B.matkPct)); p.def = def + S.def;
     if (p.hp > p.maxHp) p.hp = p.maxHp;
     p.maxMp = CFG.mp.maxFor(clsOf(p), p.c.lv, B.mpPct); if (p.maxMp) p.maxMp += S.mp; if (p.mp > p.maxMp) p.mp = p.maxMp; // พลังเวท (MP) V2-R86: อาชีพที่ไม่มี MP ได้ 0
@@ -122,7 +123,7 @@ function createSim({ rand = Math.random } = {}) {
     const cur = p.c.eq.weapon, it = cur && CFG.items[cur];
     if (!it || !it.cls || it.cls === cls) return;
     if (!putItem(p, cur, eqEnh(p, 'weapon'))) return; // ค่าตีบวกติดไปกับอาวุธเดิมที่เก็บเข้ากระเป๋า (V2-R78)
-    p.c.eq.weapon = null; setEnh(p, 'weapon', 0);
+    resetBow(p); p.c.eq.weapon = null; setEnh(p, 'weapon', 0);
     const next = (CFG.classWeapon[cls] || 'sword') + '_wood';
     p.c.eq.weapon = CFG.items[next] ? next : null;
   }
@@ -476,9 +477,13 @@ function createSim({ rand = Math.random } = {}) {
     return !!shot && players.has(p) && !p.dead && p.c.zone === z.id && clsOf(p) === 'นักธนู' &&
       p.c.eq.weapon === shot.id && (p.bowRevision || 0) === shot.revision;
   }
-  function damageMon(p, z, m, mult, shot) {
+  function damageMon(p, z, m, mult, shot, swordHit) {
     const perk = bowStillEquipped(p, z, shot) ? shot.perk : null;
-    let critAdd = 0, bowProc = null;
+    const sword = swordHit && players.has(p) && !p.dead && p.c.zone === z.id && clsOf(p) === CLASS &&
+      p.c.eq.weapon === swordHit.id && (p.bowRevision || 0) === swordHit.revision ? swordHit.perk : null;
+    let critAdd = sword?.kind === 'crit' ? sword.pct / 100 : 0, bowProc = null;
+    const chanceAdd = sword?.kind === 'agile' ? sword.chance / 100 : 0;
+    if (sword?.kind === 'heavy') mult *= 1 + sword.pct / 100;
     if (perk?.kind === 'boss' && m.c.boss) mult *= 1 + perk.pct / 100;
     if (perk?.kind === 'crit') critAdd = perk.pct / 100;
     if (perk?.kind === 'streak') {
@@ -489,7 +494,7 @@ function createSim({ rand = Math.random } = {}) {
       } else p.bowStreak = { zone: z.id, target: m, count, until: simSeconds + perk.seconds };
     }
     mult *= (p.buffT > 0 ? 1 + p.buffBonus : 1) * (m.markT > 0 ? 1 + m.markBonus : 1);
-    const r = Combat.damage(p.atk, mult, rand(), rand() - (p.bon ? p.bon.crit : 0), 1.5 + ((p.bon && p.bon.critDmg) || 0) + critAdd); // โอกาสคริติคอล = 10% + โบนัสสกิลติดตัว
+    const r = Combat.damage(p.atk, mult, rand(), rand() - (p.bon ? p.bon.crit : 0) - chanceAdd, 1.5 + ((p.bon && p.bon.critDmg) || 0) + critAdd); // โอกาสคริติคอล = 10% + โบนัสสกิลติดตัว
     m.hp -= r.dmg; z.events.push({ k: 'dmg', id: m.id, dmg: r.dmg, crit: r.crit, by: p.id, ...(bowProc ? { bowProc } : {}) });
     if (m.c.boss) (m.dmgBy ||= new Map()).set(p, (m.dmgBy.get(p) || 0) + Math.min(r.dmg, r.dmg + m.hp)); // ดาเมจที่ทำจริงต่อบอส
     if (m.state === 'idle' || m.state === 'return') { m.state = 'chase'; m.target = p; }
@@ -566,7 +571,7 @@ function createSim({ rand = Math.random } = {}) {
   const alive = z => z.mons.filter(m => m.state !== 'dead');
   function doHit(p, z, sk, mult, ox, oy, dir) {
     let hits = 0;
-    for (const m of alive(z)) { if (!Combat.inShape(sk, sk.range + m.c.size, ox, oy, dir, m.x, m.y - m.c.size * .6)) continue; damageMon(p, z, m, mult); hits++; }
+    for (const m of alive(z)) { if (!Combat.inShape(sk, sk.range + m.c.size, ox, oy, dir, m.x, m.y - m.c.size * .6)) continue; damageMon(p, z, m, mult, null, sk.sword); hits++; }
     return hits;
   }
   const later = (z, t, f) => z.pending.push({ t, f });
@@ -629,6 +634,12 @@ function createSim({ rand = Math.random } = {}) {
     if (key === 'b' && clsOf(p) === 'นักธนู') {
       const id = p.c.eq.weapon, perk = CFG.bowPerk(id);
       if (perk) eff.bow = { id, perk, revision: p.bowRevision || 0 };
+    }
+    if (clsOf(p) === CLASS) {
+      const id = p.c.eq.weapon, perk = CFG.swordPerk(id);
+      if (perk && (perk.kind === 'heavy' ? key === perk.skillKey : key === 'b')) {
+        eff.sword = { id, perk, revision: p.bowRevision || 0 };
+      }
     }
     if (key !== 'b' && eff.mult) eff.mult = sk.mult * (1 + B.skillDmg) * (1 + (p.matk || 0) / Math.max(1, p.atk)); // พลังเวทบวกเข้าดาเมจสกิล: ดาเมจเป็นเชิงเส้นกับ ATK จึงเท่ากับ (ATK+พลังเวท)×ค่าท่า (V2-R108)
     for (const k of ['dur', 'markDur']) if (eff[k]) eff[k] = sk[k] * (1 + B.dur);
