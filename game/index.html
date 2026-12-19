@@ -626,6 +626,7 @@ const CFG={
  /* NPC ร้านค้า (V2-R73): ตำแหน่งเป็นช่อง · ร้านขาย [ไอเทม, ราคา] — ค่าทดลอง ยังไม่มีข้อกำหนดยืนยัน */
  npcs:[{id:'shop1',name:'ป้าขายของ',zone:'village',tx:12.5,ty:18.6,shop:[['potion_s',10],['potion_m',30],['sword_wood',50],['sword_iron',150],['bow_wood',50],['bow_iron',150],['daggers_wood',50],['daggers_iron',150],['fists_wood',50],['fists_iron',150],['staff_wood',50],['staff_iron',150],['leafstaff_wood',50],['leafstaff_iron',150],['book_wood',50],['book_iron',150],['shield_wood',50],['shield_iron',150]/*V2-GEN:SHOP*/,['L01_T1',50],['L01_T2',150],['L02_T1',50],['L02_T2',150],['L03_T1',50],['L03_T2',150],['L04_T1',50],['L04_T2',150],['L05_T1',50],['L05_T2',150],['L06_T1',50],['L06_T2',150],['L07_T1',50],['L07_T2',150],['L08_T1',50],['L08_T2',150],['L09_T1',50],['L09_T2',150],['L10_T1',50],['L10_T2',150],['L11_T1',50],['L11_T2',150],['L12_T1',50],['L12_T2',150],['L13_T1',50],['L13_T2',150],['L14_T1',50],['L14_T2',150],['L15_T1',50],['L15_T2',150],['L16_T1',50],['L16_T2',150],['L17_T1',50],['L17_T2',150],['L18_T1',50],['L18_T2',150],['L19_T1',50],['L19_T2',150],['L20_T1',50],['L20_T2',150],['L21_T1',50],['L21_T2',150],['L22_T1',50],['L22_T2',150],['L23_T1',50],['L23_T2',150],['L24_T1',50],['L24_T2',150]/*/V2-GEN:SHOP*/]},{id:'shop2',name:'ป้าขายของ',zone:'village2',tx:35.9,ty:15.6,shop:[['potion_s',10],['potion_m',30],['sword_wood',50],['sword_iron',150],['bow_wood',50],['bow_iron',150],['daggers_wood',50],['daggers_iron',150],['fists_wood',50],['fists_iron',150],['staff_wood',50],['staff_iron',150],['leafstaff_wood',50],['leafstaff_iron',150],['book_wood',50],['book_iron',150],['shield_wood',50],['shield_iron',150]/*V2-GEN:SHOP*/,['L01_T1',50],['L01_T2',150],['L02_T1',50],['L02_T2',150],['L03_T1',50],['L03_T2',150],['L04_T1',50],['L04_T2',150],['L05_T1',50],['L05_T2',150],['L06_T1',50],['L06_T2',150],['L07_T1',50],['L07_T2',150],['L08_T1',50],['L08_T2',150],['L09_T1',50],['L09_T2',150],['L10_T1',50],['L10_T2',150],['L11_T1',50],['L11_T2',150],['L12_T1',50],['L12_T2',150],['L13_T1',50],['L13_T2',150],['L14_T1',50],['L14_T2',150],['L15_T1',50],['L15_T2',150],['L16_T1',50],['L16_T2',150],['L17_T1',50],['L17_T2',150],['L18_T1',50],['L18_T2',150],['L19_T1',50],['L19_T2',150],['L20_T1',50],['L20_T2',150],['L21_T1',50],['L21_T2',150],['L22_T1',50],['L22_T2',150],['L23_T1',50],['L23_T2',150],['L24_T1',50],['L24_T2',150]/*/V2-GEN:SHOP*/]},{id:'smith1',name:'ช่างตีเหล็ก',role:'smith',zone:'village',tx:19.5,ty:14.5,shop:[['enh_stone',500]]},{id:'smith2',name:'ช่างตีเหล็ก',role:'smith',zone:'village2',tx:13.4,ty:18.8,shop:[['enh_stone',500]]}],
  items:{
+  off_guardian_mountain:{name:'โล่ภูผามือรอง (ทดสอบ)',type:'eq',slot:'offhand',cls:'ผู้พิทักษ์',ico:'shield_hmong'},
   potion_s:{name:'ยาสมุนไพรเล็ก',type:'use',heal:40},
   potion_m:{name:'ยาสมุนไพรกลาง',type:'use',heal:100},
   hide:{name:'หนังสัตว์',type:'mat'},
@@ -875,6 +876,11 @@ const CFG={
   'มังกรภูเขาดำ':[['potion_m',1,4],['charm_silver',.3,1],['*w3',.2,1],['*w4',.08,1]],
   'ราชาปีศาจภูเขา':[['potion_m',1,5],['coat_leather',.3,1],['charm_silver',.3,1],['*w4',.12,1]],
   'มังกรแห่งหุบเขาหมอก':[['potion_m',1,5],['coat_leather',.4,1],['charm_silver',.4,1],['*w4',.2,1]]}
+};
+// R124 isolated Guardian offhand trial. Legacy shields remain in weapon.
+CFG.isTrialOffhand=id=>id==='off_guardian_mountain';
+CFG.canPairTrialOffhand=(cls,main,off)=>{
+  const it=CFG.items[main];return CFG.isTrialOffhand(off)&&cls==='ผู้พิทักษ์'&&!!it&&it.slot==='weapon'&&it.cls===cls&&it.line==='L14';
 };
 /* ===== สมดุลค่าพลัง (V2-R21) — คำนวณจากเลเวลมอนสเตอร์ ใช้ทั้งเกมและเซิร์ฟเวอร์ (ค่าเป้าหมายปรับได้ใน CFG.balance) =====
    เป้าหมายที่เลเวลเท่ากัน: ตีด้วยท่าพื้นฐาน ~5 ครั้งจึงตาย, มอนสเตอร์ตีผู้เล่น ~12 ครั้งจึงตาย, ล่า ~(14+L/3) ตัวต่อ 1 เลเวล
@@ -2668,6 +2674,16 @@ function bagModeButton(v2){
   const b=document.createElement('button');b.type='button';b.className='bagswitch';b.textContent=v2?'กลับไปกระเป๋าเดิม':'ลองกระเป๋าแบบใหม่';
   b.onclick=()=>{bagMode=!v2;try{localStorage.setItem('hl_bagv2',bagMode?'1':'0')}catch(e){}renderBag2.sel=null;bagEl.scrollTop=0;renderBag()};return b
 }
+function requestInv(op,slot,expect){
+  const off=NET.eq.offhand,main=NET.eq.weapon,chosen=op==='equip'?NET.bag[slot]?.id:null,cls=HL.curCls();
+  const remove=HL.CFG.isTrialOffhand(off)&&((op==='unequip'&&slot==='weapon')||(op==='equip'&&HL.CFG.items[chosen]?.slot==='weapon'&&!HL.CFG.canPairTrialOffhand(cls,chosen,off)));
+  let offExpect;
+  if(remove){
+    if(!window.confirm('ต้องคืน '+HL.CFG.items[off].name+' เข้ากระเป๋าก่อน ยืนยันหรือไม่?'))return;
+    offExpect=[main,NET.enh?.weapon||0,off,NET.enh?.offhand||0];
+  }
+  send({t:'inv',op,slot,expect,offExpect});
+}
 function bag2Item(sel){
   if(sel.eq){const id=NET.eq[sel.eq];return id?[id,NET.enh?.[sel.eq]||0,1]:null}
   const s=NET.bag[sel.bag];return s?[s.id,s.enh||0,s.n]:null
@@ -2733,7 +2749,7 @@ function renderBag2(){const I=HL.CFG.items,scroll=bagEl.scrollTop;bagEl.innerHTM
       const act=(lab,op,cls)=>{const b=document.createElement('button');b.textContent=lab;b.className=cls||'';if(!op)b.setAttribute('aria-label','ปิดรายละเอียด');
         b.onclick=()=>{renderBag2.sel=null;
           if(op&&NET.state!=='online')HL.say('ยังไม่เชื่อมต่อ ลองใหม่เมื่อออนไลน์');
-          else if(op)send({t:'inv',op,slot:sel.eq??sel.bag,expect:sel.item});
+          else if(op)requestInv(op,sel.eq??sel.bag,sel.item);
           renderBag2()};
         dt.appendChild(b)};
       if(sel.eq)act('ถอด','unequip');else if(it.type==='eq')act('ใส่','equip','go');else if(it.type==='use')act('ใช้','use','go');
@@ -2752,7 +2768,7 @@ function renderBag(){if(bagEl.hidden){bagSBupd();return}if(bagV2())return render
   const eqs=document.createElement('div');eqs.className='eqs';
   for(const k of TB[cur][1]){const id=NET.eq[k],it=id&&I[id],b=document.createElement('button');b.className='it'+(it?' eq':' none');b.dataset.eq=k;
     b.innerHTML='<small>'+SLOTN[k]+'</small>';const t=document.createElement('span');t.textContent=it?it.name+(NET.enh&&NET.enh[k]?' +'+NET.enh[k]:''):'— ว่าง —';if(it){const im=iconImg(id,NET.enh?.[k]||0);if(im)b.appendChild(im)}b.appendChild(t);
-    if(it){b.setAttribute('aria-label','ถอด '+it.name);b.onclick=()=>send({t:'inv',op:'unequip',slot:k})}else b.disabled=true;eqs.appendChild(b)}
+    if(it){b.setAttribute('aria-label','ถอด '+it.name);b.onclick=()=>requestInv('unequip',k,[id,NET.enh?.[k]||0,1])}else b.disabled=true;eqs.appendChild(b)}
   bagEl.appendChild(eqs);
   /* แสดง/ซ่อนของแต่งกาย (V2-R115): ของเรา = บันทึกที่เซิร์ฟเวอร์ ผู้เล่นอื่นก็ไม่เห็น (ค่าพลังยังได้) · ของผู้เล่นอื่น = ตั้งในเครื่องนี้ */
   const cv=document.createElement('div');cv.className='cosv';const H=NET.cosHide||{};
@@ -2765,7 +2781,7 @@ function renderBag(){if(bagEl.hidden){bagSBupd();return}if(bagV2())return render
   NET.bag.forEach((s,i)=>{const it=I[s.id];if(!it)return;const b=document.createElement('button');b.className='it '+it.type;b.dataset.slot=i;
     const t=document.createElement('span');t.textContent=it.name+(s.enh?' +'+s.enh:'')+(s.n>1?' ×'+s.n:'');const sm=document.createElement('small');sm.textContent=itemInfo(it,s.id);const im=iconImg(s.id,s.enh||0);if(im)b.append(im);b.append(t,sm);
     if(it.type==='use'){b.setAttribute('aria-label','ใช้ '+it.name);b.onclick=()=>send({t:'inv',op:'use',slot:i})}
-    else if(it.type==='eq'){b.setAttribute('aria-label','ใส่ '+it.name);b.onclick=()=>send({t:'inv',op:'equip',slot:i})}
+    else if(it.type==='eq'){b.setAttribute('aria-label','ใส่ '+it.name);b.onclick=()=>requestInv('equip',i,[s.id,s.enh||0,s.n])}
     else b.setAttribute('aria-disabled','true');items.appendChild(b)});
   if(!NET.bag.length){const n=document.createElement('div');n.className='note';n.textContent='ยังไม่มีของ — ล่ามอนสเตอร์เพื่อรับของดรอป';bagEl.appendChild(n)}else bagEl.appendChild(items);
   const n=document.createElement('div');n.className='note';n.textContent='ชื่อ ค่า และอัตราดรอปของไอเทมเป็นค่าชั่วคราว';bagEl.appendChild(n)}
@@ -2910,7 +2926,7 @@ setInterval(()=>{if(qEl.hidden||!NET.qs||!NET.qs.b)return;const el=(Date.now()-(
   qEl.querySelectorAll('[data-bl]').forEach(s=>{s.textContent=fmtMin(b.l-el)});
   qEl.querySelectorAll('[data-bc]').forEach(s=>{s.textContent=fmtMin((b.cd[s.dataset.bc]||0)-el)})},1000);
 const DENY_SK={'locked':'ยังไม่ถึง Job ที่ปลดล็อก','max':'สกิลนี้ระดับสูงสุดแล้ว','no-points':'แต้มสกิลไม่พอ','invalid':'ไม่มีสกิลนี้'};
-const DENY={'bag-changed':'ของในช่องเปลี่ยนแล้ว กรุณาเลือกใหม่','low-lv':'เลเวลยังไม่ถึง สวมของชิ้นนี้ไม่ได้','wrong-class':'อาชีพนี้สวมของชิ้นนี้ไม่ได้','hp-full':'HP เต็มแล้ว','cooldown':'รอสักครู่ก่อนใช้อีกครั้ง','bag-full':'กระเป๋าเต็ม','dead':'ตายอยู่ ใช้ของไม่ได้','not-usable':'ใช้ของนี้ไม่ได้','not-equip':'ของนี้สวมใส่ไม่ได้','empty':'ช่องนี้ว่าง'};
+const DENY={'offhand-pair':'โล่มือรองทดสอบใช้คู่กับดาบนักรบเท่านั้น','offhand-confirm':'กรุณายืนยันก่อนคืนโล่มือรองเข้ากระเป๋า','offhand-changed':'อุปกรณ์เปลี่ยนแล้ว กรุณาเลือกใหม่','offhand-remove-first':'กรุณาถอดโล่มือรองก่อนเปลี่ยนอาชีพ','bag-changed':'ของในช่องเปลี่ยนแล้ว กรุณาเลือกใหม่','low-lv':'เลเวลยังไม่ถึง สวมของชิ้นนี้ไม่ได้','wrong-class':'อาชีพนี้สวมของชิ้นนี้ไม่ได้','hp-full':'HP เต็มแล้ว','cooldown':'รอสักครู่ก่อนใช้อีกครั้ง','bag-full':'กระเป๋าเต็ม','dead':'ตายอยู่ ใช้ของไม่ได้','not-usable':'ใช้ของนี้ไม่ได้','not-equip':'ของนี้สวมใส่ไม่ได้','empty':'ช่องนี้ว่าง'};
 function send(o){const ws=NET.ws;if(ws&&ws.readyState===1&&NET.state==='online')ws.send(JSON.stringify(o))}
 // ส่งตำแหน่งล่าสุดก่อน แล้วค่อยส่งคำขอโจมตี/สกิล ให้เซิร์ฟเวอร์คิดจากตำแหน่งเดียวกับที่เห็นบนจอ
 /* ---------- แชท (V2-R92): ช่องโซน / ปาร์ตี้ / กระซิบ — ใช้เฉพาะออนไลน์ เซิร์ฟเวอร์ตัดสินทุกอย่าง ---------- */
@@ -3011,7 +3027,7 @@ function connect(){
       if(NET.auth)applyWorld(m)}
     else if(m.t==='deny'&&m.k==='enh'){NET.stats.denied++;enhBusy=false;renderEnh();HL.say(ENH_MSG[m.r]||'ตีบวกไม่ได้')}else if(m.t==='deny'&&m.k==='stat'){NET.stats.denied++;HL.say(STAT_MSG[m.r]||'ทำไม่ได้')}else if(m.t==='deny'&&m.k==='shop'){NET.stats.denied++;HL.say(SHOP_MSG[m.r]||'ซื้อไม่สำเร็จ')}else if(m.t==='deny'&&m.k==='quest'){NET.stats.denied++;HL.say(QUEST_MSG[m.r]||'รับรางวัลไม่ได้')}else if(m.t==='deny'&&m.k==='bounty'){NET.stats.denied++;HL.say(BOUNTY_MSG[m.r]||'ทำค่าหัวไม่ได้')}else if(m.t==='chat'){chatRecv(m)}else if(m.t==='deny'&&m.k==='chat'){NET.stats.denied++;chatSys(CHAT_DENY[m.r]||'ส่งไม่ได้')}else if(m.t==='deny'){NET.stats.denied++;if(m.r==='debug-off')HL.say('ปุ่มทดสอบปิดอยู่บนเซิร์ฟเวอร์นี้');else if(m.k==='inv')HL.say(DENY[m.r]||'ทำไม่ได้');else if(m.k==='skill')HL.say(DENY_SK[m.r]||'อัปสกิลไม่ได้');else if(m.r==='nomp')HL.say('MP ไม่พอ');else if(m.k==='party')HL.say(DENY_PT[m.r]||'ทำไม่ได้')}
     else if(m.t==='adm'&&m.op==='chatlog'){chatAdminLog(m.log||[]);return}if(m.t==='adm'){if('god' in m){adGod=m.god}HL.say('แอดมิน '+m.op+': '+(ADM_MSG[m.r]||m.r));renderAdmin()}
-    else if(m.t==='deny'&&m.k==='cls'){HL.say(m.r==='not-safe'?'เปลี่ยนอาชีพได้เฉพาะในหมู่บ้าน':'เปลี่ยนอาชีพไม่ได้ ('+m.r+')')}
+    else if(m.t==='deny'&&m.k==='cls'){HL.say(m.r==='not-safe'?'เปลี่ยนอาชีพได้เฉพาะในหมู่บ้าน':DENY[m.r]||'เปลี่ยนอาชีพไม่ได้ ('+m.r+')')}
     else if(m.t==='warp'){HL.enterZone(m.zone,m.x,m.y);lastSent='';HL.say('วาร์ปไป '+(HL.ZONES[m.zone]||{}).name)}
     else if(m.t==='fix'){NET.stats.fixes++;if(HL.Z.id!==m.zone)HL.enterZone(m.zone,m.x,m.y);else{HL.player.x=m.x;HL.player.y=m.y}lastSent=''}
     else if(m.t==='err'){if(m.code==='auth'){clearJoinTimers();token=null;store.set(null);stopped=true;NET.auth=false;NET.joined=false;status('กรุณาเข้าสู่ระบบใหม่');$('net').hidden=false;$('neterr').textContent=m.msg;ws.close()}

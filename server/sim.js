@@ -135,6 +135,7 @@ function createSim({ rand = Math.random } = {}) {
     if (cls === clsOf(p) && !firstPick) return 'same';
     if (p.dead) return 'dead';
     const D = ZONES[p.c.zone]; if (!firstPick && (!D || !D.safe || !D.safe(Math.floor(p.c.x / W.T), Math.floor(p.c.y / W.T)))) return 'not-safe';
+    if (CFG.isTrialOffhand(p.c.eq.offhand) && cls !== clsOf(p)) return 'offhand-remove-first';
     if (!swapClassWeapon(p, cls)) return 'bag-full';
     p.c.cls = cls; p.c.clsset = 1; stats(p); p.mp = p.maxMp; /* พลังเวท (MP) V2-R86: อาชีพใหม่เริ่มเต็ม */ p.skDirty = true; p.dirty = true; p.personal.push({ k: 'cls', cls, first: firstPick });
     return 'ok';
@@ -213,7 +214,24 @@ function createSim({ rand = Math.random } = {}) {
     }
   }
   // คำขอจากเครื่องผู้เล่น: use / equip (ช่องในกระเป๋า) หรือ unequip (ชื่อช่องอุปกรณ์)
-  function inv(p, op, arg, now, expect) {
+  function inv(p, op, arg, now, expect, offExpect) {
+    const side = p.c.eq.offhand;
+    const trialEquipped = CFG.isTrialOffhand(side);
+    // Only the new trial shield is touched; old shield IDs are never moved from their weapon slot.
+    const returnSideCheck = needed => {
+      if (p.c.bag.length + needed > B.slots) return 'bag-full';
+      if (offExpect === undefined || expect === undefined) return 'offhand-confirm';
+      const seen = [p.c.eq.weapon, eqEnh(p, 'weapon'), side, eqEnh(p, 'offhand')];
+      if (!Array.isArray(offExpect) || offExpect.length !== seen.length || !seen.every((v,i) => offExpect[i] === v)) {
+        p.bagDirty = true;
+        return 'offhand-changed';
+      }
+      return null;
+    };
+    const returnSide = () => {
+      p.c.bag.push(entry(side, eqEnh(p, 'offhand')));
+      p.c.eq.offhand = null; setEnh(p, 'offhand', 0);
+    };
     // ลูกค้าเดิมไม่มี expect; หน้ากระเป๋าใหม่ตรวจของที่เลือกซ้ำก่อนเปลี่ยนข้อมูลจริง
     const same = (id, enh, n) => expect === undefined ||
       (Array.isArray(expect) && expect.length === 3 && expect[0] === id && expect[1] === enh && expect[2] === n);
@@ -238,17 +256,27 @@ function createSim({ rand = Math.random } = {}) {
         if (it.reqLv && (p.c.lv || 1) < it.reqLv) return 'low-lv'; // สวมได้ตั้งแต่ Lv ที่กำหนด (อาวุธ V2 · V2-R122)
         const sl = grp.find(g => !p.c.eq[g]) || grp[0];
         const old = p.c.eq[sl], oldEnh = eqEnh(p, sl);
+        if (sl === 'offhand' && CFG.isTrialOffhand(s.id) && !CFG.canPairTrialOffhand(clsOf(p), p.c.eq.weapon, s.id)) return 'offhand-pair';
+        const removeSide = sl === 'weapon' && trialEquipped && !CFG.canPairTrialOffhand(clsOf(p), s.id, side);
+        if (removeSide) { const error = returnSideCheck(old ? 1 : 0); if (error) return error; }
+        else if (offExpect !== undefined) { p.bagDirty = true; return 'offhand-changed'; }
         if (sl === 'weapon') resetBow(p);
         p.c.eq[sl] = s.id; setEnh(p, sl, s.enh);
         if (old) bag[i] = entry(old, oldEnh); else bag.splice(i, 1);
+        if (removeSide) returnSide();
         stats(p);
       }
     } else if (op === 'unequip') {
       if (!Object.prototype.hasOwnProperty.call(p.c.eq, arg) || !p.c.eq[arg]) return 'empty';
       if (!same(p.c.eq[arg], eqEnh(p, arg), 1)) { p.bagDirty = true; return 'bag-changed'; }
+      const removeSide = arg === 'weapon' && trialEquipped;
+      if (removeSide) { const error = returnSideCheck(2); if (error) return error; }
+      else if (offExpect !== undefined) { p.bagDirty = true; return 'offhand-changed'; }
       if (bag.length >= B.slots) return 'bag-full';
       if (arg === 'weapon') resetBow(p);
-      bag.push(entry(p.c.eq[arg], eqEnh(p, arg))); p.c.eq[arg] = null; setEnh(p, arg, 0); stats(p);
+      bag.push(entry(p.c.eq[arg], eqEnh(p, arg))); p.c.eq[arg] = null; setEnh(p, arg, 0);
+      if (removeSide) returnSide();
+      stats(p);
     } else return 'invalid';
     p.bagDirty = true; p.dirty = true; if (op !== 'use') p.skDirty = true; // ใส่/ถอด → ส่งโบนัส (bon) ใหม่ เช่นความเร็วจากปีก
     return 'ok';

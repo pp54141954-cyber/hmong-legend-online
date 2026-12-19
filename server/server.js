@@ -190,7 +190,7 @@ function createServer(opts = {}) {
         return;
       }
       if (m.t === 'inv') {
-        const r = sim.inv(p, String(m.op), m.op === 'unequip' ? String(m.slot) : m.slot, now / 1000, m.expect);
+        const r = sim.inv(p, String(m.op), m.op === 'unequip' ? String(m.slot) : m.slot, now / 1000, m.expect, m.offExpect);
         if (r !== 'ok') { p.denied = (p.denied || 0) + 1; send(ws, { t: 'deny', k: 'inv', op: m.op, r }); }
         else if (m.op !== 'use') for (const q of online.values()) if (q.seenP) q.seenP.delete(p.id); // ใส่/ถอด → คนที่เห็นอยู่ได้หน้าตาใหม่ (ชุด/ปีก/เครื่องประดับหัว V2-R113)
         return;
