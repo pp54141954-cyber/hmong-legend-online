@@ -587,6 +587,13 @@ CFG.bowPerk=id=>{
   if(it.line==='L06')return {kind:'streak',pct:[10,15,20][it.tier-5],hits:4,seconds:4};
   return null;
 };
+/* R124 cosmetic weapon effects: Epic+ or enhancement cap. */
+CFG.weaponFxRank=(id,enh=0)=>{
+  const it=CFG.items[id];
+  if(!it||it.type!=='eq'||it.slot!=='weapon')return 0;
+  if(Number.isInteger(enh)&&enh===CFG.enhance.cap)return 15;
+  return Number.isInteger(it.tier)&&it.tier>=4&&it.tier<=7?it.tier:0;
+};
 CFG.basicFor=cls=>CFG.classBasic[cls]?Object.assign({},CFG.basic,CFG.classBasic[cls]):CFG.basic;
 CFG.applyBalance=function(){const B=CFG.balance;
  for(const[type,m]of Object.entries(CFG.monsters)){const L=B.lv[type];if(!L)continue;
