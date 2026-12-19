@@ -300,6 +300,7 @@ const CFG={
  /* NPC ร้านค้า (V2-R73): ตำแหน่งเป็นช่อง · ร้านขาย [ไอเทม, ราคา] — ค่าทดลอง ยังไม่มีข้อกำหนดยืนยัน */
  npcs:[{id:'shop1',name:'ป้าขายของ',zone:'village',tx:12.5,ty:18.6,shop:[['potion_s',10],['potion_m',30],['sword_wood',50],['sword_iron',150],['bow_wood',50],['bow_iron',150],['daggers_wood',50],['daggers_iron',150],['fists_wood',50],['fists_iron',150],['staff_wood',50],['staff_iron',150],['leafstaff_wood',50],['leafstaff_iron',150],['book_wood',50],['book_iron',150],['shield_wood',50],['shield_iron',150]/*V2-GEN:SHOP*/,['L01_T1',50],['L01_T2',150],['L02_T1',50],['L02_T2',150],['L03_T1',50],['L03_T2',150],['L04_T1',50],['L04_T2',150],['L05_T1',50],['L05_T2',150],['L06_T1',50],['L06_T2',150],['L07_T1',50],['L07_T2',150],['L08_T1',50],['L08_T2',150],['L09_T1',50],['L09_T2',150],['L10_T1',50],['L10_T2',150],['L11_T1',50],['L11_T2',150],['L12_T1',50],['L12_T2',150],['L13_T1',50],['L13_T2',150],['L14_T1',50],['L14_T2',150],['L15_T1',50],['L15_T2',150],['L16_T1',50],['L16_T2',150],['L17_T1',50],['L17_T2',150],['L18_T1',50],['L18_T2',150],['L19_T1',50],['L19_T2',150],['L20_T1',50],['L20_T2',150],['L21_T1',50],['L21_T2',150],['L22_T1',50],['L22_T2',150],['L23_T1',50],['L23_T2',150],['L24_T1',50],['L24_T2',150]/*/V2-GEN:SHOP*/]},{id:'shop2',name:'ป้าขายของ',zone:'village2',tx:35.9,ty:15.6,shop:[['potion_s',10],['potion_m',30],['sword_wood',50],['sword_iron',150],['bow_wood',50],['bow_iron',150],['daggers_wood',50],['daggers_iron',150],['fists_wood',50],['fists_iron',150],['staff_wood',50],['staff_iron',150],['leafstaff_wood',50],['leafstaff_iron',150],['book_wood',50],['book_iron',150],['shield_wood',50],['shield_iron',150]/*V2-GEN:SHOP*/,['L01_T1',50],['L01_T2',150],['L02_T1',50],['L02_T2',150],['L03_T1',50],['L03_T2',150],['L04_T1',50],['L04_T2',150],['L05_T1',50],['L05_T2',150],['L06_T1',50],['L06_T2',150],['L07_T1',50],['L07_T2',150],['L08_T1',50],['L08_T2',150],['L09_T1',50],['L09_T2',150],['L10_T1',50],['L10_T2',150],['L11_T1',50],['L11_T2',150],['L12_T1',50],['L12_T2',150],['L13_T1',50],['L13_T2',150],['L14_T1',50],['L14_T2',150],['L15_T1',50],['L15_T2',150],['L16_T1',50],['L16_T2',150],['L17_T1',50],['L17_T2',150],['L18_T1',50],['L18_T2',150],['L19_T1',50],['L19_T2',150],['L20_T1',50],['L20_T2',150],['L21_T1',50],['L21_T2',150],['L22_T1',50],['L22_T2',150],['L23_T1',50],['L23_T2',150],['L24_T1',50],['L24_T2',150]/*/V2-GEN:SHOP*/]},{id:'smith1',name:'ช่างตีเหล็ก',role:'smith',zone:'village',tx:19.5,ty:14.5,shop:[['enh_stone',500]]},{id:'smith2',name:'ช่างตีเหล็ก',role:'smith',zone:'village2',tx:13.4,ty:18.8,shop:[['enh_stone',500]]}],
  items:{
+  off_swordsman_dagger:{name:'มีดสั้นมือรอง (ทดสอบ)',type:'eq',slot:'offhand',cls:'นักดาบ',handHint:'ใช้คู่กับดาบภูเขา ดาบวิญญาณ หรือดาบยันต์'},
   off_guardian_mountain:{name:'โล่ภูผามือรอง (ทดสอบ)',type:'eq',slot:'offhand',cls:'ผู้พิทักษ์',ico:'shield_hmong'},
   potion_s:{name:'ยาสมุนไพรเล็ก',type:'use',heal:40},
   potion_m:{name:'ยาสมุนไพรกลาง',type:'use',heal:100},
@@ -551,10 +552,14 @@ const CFG={
   'ราชาปีศาจภูเขา':[['potion_m',1,5],['coat_leather',.3,1],['charm_silver',.3,1],['*w4',.12,1]],
   'มังกรแห่งหุบเขาหมอก':[['potion_m',1,5],['coat_leather',.4,1],['charm_silver',.4,1],['*w4',.2,1]]}
 };
-// R124 isolated Guardian offhand trial. Legacy shields remain in weapon.
-CFG.isTrialOffhand=id=>id==='off_guardian_mountain';
+// R124 isolated offhand trials. Legacy shields and dual daggers remain in weapon.
+CFG.isTrialOffhand=id=>id==='off_guardian_mountain'||id==='off_swordsman_dagger';
 CFG.canPairTrialOffhand=(cls,main,off)=>{
-  const it=CFG.items[main];return CFG.isTrialOffhand(off)&&cls==='ผู้พิทักษ์'&&!!it&&it.slot==='weapon'&&it.cls===cls&&it.line==='L14';
+  const it=CFG.items[main];
+  if(!it||it.slot!=='weapon'||it.cls!==cls)return false;
+  if(off==='off_guardian_mountain')return cls==='ผู้พิทักษ์'&&it.line==='L14';
+  if(off==='off_swordsman_dagger')return cls==='นักดาบ'&&['L01','L02','L03'].includes(it.line);
+  return false;
 };
 /* ===== สมดุลค่าพลัง (V2-R21) — คำนวณจากเลเวลมอนสเตอร์ ใช้ทั้งเกมและเซิร์ฟเวอร์ (ค่าเป้าหมายปรับได้ใน CFG.balance) =====
    เป้าหมายที่เลเวลเท่ากัน: ตีด้วยท่าพื้นฐาน ~5 ครั้งจึงตาย, มอนสเตอร์ตีผู้เล่น ~12 ครั้งจึงตาย, ล่า ~(14+L/3) ตัวต่อ 1 เลเวล

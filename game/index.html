@@ -626,6 +626,7 @@ const CFG={
  /* NPC ร้านค้า (V2-R73): ตำแหน่งเป็นช่อง · ร้านขาย [ไอเทม, ราคา] — ค่าทดลอง ยังไม่มีข้อกำหนดยืนยัน */
  npcs:[{id:'shop1',name:'ป้าขายของ',zone:'village',tx:12.5,ty:18.6,shop:[['potion_s',10],['potion_m',30],['sword_wood',50],['sword_iron',150],['bow_wood',50],['bow_iron',150],['daggers_wood',50],['daggers_iron',150],['fists_wood',50],['fists_iron',150],['staff_wood',50],['staff_iron',150],['leafstaff_wood',50],['leafstaff_iron',150],['book_wood',50],['book_iron',150],['shield_wood',50],['shield_iron',150]/*V2-GEN:SHOP*/,['L01_T1',50],['L01_T2',150],['L02_T1',50],['L02_T2',150],['L03_T1',50],['L03_T2',150],['L04_T1',50],['L04_T2',150],['L05_T1',50],['L05_T2',150],['L06_T1',50],['L06_T2',150],['L07_T1',50],['L07_T2',150],['L08_T1',50],['L08_T2',150],['L09_T1',50],['L09_T2',150],['L10_T1',50],['L10_T2',150],['L11_T1',50],['L11_T2',150],['L12_T1',50],['L12_T2',150],['L13_T1',50],['L13_T2',150],['L14_T1',50],['L14_T2',150],['L15_T1',50],['L15_T2',150],['L16_T1',50],['L16_T2',150],['L17_T1',50],['L17_T2',150],['L18_T1',50],['L18_T2',150],['L19_T1',50],['L19_T2',150],['L20_T1',50],['L20_T2',150],['L21_T1',50],['L21_T2',150],['L22_T1',50],['L22_T2',150],['L23_T1',50],['L23_T2',150],['L24_T1',50],['L24_T2',150]/*/V2-GEN:SHOP*/]},{id:'shop2',name:'ป้าขายของ',zone:'village2',tx:35.9,ty:15.6,shop:[['potion_s',10],['potion_m',30],['sword_wood',50],['sword_iron',150],['bow_wood',50],['bow_iron',150],['daggers_wood',50],['daggers_iron',150],['fists_wood',50],['fists_iron',150],['staff_wood',50],['staff_iron',150],['leafstaff_wood',50],['leafstaff_iron',150],['book_wood',50],['book_iron',150],['shield_wood',50],['shield_iron',150]/*V2-GEN:SHOP*/,['L01_T1',50],['L01_T2',150],['L02_T1',50],['L02_T2',150],['L03_T1',50],['L03_T2',150],['L04_T1',50],['L04_T2',150],['L05_T1',50],['L05_T2',150],['L06_T1',50],['L06_T2',150],['L07_T1',50],['L07_T2',150],['L08_T1',50],['L08_T2',150],['L09_T1',50],['L09_T2',150],['L10_T1',50],['L10_T2',150],['L11_T1',50],['L11_T2',150],['L12_T1',50],['L12_T2',150],['L13_T1',50],['L13_T2',150],['L14_T1',50],['L14_T2',150],['L15_T1',50],['L15_T2',150],['L16_T1',50],['L16_T2',150],['L17_T1',50],['L17_T2',150],['L18_T1',50],['L18_T2',150],['L19_T1',50],['L19_T2',150],['L20_T1',50],['L20_T2',150],['L21_T1',50],['L21_T2',150],['L22_T1',50],['L22_T2',150],['L23_T1',50],['L23_T2',150],['L24_T1',50],['L24_T2',150]/*/V2-GEN:SHOP*/]},{id:'smith1',name:'ช่างตีเหล็ก',role:'smith',zone:'village',tx:19.5,ty:14.5,shop:[['enh_stone',500]]},{id:'smith2',name:'ช่างตีเหล็ก',role:'smith',zone:'village2',tx:13.4,ty:18.8,shop:[['enh_stone',500]]}],
  items:{
+  off_swordsman_dagger:{name:'มีดสั้นมือรอง (ทดสอบ)',type:'eq',slot:'offhand',cls:'นักดาบ',handHint:'ใช้คู่กับดาบภูเขา ดาบวิญญาณ หรือดาบยันต์'},
   off_guardian_mountain:{name:'โล่ภูผามือรอง (ทดสอบ)',type:'eq',slot:'offhand',cls:'ผู้พิทักษ์',ico:'shield_hmong'},
   potion_s:{name:'ยาสมุนไพรเล็ก',type:'use',heal:40},
   potion_m:{name:'ยาสมุนไพรกลาง',type:'use',heal:100},
@@ -877,10 +878,14 @@ const CFG={
   'ราชาปีศาจภูเขา':[['potion_m',1,5],['coat_leather',.3,1],['charm_silver',.3,1],['*w4',.12,1]],
   'มังกรแห่งหุบเขาหมอก':[['potion_m',1,5],['coat_leather',.4,1],['charm_silver',.4,1],['*w4',.2,1]]}
 };
-// R124 isolated Guardian offhand trial. Legacy shields remain in weapon.
-CFG.isTrialOffhand=id=>id==='off_guardian_mountain';
+// R124 isolated offhand trials. Legacy shields and dual daggers remain in weapon.
+CFG.isTrialOffhand=id=>id==='off_guardian_mountain'||id==='off_swordsman_dagger';
 CFG.canPairTrialOffhand=(cls,main,off)=>{
-  const it=CFG.items[main];return CFG.isTrialOffhand(off)&&cls==='ผู้พิทักษ์'&&!!it&&it.slot==='weapon'&&it.cls===cls&&it.line==='L14';
+  const it=CFG.items[main];
+  if(!it||it.slot!=='weapon'||it.cls!==cls)return false;
+  if(off==='off_guardian_mountain')return cls==='ผู้พิทักษ์'&&it.line==='L14';
+  if(off==='off_swordsman_dagger')return cls==='นักดาบ'&&['L01','L02','L03'].includes(it.line);
+  return false;
 };
 /* ===== สมดุลค่าพลัง (V2-R21) — คำนวณจากเลเวลมอนสเตอร์ ใช้ทั้งเกมและเซิร์ฟเวอร์ (ค่าเป้าหมายปรับได้ใน CFG.balance) =====
    เป้าหมายที่เลเวลเท่ากัน: ตีด้วยท่าพื้นฐาน ~5 ครั้งจึงตาย, มอนสเตอร์ตีผู้เล่น ~12 ครั้งจึงตาย, ล่า ~(14+L/3) ตัวต่อ 1 เลเวล
@@ -2570,6 +2575,14 @@ const SLOTN={weapon:'อาวุธ',offhand:'มือรอง',helm:'หม�
 /* ---------- ไอคอนไอเทม (V2-R5): พิกเซลอาร์ต 16×16 วาดด้วยโค้ด ขยาย 2 เท่า สีตามโทนเกม ---------- */
 const ICON={};
 const ICONDRAW={
+  off_swordsman_dagger:r=>{
+    // One small silver blade, red embroidered grip; not the crossed Assassin icon.
+    for(let i=0;i<8;i++)r('#211c2d',5+i,9-i,3,4);
+    for(let i=0;i<7;i++){r('#96b4c4',6+i,9-i,2,2);r('#f0fbef',7+i,9-i,1,1)}
+    r('#211c2d',3,10,4,4);r('#66304c',4,10,2,3);r('#eb5666',4,11,1,2);
+    r('#211c2d',2,13,3,2);r('#bf7453',3,13,2,1);
+    r('#211c2d',4,8,5,2);r('#efb969',5,9,4,1);r('#ffcd8e',6,9,1,1);
+  },
  potion_s(R){R('#5e3d22',6,1,4,2);R('#d8cfc0',5,3,6,1);R('#cfe8ff',4,4,8,9);R('#4fa83a',5,7,6,5);R('#7cd05a',6,8,2,2);R('#2b1a0f',4,13,8,1);R('#ffffff',5,5,1,2)},
  potion_m(R){R('#5e3d22',6,0,4,2);R('#d8cfc0',5,2,6,1);R('#cfe8ff',3,3,10,11);R('#c92a2a',4,6,8,7);R('#ff7b6b',5,7,2,2);R('#2b1a0f',3,14,10,1);R('#ffffff',4,4,1,3)},
  hide(R){R('#8a6040',4,3,8,10);R('#8a6040',2,2,3,3);R('#8a6040',11,2,3,3);R('#8a6040',2,11,3,3);R('#8a6040',11,11,3,3);R('#8a6040',6,1,4,2);R('#8a6040',7,13,2,3);R('#a57a52',5,4,2,3);R('#a57a52',9,8,2,3);R('#6e4a2c',8,5,2,2);R('#6e4a2c',5,9,2,2);R('#5e3d22',4,12,8,1)},
@@ -2667,7 +2680,7 @@ const weaponPerkText=id=>{
   if(p.kind==='crit')return 'ยิงปกติติดคริ: ดาเมจคริ +'+p.pct+' จุดเปอร์เซ็นต์';
   return 'ยิงปกติโดนเป้าเดิม '+p.hits+' นัดติด: นัดที่ '+p.hits+' ดาเมจ +'+p.pct+'% (เว้นได้ไม่เกิน '+p.seconds+' วินาที)';
 };
-const itemInfo=(it,id)=>it.type==='use'?'ฟื้น HP '+it.heal:it.type==='eq'?[it.atk?'ATK +'+it.atk:'',it.def?'DEF +'+it.def:'',it.hp?'HP +'+it.hp:'',it.spd?'ความเร็ว +'+Math.round(it.spd*100)+'%':'',it.tier?'ระดับ '+it.tier+'/7':'',it.reqLv?'ต้องการ Lv '+it.reqLv:'',weaponPerkText(id)].filter(Boolean).join(' '):'วัตถุดิบ';
+const itemInfo=(it,id)=>it.type==='use'?'ฟื้น HP '+it.heal:it.type==='eq'?[it.atk?'ATK +'+it.atk:'',it.def?'DEF +'+it.def:'',it.hp?'HP +'+it.hp:'',it.spd?'ความเร็ว +'+Math.round(it.spd*100)+'%':'',it.tier?'ระดับ '+it.tier+'/7':'',it.reqLv?'ต้องการ Lv '+it.reqLv:'',it.handHint||'',weaponPerkText(id)].filter(Boolean).join(' '):'วัตถุดิบ';
 /* หน้าต่างกระเป๋าแบบใหม่ (V2-R119 ร่าง รอเจ้าของอนุมัติ): ปิดไว้ก่อน — เปิดดูได้ด้วย localStorage hl_bagv2=1 (ใช้ในสำเนาเกม/ชุดทดสอบ) */
 const BAG_V2_DEFAULT=false;let bagMode;const bagV2=()=>{if(bagMode!==undefined)return bagMode;try{const v=localStorage.getItem('hl_bagv2');return v===null?BAG_V2_DEFAULT:v==='1'}catch(e){return BAG_V2_DEFAULT}};
 function bagModeButton(v2){
@@ -2926,7 +2939,7 @@ setInterval(()=>{if(qEl.hidden||!NET.qs||!NET.qs.b)return;const el=(Date.now()-(
   qEl.querySelectorAll('[data-bl]').forEach(s=>{s.textContent=fmtMin(b.l-el)});
   qEl.querySelectorAll('[data-bc]').forEach(s=>{s.textContent=fmtMin((b.cd[s.dataset.bc]||0)-el)})},1000);
 const DENY_SK={'locked':'ยังไม่ถึง Job ที่ปลดล็อก','max':'สกิลนี้ระดับสูงสุดแล้ว','no-points':'แต้มสกิลไม่พอ','invalid':'ไม่มีสกิลนี้'};
-const DENY={'offhand-pair':'โล่มือรองทดสอบใช้คู่กับดาบนักรบเท่านั้น','offhand-confirm':'กรุณายืนยันก่อนคืนโล่มือรองเข้ากระเป๋า','offhand-changed':'อุปกรณ์เปลี่ยนแล้ว กรุณาเลือกใหม่','offhand-remove-first':'กรุณาถอดโล่มือรองก่อนเปลี่ยนอาชีพ','bag-changed':'ของในช่องเปลี่ยนแล้ว กรุณาเลือกใหม่','low-lv':'เลเวลยังไม่ถึง สวมของชิ้นนี้ไม่ได้','wrong-class':'อาชีพนี้สวมของชิ้นนี้ไม่ได้','hp-full':'HP เต็มแล้ว','cooldown':'รอสักครู่ก่อนใช้อีกครั้ง','bag-full':'กระเป๋าเต็ม','dead':'ตายอยู่ ใช้ของไม่ได้','not-usable':'ใช้ของนี้ไม่ได้','not-equip':'ของนี้สวมใส่ไม่ได้','empty':'ช่องนี้ว่าง'};
+const DENY={'offhand-pair':'อาวุธหลักไม่เข้าคู่กับของมือรองชิ้นนี้','offhand-confirm':'กรุณายืนยันก่อนคืนของมือรองเข้ากระเป๋า','offhand-changed':'อุปกรณ์เปลี่ยนแล้ว กรุณาเลือกใหม่','offhand-remove-first':'กรุณาถอดของมือรองก่อนเปลี่ยนอาชีพ','bag-changed':'ของในช่องเปลี่ยนแล้ว กรุณาเลือกใหม่','low-lv':'เลเวลยังไม่ถึง สวมของชิ้นนี้ไม่ได้','wrong-class':'อาชีพนี้สวมของชิ้นนี้ไม่ได้','hp-full':'HP เต็มแล้ว','cooldown':'รอสักครู่ก่อนใช้อีกครั้ง','bag-full':'กระเป๋าเต็ม','dead':'ตายอยู่ ใช้ของไม่ได้','not-usable':'ใช้ของนี้ไม่ได้','not-equip':'ของนี้สวมใส่ไม่ได้','empty':'ช่องนี้ว่าง'};
 function send(o){const ws=NET.ws;if(ws&&ws.readyState===1&&NET.state==='online')ws.send(JSON.stringify(o))}
 // ส่งตำแหน่งล่าสุดก่อน แล้วค่อยส่งคำขอโจมตี/สกิล ให้เซิร์ฟเวอร์คิดจากตำแหน่งเดียวกับที่เห็นบนจอ
 /* ---------- แชท (V2-R92): ช่องโซน / ปาร์ตี้ / กระซิบ — ใช้เฉพาะออนไลน์ เซิร์ฟเวอร์ตัดสินทุกอย่าง ---------- */
