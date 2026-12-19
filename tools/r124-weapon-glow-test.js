@@ -56,6 +56,25 @@ const rank=[0,15,0,4,5,6,7,15,0,0];
   assert.deepEqual(await read(),rank);
   await bag.getByRole('button',{name:'ลองกระเป๋าแบบใหม่'}).tap();
   assert.deepEqual(await read(),rank);
+  const appearance=await bag.locator('[data-weapon-fx]').evaluateAll(ls=>Object.fromEntries(ls.map(e=>[e.dataset.weaponFx,[
+    getComputedStyle(e).getPropertyValue('--weapon-glow').trim(),
+    getComputedStyle(e,'::after').content
+  ]])));
+  assert.deepEqual([appearance[5],appearance[7],appearance[15]],[
+    ['#ffab69','"◈"'],['#ff5375','"✷"'],['#ffd873','"✦✦"']
+  ]);
+  const pixels=await p.evaluate(()=>[5,7,15].map(rank=>{
+    const ctx=document.createElement('canvas').getContext('2d');
+    HL.drawWeaponHalo(ctx,rank,42,48,'E',0);
+    const {data}=ctx.getImageData(43,18,34,24);
+    let r=0,g=0,b=0;
+    for(let i=0;i<data.length;i+=4){r+=data[i]*data[i+3];g+=data[i+1]*data[i+3];b+=data[i+2]*data[i+3]}
+    return [r,g,b];
+  }));
+  assert.ok(pixels[0][1]>pixels[0][2]*1.25,'tier 5 reads copper rather than pink');
+  assert.ok(pixels[1][2]>pixels[1][1]*1.2,'tier 7 reads ruby rather than copper');
+  assert.ok(pixels[2][1]>pixels[1][1]*2,'max-enhanced retains bright gold');
+  console.log('PASS copper tier 5, ruby tier 7 and gold +15 have distinct art and symbols');
   const slot=bag.locator('[data-slot="6"]');
   await slot.tap();
   assert.equal(await bag.locator('.dtl [data-weapon-fx]').getAttribute('data-weapon-fx'),'7');
