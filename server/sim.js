@@ -121,11 +121,12 @@ function createSim({ rand = Math.random } = {}) {
   // อาวุธตามอาชีพ (V2-R74): เปลี่ยนอาชีพแล้วอาวุธของอาชีพเดิมไปกระเป๋า ใส่อาวุธระดับไม้ของอาชีพใหม่ (กระเป๋าเต็มจะไม่เปลี่ยน)
   function swapClassWeapon(p, cls) {
     const cur = p.c.eq.weapon, it = cur && CFG.items[cur];
-    if (!it || !it.cls || it.cls === cls) return;
-    if (!putItem(p, cur, eqEnh(p, 'weapon'))) return; // ค่าตีบวกติดไปกับอาวุธเดิมที่เก็บเข้ากระเป๋า (V2-R78)
+    if (!it || !it.cls || it.cls === cls) return true;
+    if (!putItem(p, cur, eqEnh(p, 'weapon'))) return false; // ค่าตีบวกติดไปกับอาวุธเดิมที่เก็บเข้ากระเป๋า (V2-R78)
     resetBow(p); p.c.eq.weapon = null; setEnh(p, 'weapon', 0);
     const next = (CFG.classWeapon[cls] || 'sword') + '_wood';
     p.c.eq.weapon = CFG.items[next] ? next : null;
+    return true;
   }
   function setClass(p, cls, first) {
     cls = String(cls); if (!ROWS[cls]) return 'invalid';
@@ -134,7 +135,8 @@ function createSim({ rand = Math.random } = {}) {
     if (cls === clsOf(p) && !firstPick) return 'same';
     if (p.dead) return 'dead';
     const D = ZONES[p.c.zone]; if (!firstPick && (!D || !D.safe || !D.safe(Math.floor(p.c.x / W.T), Math.floor(p.c.y / W.T)))) return 'not-safe';
-    p.c.cls = cls; p.c.clsset = 1; swapClassWeapon(p, cls); stats(p); p.mp = p.maxMp; /* พลังเวท (MP) V2-R86: อาชีพใหม่เริ่มเต็ม */ p.skDirty = true; p.dirty = true; p.personal.push({ k: 'cls', cls, first: firstPick });
+    if (!swapClassWeapon(p, cls)) return 'bag-full';
+    p.c.cls = cls; p.c.clsset = 1; stats(p); p.mp = p.maxMp; /* พลังเวท (MP) V2-R86: อาชีพใหม่เริ่มเต็ม */ p.skDirty = true; p.dirty = true; p.personal.push({ k: 'cls', cls, first: firstPick });
     return 'ok';
   }
   // แอดมิน (ADMIN_USERS): ปรับค่าตัวเองเพื่อทดสอบ — server.js ตรวจสิทธิ์ก่อนเรียก
