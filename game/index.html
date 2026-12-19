@@ -923,6 +923,12 @@ CFG.swordPerk=id=>{
   if(it.line==='L03')return {kind:'crit',pct:[10,15,20][i]};
   return null;
 };
+// R124 Fighter trial: only the Mountain Spear line, independent of enhancement.
+CFG.fighterSpearPerk=id=>{
+  const it=CFG.items[id];
+  if(!it||it.cls!=='นักสู้'||it.slot!=='weapon'||it.line!=='L22'||!Number.isInteger(it.tier)||it.tier<5||it.tier>7)return null;
+  return {skillKey:3,reach:[6,9,12][it.tier-5]};
+};
 /* R124 cosmetic weapon effects: Epic+ or enhancement cap. */
 CFG.weaponFxRank=(id,enh=0)=>{
   const it=CFG.items[id];
@@ -1058,7 +1064,9 @@ const CLS_PATHS={};for(const c of CLASSES)CLS_PATHS[c]=[...new Set(SKILL_TABLE.f
 const curCls=()=>{const c=netOn()?HLNET.cls:PS.cls;return CLS_ACTIVE[c]?c:'นักดาบ'};
 const skName=i=>CLS_ACTIVE[curCls()][i-1]||(CFG.skills[i-1]||{}).name;
 function updMpLocal(dt){const c=curCls(),base=CFG.mp.maxFor(c,PS.lv,0),mx=base?base+CFG.stats.bonus(PS.st).mp:0;if(c!==PS.mpCls||PS.lv!==PS.mpLv){PS.mpCls=c;PS.mpLv=PS.lv;PS.maxMp=mx;PS.mp=mx}else{PS.maxMp=mx;PS.mp=Math.min(mx,PS.mp+CFG.mp.regen*dt)}}
-function useSkill(i){const sk=CFG.skillFor(curCls(),i);if(!sk||PS.dead)return'invalid';if(PS.job<sk.job||(netOn()&&!(HLNET.sk[skName(i)]>0)))return'locked';if((PS.cd[i]||0)>0)return'cooldown';if(PS.cast)return'busy';const mc=CFG.mp.costOf(curCls(),i);if(mc>PS.mp)return'nomp';if(!netOn())PS.mp-=mc;
+function useSkill(i){let sk=CFG.skillFor(curCls(),i);if(!sk||PS.dead)return'invalid';if(PS.job<sk.job||(netOn()&&!(HLNET.sk[skName(i)]>0)))return'locked';if((PS.cd[i]||0)>0)return'cooldown';if(PS.cast)return'busy';const mc=CFG.mp.costOf(curCls(),i);if(mc>PS.mp)return'nomp';if(!netOn())PS.mp-=mc;
+  const spear=netOn()&&curCls()==='นักสู้'?CFG.fighterSpearPerk(HLNET.eq?.weapon):null;
+  if(spear?.skillKey===i&&sk.shape==='line')sk={...sk,range:sk.range+spear.reach};
   PS.cd[i]=sk.cd*(netOn()?Math.max(.5,1-(HLNET.bon.cdr||0)):1);startCast(sk,i);PS.cast.chart=chartFx(curCls(),i);sfx('skill',{shape:sk.shape});if(netOn())HLNET.act(i,player.dir);return'ok'}
 let fxQuiet=0; /* ช่วงเวลาที่เอฟเฟกต์จากตารางเล่นอยู่: ภาพวาดโค้ดที่เกิดในช่วงนี้ไม่ต้องวาดซ้อน (V2-R51) */
 function updCast(dt){const c=PS.cast;if(!c)return;c.t+=dt;if(!c.done&&c.t>=c.sk.poseT*.6){c.done=true;if(c.chart)fxQuiet=tNow+1.6;release(c.sk)}if(c.t>=c.sk.poseT)PS.cast=null}
@@ -2625,6 +2633,8 @@ const iconImg=(id,enh=0)=>{
   return box
 };
 const weaponPerkText=id=>{
+  const spear=HL.CFG.fighterSpearPerk(id);
+  if(spear)return 'หมัดเจาะเกราะ: ระยะ '+(HL.CFG.skillFor('นักสู้',spear.skillKey).range+spear.reach)+' (+'+spear.reach+')';
   const s=HL.CFG.swordPerk(id);
   if(s?.kind==='heavy')return HL.CFG.skillFor('นักดาบ',s.skillKey).name+': ดาเมจ +'+s.pct+'%';
   if(s?.kind==='agile')return 'เคลื่อนที่ +'+s.speed+'% · ฟันปกติ: โอกาสคริ +'+s.chance+' จุดเปอร์เซ็นต์';

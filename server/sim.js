@@ -579,6 +579,9 @@ function createSim({ rand = Math.random } = {}) {
   // ผลของท่า (ส่วนคำนวณของ release() ในเกม)
   function release(p, sk, from) {
     const z = zoneOf(p); if (!z || p.dead || p.c.zone !== from.zone) return;
+    const spear = sk.fighterSpear;
+    if (spear && players.has(p) && clsOf(p) === 'นักสู้' && p.c.eq.weapon === spear.id &&
+        (p.bowRevision || 0) === spear.revision) sk = { ...sk, range: sk.range + spear.reach };
     const sx = from.x, sy = from.y, ox = sx, oy = sy - 14, dir = from.dir, [ux, uy] = DV[dir];
     switch (sk.shape) {
       case 'move': return place(p, dashFrom(z, sx, sy, dir, sk.dist, 1));
@@ -640,6 +643,10 @@ function createSim({ rand = Math.random } = {}) {
       if (perk && (perk.kind === 'heavy' ? key === perk.skillKey : key === 'b')) {
         eff.sword = { id, perk, revision: p.bowRevision || 0 };
       }
+    }
+    if (clsOf(p) === 'นักสู้' && sk.shape === 'line') {
+      const id = p.c.eq.weapon, perk = CFG.fighterSpearPerk(id);
+      if (perk?.skillKey === key) eff.fighterSpear = { id, reach: perk.reach, revision: p.bowRevision || 0 };
     }
     if (key !== 'b' && eff.mult) eff.mult = sk.mult * (1 + B.skillDmg) * (1 + (p.matk || 0) / Math.max(1, p.atk)); // พลังเวทบวกเข้าดาเมจสกิล: ดาเมจเป็นเชิงเส้นกับ ATK จึงเท่ากับ (ATK+พลังเวท)×ค่าท่า (V2-R108)
     for (const k of ['dur', 'markDur']) if (eff[k]) eff[k] = sk[k] * (1 + B.dur);

@@ -597,6 +597,12 @@ CFG.swordPerk=id=>{
   if(it.line==='L03')return {kind:'crit',pct:[10,15,20][i]};
   return null;
 };
+// R124 Fighter trial: only the Mountain Spear line, independent of enhancement.
+CFG.fighterSpearPerk=id=>{
+  const it=CFG.items[id];
+  if(!it||it.cls!=='นักสู้'||it.slot!=='weapon'||it.line!=='L22'||!Number.isInteger(it.tier)||it.tier<5||it.tier>7)return null;
+  return {skillKey:3,reach:[6,9,12][it.tier-5]};
+};
 /* R124 cosmetic weapon effects: Epic+ or enhancement cap. */
 CFG.weaponFxRank=(id,enh=0)=>{
   const it=CFG.items[id];

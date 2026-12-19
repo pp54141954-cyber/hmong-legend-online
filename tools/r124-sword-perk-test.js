@@ -75,7 +75,7 @@ test('browser tooltip mirrors exactly the server data; preserves existing bow te
   const html=readFileSync(require.resolve('../game/index.html'),'utf8');
   const sword=html.match(/CFG\.swordPerk=id=>\{[\s\S]+?\n\};/)[0];
   const ui=html.match(/const weaponPerkText=id=>\{[\s\S]+?\n\};/)[0];
-  const ctx={CFG:{items:CFG.items},HL:{CFG:{bowPerk:CFG.bowPerk,skillFor:CFG.skillFor}}};
+  const ctx={CFG:{items:CFG.items},HL:{CFG:{bowPerk:CFG.bowPerk,skillFor:CFG.skillFor,fighterSpearPerk:CFG.fighterSpearPerk}}};
   runInNewContext(sword+'\nHL.CFG.swordPerk=CFG.swordPerk;\n'+ui+'\nthis.getText=weaponPerkText;',ctx);
   for(const id of Object.keys(CFG.items)){
     assert.equal(JSON.stringify(ctx.CFG.swordPerk(id)),JSON.stringify(CFG.swordPerk(id)));
