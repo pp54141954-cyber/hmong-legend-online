@@ -69,6 +69,14 @@ try{
   assert.match(await bag.locator('.dtl').innerText(),/\+4/);
   assert.equal(await art(bag.locator('.dtl .itemmark')),weapon);
   console.log('PASS bag details tie tier, required level and enhancement to the selected item');
+  if(archer){
+    assert.match(await bag.locator('.dtl').innerText(),/ยิงปกติใส่บอส: ดาเมจ \+4%/);
+    for (const [id,expected] of [['L05_T7',/ดาเมจคริ \+16 จุดเปอร์เซ็นต์/],['L06_T7',/4 นัดติด: นัดที่ 4 ดาเมจ \+20%/]]) {
+      await cells.nth(bagIds.indexOf(id)).tap();
+      assert.match(await bag.locator('.dtl').innerText(),expected);
+    }
+    console.log('PASS distinct in-game bow perk descriptions on tier 7');
+  }
   if(preview){await p.evaluate(()=>document.fonts.ready);await bag.evaluate(el=>{const g=el.querySelector('.grid');el.scrollTop+=g.getBoundingClientRect().top-el.querySelector('h3').getBoundingClientRect().bottom-12});await bag.screenshot({path:join(preview,(archer?'R124-Archer-':'R124-Swordsman-')+(ios?'iPhone':'Android')+'.png')})}
   await bag.locator('h3 button').tap();
 

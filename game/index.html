@@ -904,6 +904,15 @@ CFG.aimReach=sk=>sk.dist?sk.dist+(sk.spread||0)*.5+40:0;
 CFG.aimPoint=(sk,ox,oy,dir,DVd,mons,hint)=>{const[ux,uy]=DVd,def=[ox+ux*sk.dist,oy+uy*sk.dist+14],R=CFG.aimReach(sk);if(!R)return def;
   if(hint&&Number.isFinite(hint[0])&&Number.isFinite(hint[1])&&Math.hypot(hint[0]-ox,hint[1]-oy-14)<=R)return[hint[0],hint[1]];
   let best=null,bd=R;for(const m of mons){if(m.state==='dead'||m.away)continue;const d=Math.hypot(m.x-ox,m.y-oy-14);if(d<=bd){bd=d;best=[m.x,m.y]}}return best||def};
+// R124 bow passives: tier is item rarity, independent of enhancement level.
+CFG.bowPerk=id=>{
+  const it=CFG.items[id];
+  if(!it||it.cls!=='นักธนู'||it.slot!=='weapon'||!(it.tier>=5&&it.tier<=7))return null;
+  if(it.line==='L04')return {kind:'boss',pct:[2,3,4][it.tier-5]};
+  if(it.line==='L05')return {kind:'crit',pct:[8,12,16][it.tier-5]};
+  if(it.line==='L06')return {kind:'streak',pct:[10,15,20][it.tier-5],hits:4,seconds:4};
+  return null;
+};
 CFG.basicFor=cls=>CFG.classBasic[cls]?Object.assign({},CFG.basic,CFG.classBasic[cls]):CFG.basic;
 CFG.applyBalance=function(){const B=CFG.balance;
  for(const[type,m]of Object.entries(CFG.monsters)){const L=B.lv[type];if(!L)continue;
@@ -2547,7 +2556,14 @@ const iconImg=id=>{
   }
   return box
 };
-const itemInfo=it=>it.type==='use'?'ฟื้น HP '+it.heal:it.type==='eq'?[it.atk?'ATK +'+it.atk:'',it.def?'DEF +'+it.def:'',it.hp?'HP +'+it.hp:'',it.spd?'ความเร็ว +'+Math.round(it.spd*100)+'%':'',it.tier?'ระดับ '+it.tier+'/7':'',it.reqLv?'ต้องการ Lv '+it.reqLv:''].filter(Boolean).join(' '):'วัตถุดิบ';
+const bowPerkText=id=>{
+  const p=HL.CFG.bowPerk(id);
+  if(!p)return '';
+  if(p.kind==='boss')return 'ยิงปกติใส่บอส: ดาเมจ +'+p.pct+'%';
+  if(p.kind==='crit')return 'ยิงปกติติดคริ: ดาเมจคริ +'+p.pct+' จุดเปอร์เซ็นต์';
+  return 'ยิงปกติโดนเป้าเดิม '+p.hits+' นัดติด: นัดที่ '+p.hits+' ดาเมจ +'+p.pct+'% (เว้นได้ไม่เกิน '+p.seconds+' วินาที)';
+};
+const itemInfo=(it,id)=>it.type==='use'?'ฟื้น HP '+it.heal:it.type==='eq'?[it.atk?'ATK +'+it.atk:'',it.def?'DEF +'+it.def:'',it.hp?'HP +'+it.hp:'',it.spd?'ความเร็ว +'+Math.round(it.spd*100)+'%':'',it.tier?'ระดับ '+it.tier+'/7':'',it.reqLv?'ต้องการ Lv '+it.reqLv:'',bowPerkText(id)].filter(Boolean).join(' '):'วัตถุดิบ';
 /* หน้าต่างกระเป๋าแบบใหม่ (V2-R119 ร่าง รอเจ้าของอนุมัติ): ปิดไว้ก่อน — เปิดดูได้ด้วย localStorage hl_bagv2=1 (ใช้ในสำเนาเกม/ชุดทดสอบ) */
 const BAG_V2_DEFAULT=false;let bagMode;const bagV2=()=>{if(bagMode!==undefined)return bagMode;try{const v=localStorage.getItem('hl_bagv2');return v===null?BAG_V2_DEFAULT:v==='1'}catch(e){return BAG_V2_DEFAULT}};
 function bagModeButton(v2){
@@ -2615,7 +2631,7 @@ function renderBag2(){const I=HL.CFG.items,scroll=bagEl.scrollTop;bagEl.innerHTM
   const dt=document.createElement('div');dt.className='dtl';
   if(sel){const id=sel.eq?NET.eq[sel.eq]:(NET.bag[sel.bag]||{}).id,it=id&&I[id],s=sel.bag!==undefined?NET.bag[sel.bag]:null;
     if(it){const ic=iconImg(id)||(it.type==='eq'&&slotImg(it.slot==='ring'?'ring1':it.slot,'#a3221b','pix full'));if(ic){const fr=document.createElement('div');fr.className='ifr'+(it.premium?' prem':'');fr.appendChild(ic);dt.appendChild(fr)}const t=document.createElement('div');t.className='t';t.innerHTML='<b></b><small></small>';t.querySelector('b').textContent=it.name+((s&&s.enh)||(sel.eq&&NET.enh&&NET.enh[sel.eq])?' +'+((s&&s.enh)||NET.enh[sel.eq]):'')+(s&&s.n>1?' ×'+s.n:'');
-      t.querySelector('small').textContent=(it.type==='eq'?'ช่อง '+(it.slot==='ring'?'แหวน':SLOTN[it.slot]||it.slot)+' · ':'')+itemInfo(it);dt.appendChild(t);
+      t.querySelector('small').textContent=(it.type==='eq'?'ช่อง '+(it.slot==='ring'?'แหวน':SLOTN[it.slot]||it.slot)+' · ':'')+itemInfo(it,id);dt.appendChild(t);
       const act=(lab,op,cls)=>{const b=document.createElement('button');b.textContent=lab;b.className=cls||'';if(!op)b.setAttribute('aria-label','ปิดรายละเอียด');
         b.onclick=()=>{renderBag2.sel=null;
           if(op&&NET.state!=='online')HL.say('ยังไม่เชื่อมต่อ ลองใหม่เมื่อออนไลน์');
@@ -2649,7 +2665,7 @@ function renderBag(){if(bagEl.hidden){bagSBupd();return}if(bagV2())return render
   bagEl.appendChild(cv);
   const items=document.createElement('div');items.className='items';
   NET.bag.forEach((s,i)=>{const it=I[s.id];if(!it)return;const b=document.createElement('button');b.className='it '+it.type;b.dataset.slot=i;
-    const t=document.createElement('span');t.textContent=it.name+(s.enh?' +'+s.enh:'')+(s.n>1?' ×'+s.n:'');const sm=document.createElement('small');sm.textContent=itemInfo(it);const im=iconImg(s.id);if(im)b.append(im);b.append(t,sm);
+    const t=document.createElement('span');t.textContent=it.name+(s.enh?' +'+s.enh:'')+(s.n>1?' ×'+s.n:'');const sm=document.createElement('small');sm.textContent=itemInfo(it,s.id);const im=iconImg(s.id);if(im)b.append(im);b.append(t,sm);
     if(it.type==='use'){b.setAttribute('aria-label','ใช้ '+it.name);b.onclick=()=>send({t:'inv',op:'use',slot:i})}
     else if(it.type==='eq'){b.setAttribute('aria-label','ใส่ '+it.name);b.onclick=()=>send({t:'inv',op:'equip',slot:i})}
     else b.setAttribute('aria-disabled','true');items.appendChild(b)});
@@ -2673,7 +2689,7 @@ function renderShop(){if(shp.hidden)return;const I=HL.CFG.items,n=shopNpc||HL.CF
   const st=document.createElement('div');st.className='stt';st.textContent='เงินของคุณ '+(NET.gold??0);shp.appendChild(st);
   const items=document.createElement('div');items.className='items';
   for(const [id,price] of n.shop){const it=I[id];if(!it)continue;const b=document.createElement('button');b.className='it '+it.type;b.dataset.shop=id;
-    const t=document.createElement('span');t.textContent=it.name;const sm=document.createElement('small');sm.textContent='ราคา '+price+' เงิน · '+itemInfo(it);const im=iconImg(id);if(im)b.append(im);b.append(t,sm);
+    const t=document.createElement('span');t.textContent=it.name;const sm=document.createElement('small');sm.textContent='ราคา '+price+' เงิน · '+itemInfo(it,id);const im=iconImg(id);if(im)b.append(im);b.append(t,sm);
     b.setAttribute('aria-label','ซื้อ '+it.name+' ราคา '+price+' เงิน');b.onclick=()=>send({t:'shop',npc:n.id,id,n:1});items.appendChild(b)}
   shp.appendChild(items)}
 /* ช่างตีเหล็ก (V2-R78 · ข้อกำหนด V1.2 ฉบับยืนยัน): ตีบวกผ่านเซิร์ฟเวอร์เท่านั้น — อัตรา เงิน และผลคิดที่เซิร์ฟเวอร์ */
@@ -2706,7 +2722,7 @@ function renderEnh(){if(enhP.hidden)return;const E=HL.CFG.enhance,I=HL.CFG.items
   if(!ws.length)enhNote('ยังไม่มีอาวุธ — ใส่อาวุธที่ช่องอาวุธหรือเก็บอาวุธไว้ในกระเป๋าก่อน');
   else{const list=document.createElement('div');list.className='items';
     for(const w of ws){const it=I[w.id],b=document.createElement('button');b.className='it'+(cur&&cur.src===w.src&&cur.i===w.i?' sel':'');
-      const t=document.createElement('span');t.textContent=it.name+(w.enh?' +'+w.enh:'');const d=document.createElement('small');d.textContent=(w.worn?'ใส่อยู่':'ในกระเป๋า')+' · '+(it.tier?'ระดับ '+it.tier+'/7 · ':'')+'ATK '+enhAtk(w.id,w.enh);
+      const t=document.createElement('span');t.textContent=it.name+(w.enh?' +'+w.enh:'');const d=document.createElement('small');d.textContent=(w.worn?'ใส่อยู่':'ในกระเป๋า')+' · '+(it.tier?'ระดับ '+it.tier+'/7 · ':'')+'ATK '+enhAtk(w.id,w.enh)+(bowPerkText(w.id)?' · '+bowPerkText(w.id):'');
       const im=iconImg(w.id);if(im)b.append(im);b.append(t,d);b.setAttribute('aria-label','เลือก '+it.name+(w.enh?' +'+w.enh:''));
       b.onclick=()=>{enhSel={...w};renderEnh()};list.appendChild(b)}
     enhP.appendChild(list);if(!cur)enhNote('อาวุธที่เลือกเปลี่ยนแล้ว กรุณาเลือกใหม่ก่อนตีบวก')}
@@ -2917,7 +2933,7 @@ function applyWorld(m){const CFG=HL.CFG,P=HL.PS;if(m.mf)monById.clear();for(cons
     Object.assign(o,{tx:s.x,ty:s.y,hp:s.hp,state:s.st,dir:s.d});o.markT=s.mk?1:0}
   HL.setMons([...monById.values()]);
   for(const e of m.ev||[]){const o=monById.get(e.id);if(!o)continue;
-    if(e.k==='dmg'){NET.stats.dmgEv++;if(e.by===NET.id&&window.SND)SND.play('hit',{crit:e.crit});o.hurt=.25;HL.addNum(o.x,o.y-o.c.size*.6-18,e.dmg,e.crit?'#ffd34a':'#ffffff');if(e.by===NET.id)HL.setTarget(o)}}
+    if(e.k==='dmg'){NET.stats.dmgEv++;if(e.by===NET.id&&window.SND)SND.play('hit',{crit:e.crit});o.hurt=.25;HL.addNum(o.x,o.y-o.c.size*.6-18,e.dmg,e.crit?'#ffd34a':'#ffffff');if(e.by===NET.id){HL.setTarget(o);if(e.bowProc==='streak')HL.addNum(o.x,o.y-o.c.size*.6-36,'วายุ','#81f6c4')}}}
   const me=m.me;if(me){NET.me=me;let bagCh=false,skCh=false;if(me.gold!==undefined&&me.gold!==NET.gold){NET.gold=me.gold;bagCh=true;if(!shp.hidden)renderShop();if(!enhP.hidden)renderEnh()}if(me.bag){NET.bag=me.bag;NET.eq=me.eq;NET.enh=me.enh||{};NET.cosHide=me.cosHide||{};bagCh=true;if(!enhP.hidden)renderEnh()}if(me.sk){NET.sk=me.sk;NET.pts=me.pts;NET.bon=me.bon||{};skCh=true}if(me.st){NET.st=me.st;NET.spts=me.spts;updStatDot()}if(me.cls&&me.cls!==NET.cls){NET.cls=me.cls;onClassChanged()}if(me.party){NET.party=me.party;NET.partyIds=new Set(me.party.m.map(r=>r[0]));renderParty()}if(me.qs){NET.qs=me.qs;NET.qsAt=Date.now();renderQuest()}const lv0=P.lv;P.lv=me.lv;P.exp=me.exp;P.job=me.job;P.jexp=me.jexp;if(P.lv!==lv0)HL.recalc();P.maxHp=me.maxHp;P.hp=me.hp;if(me.maxMp!==undefined){P.maxMp=me.maxMp;P.mp=me.mp}P.buffT=me.buffT;P.guardT=me.guardT;
     for(const e of me.ev||[]){const pl=HL.player;
       if(e.k==='reward'){const o=monById.get(e.id);HL.addNum(o?o.x:pl.x,(o?o.y:pl.y)-40,'+'+e.exp+' EXP','#8fe38f')}

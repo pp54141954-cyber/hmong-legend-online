@@ -57,6 +57,7 @@ function makeZone(id) {
 }
 
 function createSim({ rand = Math.random } = {}) {
+  let simSeconds = 0;
   let timeOff = 0, WT = CFG.worldClock(Date.now() / 1000); // นาฬิกาโลก (ทดสอบเลื่อนเวลาได้ด้วย setTimeOffset)
   // rand เปลี่ยนได้ (setRand) สำหรับฉากทดสอบ
   const zones = {};
@@ -234,6 +235,7 @@ function createSim({ rand = Math.random } = {}) {
         if (it.reqLv && (p.c.lv || 1) < it.reqLv) return 'low-lv'; // สวมได้ตั้งแต่ Lv ที่กำหนด (อาวุธ V2 · V2-R122)
         const sl = grp.find(g => !p.c.eq[g]) || grp[0];
         const old = p.c.eq[sl], oldEnh = eqEnh(p, sl);
+        if (sl === 'weapon') resetBow(p);
         p.c.eq[sl] = s.id; setEnh(p, sl, s.enh);
         if (old) bag[i] = entry(old, oldEnh); else bag.splice(i, 1);
         stats(p);
@@ -242,6 +244,7 @@ function createSim({ rand = Math.random } = {}) {
       if (!Object.prototype.hasOwnProperty.call(p.c.eq, arg) || !p.c.eq[arg]) return 'empty';
       if (!same(p.c.eq[arg], eqEnh(p, arg), 1)) { p.bagDirty = true; return 'bag-changed'; }
       if (bag.length >= B.slots) return 'bag-full';
+      if (arg === 'weapon') resetBow(p);
       bag.push(entry(p.c.eq[arg], eqEnh(p, arg))); p.c.eq[arg] = null; setEnh(p, arg, 0); stats(p);
     } else return 'invalid';
     p.bagDirty = true; p.dirty = true; if (op !== 'use') p.skDirty = true; // ใส่/ถอด → ส่งโบนัส (bon) ใหม่ เช่นความเร็วจากปีก
@@ -468,10 +471,26 @@ function createSim({ rand = Math.random } = {}) {
     p.dirty = true;
   }
 
-  function damageMon(p, z, m, mult) {
+  function resetBow(p) { p.bowStreak = null; p.bowRevision = (p.bowRevision || 0) + 1; }
+  function bowStillEquipped(p, z, shot) {
+    return !!shot && players.has(p) && !p.dead && p.c.zone === z.id && clsOf(p) === 'นักธนู' &&
+      p.c.eq.weapon === shot.id && (p.bowRevision || 0) === shot.revision;
+  }
+  function damageMon(p, z, m, mult, shot) {
+    const perk = bowStillEquipped(p, z, shot) ? shot.perk : null;
+    let critAdd = 0, bowProc = null;
+    if (perk?.kind === 'boss' && m.c.boss) mult *= 1 + perk.pct / 100;
+    if (perk?.kind === 'crit') critAdd = perk.pct / 100;
+    if (perk?.kind === 'streak') {
+      const prev = p.bowStreak;
+      const count = prev && prev.zone === z.id && prev.target === m && simSeconds <= prev.until ? prev.count + 1 : 1;
+      if (count >= perk.hits) {
+        mult *= 1 + perk.pct / 100; bowProc = 'streak'; p.bowStreak = null;
+      } else p.bowStreak = { zone: z.id, target: m, count, until: simSeconds + perk.seconds };
+    }
     mult *= (p.buffT > 0 ? 1 + p.buffBonus : 1) * (m.markT > 0 ? 1 + m.markBonus : 1);
-    const r = Combat.damage(p.atk, mult, rand(), rand() - (p.bon ? p.bon.crit : 0), 1.5 + ((p.bon && p.bon.critDmg) || 0)); // โอกาสคริติคอล = 10% + โบนัสสกิลติดตัว
-    m.hp -= r.dmg; z.events.push({ k: 'dmg', id: m.id, dmg: r.dmg, crit: r.crit, by: p.id });
+    const r = Combat.damage(p.atk, mult, rand(), rand() - (p.bon ? p.bon.crit : 0), 1.5 + ((p.bon && p.bon.critDmg) || 0) + critAdd); // โอกาสคริติคอล = 10% + โบนัสสกิลติดตัว
+    m.hp -= r.dmg; z.events.push({ k: 'dmg', id: m.id, dmg: r.dmg, crit: r.crit, by: p.id, ...(bowProc ? { bowProc } : {}) });
     if (m.c.boss) (m.dmgBy ||= new Map()).set(p, (m.dmgBy.get(p) || 0) + Math.min(r.dmg, r.dmg + m.hp)); // ดาเมจที่ทำจริงต่อบอส
     if (m.state === 'idle' || m.state === 'return') { m.state = 'chase'; m.target = p; }
     if (m.hp <= 0) {
@@ -607,6 +626,10 @@ function createSim({ rand = Math.random } = {}) {
     p.cd[key] = now + sk.cd * Math.max(.5, 1 - B.cdr); p.castUntil = now + sk.poseT;
     // ค่าที่ใช้จริงของท่านี้ = ค่าใน CFG ปรับด้วยโบนัสสกิลติดตัว
     const eff = Object.assign({}, sk);
+    if (key === 'b' && clsOf(p) === 'นักธนู') {
+      const id = p.c.eq.weapon, perk = CFG.bowPerk(id);
+      if (perk) eff.bow = { id, perk, revision: p.bowRevision || 0 };
+    }
     if (key !== 'b' && eff.mult) eff.mult = sk.mult * (1 + B.skillDmg) * (1 + (p.matk || 0) / Math.max(1, p.atk)); // พลังเวทบวกเข้าดาเมจสกิล: ดาเมจเป็นเชิงเส้นกับ ATK จึงเท่ากับ (ATK+พลังเวท)×ค่าท่า (V2-R108)
     for (const k of ['dur', 'markDur']) if (eff[k]) eff[k] = sk[k] * (1 + B.dur);
     if (eff.radius) eff.radius = sk.radius * (1 + B.radius);
@@ -678,9 +701,11 @@ function createSim({ rand = Math.random } = {}) {
     } else if (!on && !m.away && m.state !== 'chase') { m.away = true; m.state = 'dead'; m.respT = 1e9; m.target = null; }
   }
   function step(dt, now) {
+    simSeconds += dt;
     WT = CFG.worldClock((now ?? Date.now() / 1000) + timeOff);
     for (const z of Object.values(zones)) for (const m of z.mons) gateBoss(m);
     for (const p of players) {
+      if (p.bowStreak && (p.dead || p.c.zone !== p.bowStreak.zone || simSeconds > p.bowStreak.until)) p.bowStreak = null;
       if (p.c.quests && p.c.quests.bn && p.c.quests.bn.act) bntTick(p, bntNow());
       p.buffT = Math.max(0, p.buffT - dt); p.guardT = Math.max(0, p.guardT - dt); p.invT = Math.max(0, (p.invT || 0) - dt);
       if (p.dead) { p.deadT -= dt; if (p.deadT <= 0) { const h = CFG.player.home, s = ZONES[h].start; p.dead = false; p.hp = p.maxHp; p.mp = p.maxMp; p.c.zone = h; p.c.x = s[0]; p.c.y = s[1]; p.c.dir = 'S'; p.personal.push({ k: 'respawn', zone: h, x: s[0], y: s[1] }); p.dirty = true; } }
@@ -693,11 +718,14 @@ function createSim({ rand = Math.random } = {}) {
       for (let i = z.shots.length - 1; i >= 0; i--) {
         const s = z.shots[i], d = s.sk.speed * dt; s.x += s.ux * d; s.y += s.uy * d; s.dist += d;
         let stop = false;
-        for (const m of alive(z)) { if (s.hit.has(m)) continue; if (Math.hypot(m.x - s.x, (m.y - m.c.size * .6) - s.y) <= s.sk.width / 2 + m.c.size) { s.hit.add(m); damageMon(s.p, z, m, s.sk.mult);
+        for (const m of alive(z)) { if (s.hit.has(m)) continue; if (Math.hypot(m.x - s.x, (m.y - m.c.size * .6) - s.y) <= s.sk.width / 2 + m.c.size) { s.hit.add(m); damageMon(s.p, z, m, s.sk.mult, s.sk.bow);
           if (s.sk.mark) { m.markT = s.sk.markDur; m.markBonus = s.sk.markBonus; }
           if (s.sk.drain && players.has(s.p) && !s.p.dead) { const a = Math.round(s.p.maxHp * s.sk.drain); s.p.hp = Math.min(s.p.maxHp, s.p.hp + a); s.p.personal.push({ k: 'heal', amt: a, by: s.p.id }); }
           if (s.sk.shape === 'shot' && !s.sk.pierce) { stop = true; break; } } }
-        if (stop || s.dist >= s.sk.range) z.shots.splice(i, 1);
+        if (stop || s.dist >= s.sk.range) {
+          if (!s.hit.size && s.sk.bow?.perk.kind === 'streak' && bowStillEquipped(s.p, z, s.sk.bow)) s.p.bowStreak = null;
+          z.shots.splice(i, 1);
+        }
       }
       for (const m of z.mons) updMon(z, m, dt, here);
     }

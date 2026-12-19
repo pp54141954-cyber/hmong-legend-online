@@ -578,6 +578,15 @@ CFG.aimReach=sk=>sk.dist?sk.dist+(sk.spread||0)*.5+40:0;
 CFG.aimPoint=(sk,ox,oy,dir,DVd,mons,hint)=>{const[ux,uy]=DVd,def=[ox+ux*sk.dist,oy+uy*sk.dist+14],R=CFG.aimReach(sk);if(!R)return def;
   if(hint&&Number.isFinite(hint[0])&&Number.isFinite(hint[1])&&Math.hypot(hint[0]-ox,hint[1]-oy-14)<=R)return[hint[0],hint[1]];
   let best=null,bd=R;for(const m of mons){if(m.state==='dead'||m.away)continue;const d=Math.hypot(m.x-ox,m.y-oy-14);if(d<=bd){bd=d;best=[m.x,m.y]}}return best||def};
+// R124 bow passives: tier is item rarity, independent of enhancement level.
+CFG.bowPerk=id=>{
+  const it=CFG.items[id];
+  if(!it||it.cls!=='นักธนู'||it.slot!=='weapon'||!(it.tier>=5&&it.tier<=7))return null;
+  if(it.line==='L04')return {kind:'boss',pct:[2,3,4][it.tier-5]};
+  if(it.line==='L05')return {kind:'crit',pct:[8,12,16][it.tier-5]};
+  if(it.line==='L06')return {kind:'streak',pct:[10,15,20][it.tier-5],hits:4,seconds:4};
+  return null;
+};
 CFG.basicFor=cls=>CFG.classBasic[cls]?Object.assign({},CFG.basic,CFG.classBasic[cls]):CFG.basic;
 CFG.applyBalance=function(){const B=CFG.balance;
  for(const[type,m]of Object.entries(CFG.monsters)){const L=B.lv[type];if(!L)continue;
