@@ -935,6 +935,12 @@ CFG.fighterAxePerk=id=>{
   if(!it||it.cls!=='นักสู้'||it.slot!=='weapon'||it.line!=='L23'||!Number.isInteger(it.tier)||it.tier<5||it.tier>7)return null;
   return {guardKey:6,counterKey:7,pct:[10,15,20][it.tier-5],seconds:4};
 };
+// R124 Fighter trial: one Occult Spear MP refund per Beast Form.
+CFG.fighterOccultPerk=id=>{
+  const it=CFG.items[id];
+  if(!it||it.cls!=='นักสู้'||it.slot!=='weapon'||it.line!=='L24'||!Number.isInteger(it.tier)||it.tier<5||it.tier>7)return null;
+  return {formKey:9,pounceKey:10,mp:[2,3,4][it.tier-5]};
+};
 /* R124 cosmetic weapon effects: Epic+ or enhancement cap. */
 CFG.weaponFxRank=(id,enh=0)=>{
   const it=CFG.items[id];
@@ -2639,6 +2645,8 @@ const iconImg=(id,enh=0)=>{
   return box
 };
 const weaponPerkText=id=>{
+  const occult=HL.CFG.fighterOccultPerk(id);
+  if(occult)return 'ขณะแปลงร่างสัตว์ร้าย: จู่โจมสัตว์ร้ายโดนครั้งแรก คืน MP '+occult.mp+' (ครั้งเดียวต่อรอบแปลงร่าง)';
   const axe=HL.CFG.fighterAxePerk(id);
   if(axe)return 'อาคมหนังเหล็กรับการโจมตี: ตั้งกายรับแรงโดนเป้าแรกใน '+axe.seconds+' วิ ดาเมจ +'+axe.pct+'% (ครั้งเดียวต่อการเปิดอาคม)';
   const spear=HL.CFG.fighterSpearPerk(id);
@@ -3023,7 +3031,7 @@ function applyWorld(m){const CFG=HL.CFG,P=HL.PS;if(m.mf)monById.clear();for(cons
     Object.assign(o,{tx:s.x,ty:s.y,hp:s.hp,state:s.st,dir:s.d});o.markT=s.mk?1:0}
   HL.setMons([...monById.values()]);
   for(const e of m.ev||[]){const o=monById.get(e.id);if(!o)continue;
-    if(e.k==='dmg'){NET.stats.dmgEv++;if(e.by===NET.id&&window.SND)SND.play('hit',{crit:e.crit});o.hurt=.25;HL.addNum(o.x,o.y-o.c.size*.6-18,e.dmg,e.crit?'#ffd34a':'#ffffff');if(e.by===NET.id){HL.setTarget(o);if(e.bowProc==='streak')HL.addNum(o.x,o.y-o.c.size*.6-36,'วายุ','#81f6c4');if(e.axeProc)HL.addNum(o.x,o.y-o.c.size*.6-36,'สวนกลับ','#ffb776')}}}
+    if(e.k==='dmg'){NET.stats.dmgEv++;if(e.by===NET.id&&window.SND)SND.play('hit',{crit:e.crit});o.hurt=.25;HL.addNum(o.x,o.y-o.c.size*.6-18,e.dmg,e.crit?'#ffd34a':'#ffffff');if(e.by===NET.id){HL.setTarget(o);if(e.bowProc==='streak')HL.addNum(o.x,o.y-o.c.size*.6-36,'วายุ','#81f6c4');if(e.axeProc)HL.addNum(o.x,o.y-o.c.size*.6-36,'สวนกลับ','#ffb776');if(e.occultMp)HL.addNum(o.x,o.y-o.c.size*.6-36,'+ '+e.occultMp+' MP','#97ccff')}}}
   const me=m.me;if(me){NET.me=me;let bagCh=false,skCh=false;if(me.gold!==undefined&&me.gold!==NET.gold){NET.gold=me.gold;bagCh=true;if(!shp.hidden)renderShop();if(!enhP.hidden)renderEnh()}if(me.bag){NET.bag=me.bag;NET.eq=me.eq;NET.enh=me.enh||{};NET.cosHide=me.cosHide||{};bagCh=true;if(!enhP.hidden)renderEnh()}if(me.sk){NET.sk=me.sk;NET.pts=me.pts;NET.bon=me.bon||{};skCh=true}if(me.st){NET.st=me.st;NET.spts=me.spts;updStatDot()}if(me.cls&&me.cls!==NET.cls){NET.cls=me.cls;onClassChanged()}if(me.party){NET.party=me.party;NET.partyIds=new Set(me.party.m.map(r=>r[0]));renderParty()}if(me.qs){NET.qs=me.qs;NET.qsAt=Date.now();renderQuest()}const lv0=P.lv;P.lv=me.lv;P.exp=me.exp;P.job=me.job;P.jexp=me.jexp;if(P.lv!==lv0)HL.recalc();P.maxHp=me.maxHp;P.hp=me.hp;if(me.maxMp!==undefined){P.maxMp=me.maxMp;P.mp=me.mp}P.buffT=me.buffT;P.guardT=me.guardT;
     for(const e of me.ev||[]){const pl=HL.player;
       if(e.k==='reward'){const o=monById.get(e.id);HL.addNum(o?o.x:pl.x,(o?o.y:pl.y)-40,'+'+e.exp+' EXP','#8fe38f')}

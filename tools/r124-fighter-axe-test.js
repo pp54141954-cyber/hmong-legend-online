@@ -73,7 +73,7 @@ test('tooltip and proc feedback are wired and agree with all three server tiers'
  const html=readFileSync(require.resolve('../game/index.html'),'utf8');
  for(const [,s] of html.matchAll(/<script(?:\s[^>]*)?>([\s\S]*?)<\/script>/g))new Script(s);
  const cfg=html.match(/CFG\.fighterAxePerk=id=>\{[\s\S]+?\n\};/)[0],ui=html.match(/const weaponPerkText=id=>\{[\s\S]+?\n\};/)[0];
- const c={CFG:{items:CFG.items},HL:{CFG:{swordPerk:CFG.swordPerk,bowPerk:CFG.bowPerk,fighterSpearPerk:CFG.fighterSpearPerk,skillFor:CFG.skillFor}}};
+ const c={CFG:{items:CFG.items},HL:{CFG:{swordPerk:CFG.swordPerk,bowPerk:CFG.bowPerk,fighterSpearPerk:CFG.fighterSpearPerk,skillFor:CFG.skillFor,fighterOccultPerk:CFG.fighterOccultPerk}}};
  runInNewContext(cfg+'\nHL.CFG.fighterAxePerk=CFG.fighterAxePerk;'+ui+'\nthis.tip=weaponPerkText;',c);
  for(const [t,n] of [[5,10],[6,15],[7,20]]){
   const id='L23_T'+t;a.equal(JSON.stringify(c.CFG.fighterAxePerk(id)),JSON.stringify(CFG.fighterAxePerk(id)));

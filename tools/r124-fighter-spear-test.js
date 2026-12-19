@@ -50,7 +50,7 @@ test('browser config, preview and inventory tooltip match server',()=>{
  for(const [,s] of html.matchAll(/<script(?:\s[^>]*)?>([\s\S]*?)<\/script>/g))new Script(s);
  const cfg=html.match(/CFG\.fighterSpearPerk=id=>\{[\s\S]+?\n\};/)[0];
  const text=html.match(/const weaponPerkText=id=>\{[\s\S]+?\n\};/)[0];
- const c={CFG:{items:CFG.items},HL:{CFG:{skillFor:CFG.skillFor,swordPerk:CFG.swordPerk,bowPerk:CFG.bowPerk,fighterAxePerk:CFG.fighterAxePerk}}};
+ const c={CFG:{items:CFG.items},HL:{CFG:{skillFor:CFG.skillFor,swordPerk:CFG.swordPerk,bowPerk:CFG.bowPerk,fighterAxePerk:CFG.fighterAxePerk,fighterOccultPerk:CFG.fighterOccultPerk}}};
  runInNewContext(cfg+'\nHL.CFG.fighterSpearPerk=CFG.fighterSpearPerk;'+text+'\nthis.tip=weaponPerkText',c);
  for(const [t,r] of [[5,76],[6,79],[7,82]])a.equal(c.tip('L22_T'+t),'หมัดเจาะเกราะ: ระยะ '+r+' (+'+(r-70)+')');
  a.equal(c.tip('L22_T4'),'');
