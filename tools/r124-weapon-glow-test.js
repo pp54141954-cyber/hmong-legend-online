@@ -60,10 +60,10 @@ const rank=[0,15,0,4,5,6,7,15,0,0];
     getComputedStyle(e).getPropertyValue('--weapon-glow').trim(),
     getComputedStyle(e,'::after').content
   ]])));
-  assert.deepEqual([appearance[5],appearance[7],appearance[15]],[
-    ['#ffab69','"◈"'],['#ff5375','"✷"'],['#ffd873','"✦✦"']
+  assert.deepEqual([appearance[5],appearance[6],appearance[7],appearance[15]],[
+    ['#ffab69','"◈"'],['#75dff8','""'],['#ff5375','"✷"'],['#ffd873','"✦✦"']
   ]);
-  const pixels=await p.evaluate(()=>[5,7,15].map(rank=>{
+  const pixels=await p.evaluate(()=>[5,6,7,15].map(rank=>{
     const ctx=document.createElement('canvas').getContext('2d');
     HL.drawWeaponHalo(ctx,rank,42,48,'E',0);
     const {data}=ctx.getImageData(43,18,34,24);
@@ -72,9 +72,11 @@ const rank=[0,15,0,4,5,6,7,15,0,0];
     return [r,g,b];
   }));
   assert.ok(pixels[0][1]>pixels[0][2]*1.25,'tier 5 reads copper rather than pink');
-  assert.ok(pixels[1][2]>pixels[1][1]*1.2,'tier 7 reads ruby rather than copper');
-  assert.ok(pixels[2][1]>pixels[1][1]*2,'max-enhanced retains bright gold');
-  console.log('PASS copper tier 5, ruby tier 7 and gold +15 have distinct art and symbols');
+  assert.ok(pixels[1][2]>pixels[1][0]*1.8,'tier 6 reads icy blue rather than ruby');
+  assert.ok(pixels[2][0]>pixels[2][1]*2.4,'tier 7 reads ruby rather than blue');
+  assert.ok(pixels[2][2]>pixels[2][1]*1.2,'tier 7 reads ruby rather than copper');
+  assert.ok(pixels[3][1]>pixels[2][1]*2,'max-enhanced retains bright gold');
+  console.log('PASS copper 5, ice-blue 6, ruby 7 and gold +15 have distinct art and symbols');
   const slot=bag.locator('[data-slot="6"]');
   await slot.tap();
   assert.equal(await bag.locator('.dtl [data-weapon-fx]').getAttribute('data-weapon-fx'),'7');

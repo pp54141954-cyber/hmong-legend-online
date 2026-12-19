@@ -1239,7 +1239,7 @@ function femHair(x,y,dir,l,sc,K){if(!K)femHair.n=(femHair.n||0)+1;K=K||ctx;const
   /* ดอกไม้ประดับผม (แยกตัวละครหญิงให้เห็นชัด) */
   const[fx,fy]=P(dir==='W'?36:60,24);K.fillStyle='#ff6fa6';for(let i=0;i<5;i++){const t=i/5*Math.PI*2;K.beginPath();K.arc(fx+Math.cos(t)*2.6*sc,fy+Math.sin(t)*2.6*sc,2.2*sc,0,7);K.fill()}K.fillStyle='#ffe27a';K.beginPath();K.arc(fx,fy,1.6*sc,0,7);K.fill();K.restore()}
 /* ท่าหลบพุ่ง: เงาจาง 2 เงาตามทางพุ่ง ใช้ภาพตัวละครเดิม (ไม่มีภาพใหม่) */
-const WEAPON_GLOW_COL={4:'#c78bff',5:'#ff964c',6:'#ff829b',7:'#fc2c52',15:'#fff2be'};
+const WEAPON_GLOW_COL={4:'#c78bff',5:'#ff964c',6:'#72e5ff',7:'#fc2c52',15:'#fff2be'};
 const weaponFxReduced=window.matchMedia('(prefers-reduced-motion: reduce)');
 const weaponGlowSprites={};
 function myWeaponFx(){
@@ -1265,6 +1265,9 @@ function drawWeaponHalo(K,rank,x,y,dir,time=performance.now()){
     const a=phase+i*2.7,px=Math.round(hx+Math.cos(a)*8),py=Math.round(hy+Math.sin(a)*8),n=max?2:1;
     if(rank===5){
       K.fillRect(px,py-2,1,5);K.fillRect(px-1,py-1,3,3);K.fillRect(px-2,py,5,1);
+    }else if(rank===6){
+      K.beginPath();K.moveTo(px+2,py-5);K.lineTo(px+3,py-1);K.lineTo(px-2,py+4);K.lineTo(px-3,py+1);K.closePath();K.fill();
+      K.fillStyle='#eafcff';K.fillRect(px,py-1,1,2);
     }else if(rank===7){
       K.strokeStyle=col;K.lineWidth=1.1;K.beginPath();K.moveTo(px,py-4);K.lineTo(px,py+4);
       K.moveTo(px-4,py);K.lineTo(px+4,py);
@@ -2164,16 +2167,17 @@ window.HL={curCls:()=>curCls(),SCALE,CWc,CHc,idleFrameOf:(c,l,d)=>idleFrame(c,l,
 .itemmark[data-tier="3"]{--item-ink:#2b4d75;--item-bg:#d6e4f6;--item-line:#7190b6}
 .itemmark[data-tier="4"]{--item-ink:#5d397d;--item-bg:#e6dcf4;--item-line:#9a78b6}
 .itemmark[data-tier="5"]{--item-ink:#784409;--item-bg:#ffe3b6;--item-line:#bc884a}
-.itemmark[data-tier="6"]{--item-ink:#8a302d;--item-bg:#f7deda;--item-line:#bc7772}
+.itemmark[data-tier="6"]{--item-ink:#12546c;--item-bg:#dcf6fc;--item-line:#4782a2}
 .itemmark[data-tier="7"]{--item-ink:#9e1431;--item-bg:#ffd7df;--item-line:#b73250;box-shadow:0 0 0 2px #ffb1c1 inset}
 .itemmark[data-weapon-fx="4"]{--weapon-glow:#b671ed;--weapon-line:#70409e}
 .itemmark[data-weapon-fx="5"]{--weapon-glow:#ffab69;--weapon-line:#9a461b}
-.itemmark[data-weapon-fx="6"]{--weapon-glow:#fa7798;--weapon-line:#a83c62}
+.itemmark[data-weapon-fx="6"]{--weapon-glow:#75dff8;--weapon-line:#14688b}
 .itemmark[data-weapon-fx="7"]{--weapon-glow:#ff5375;--weapon-line:#ae1736}
 .itemmark[data-weapon-fx="15"]{--weapon-glow:#ffd873;--weapon-line:#a76712}
 .itemmark[data-weapon-fx]{background:radial-gradient(ellipse,var(--weapon-glow),var(--item-bg) 80%);border-color:var(--weapon-line);box-shadow:0 0 5px var(--weapon-glow),inset 0 0 0 1px #fff6c4}
 .itemmark[data-weapon-fx]::after{content:'✦';position:absolute;right:-3px;bottom:-3px;color:var(--weapon-line);background:#fffae9;border-radius:50%;font:bold 9px/12px sans-serif;width:12px;height:12px;text-align:center;pointer-events:none}
 .itemmark[data-weapon-fx="5"]::after{content:'◈';background:#fff0dd}
+.itemmark[data-weapon-fx="6"]::after{content:'';width:9px;height:13px;background:linear-gradient(135deg,#e9fdff 22%,#319fc7 65%,#166287);border-radius:0;clip-path:polygon(55% 0,100% 30%,81% 75%,35% 100%,0 68%,20% 20%);transform:rotate(17deg)}
 .itemmark[data-weapon-fx="7"]::after{content:'✷';background:#fff0f3;font-size:11px}
 .itemmark[data-weapon-fx="15"]::after{content:'✦✦';width:18px;color:#963c05;letter-spacing:-1px}
 .itemmark .itemrank{position:absolute;top:-3px;left:-3px;min-width:13px;height:13px;display:grid;place-items:center;line-height:1;font-size:9px;font-weight:800;font-style:normal;background:var(--item-ink);color:#fffaf0;border-radius:4px;border:1px solid #fffaf0}
